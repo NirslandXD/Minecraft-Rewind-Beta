@@ -1,13 +1,17 @@
 package io.github.nirslandxd.rewind.tests;
 
 import io.github.nirslandxd.rewind.modes.Catalog;
+import io.github.nirslandxd.rewind.modes.CreativeScreen;
+import io.github.nirslandxd.rewind.modes.RewindChatScreen;
 import io.github.nirslandxd.rewind.modes.FlightControls;
 import io.github.nirslandxd.rewind.modes.GameMode;
 import io.github.nirslandxd.rewind.modes.LocalCommands;
 import io.github.nirslandxd.rewind.modes.LocalModes;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
+import java.util.Arrays;
 import java.util.Collections;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 import net.minecraft.SingleplayerInteractionManager;
@@ -84,9 +88,11 @@ public final class ModesRuntimeTest implements PreLaunchEntrypoint {
         player.move(0, -1, 0);
         check(player.y > before, "double jump enables Creative flight");
 
-        int creativeCount = Catalog.entries().size();
-        check(creativeCount > 100 && Catalog.blockStack(35, 7).getDamage() == 7,
-            "Creative catalog and metadata-aware pick stack");
+        verifyCreativeScreen(client);
+        check(Catalog.blockStack(35, 7).getDamage() == 7 && Catalog.blockStack(6, 9).getDamage() == 1,
+            "pick-block preserves item subtypes and clears sapling growth metadata");
+        check(Catalog.blockStack(44, 15).getDamage() == 0, "pick-block normalizes unsupported subtype metadata");
+        verifyChatCompletion(client);
         check(command(source, "/give BetaTester 1 10").startsWith("Gave 10"), "give command");
         ItemStack held = player.inventory.getStack(0);
         check(held != null && held.count == 10, "give changes real inventory");
@@ -140,6 +146,55 @@ public final class ModesRuntimeTest implements PreLaunchEntrypoint {
         Class.forName(net.minecraft.client.render.entity.PlayerEntityRenderer.class.getName());
         Class.forName(net.minecraft.entity.mob.MobEntity.class.getName());
         Class.forName(net.minecraft.class_457.class.getName());
+    }
+
+    private static void verifyCreativeScreen(Minecraft client) throws Exception {
+        check(Catalog.entries().size() > 100, "Beta items are in the catalogue");
+        CreativeScreen screen = new CreativeScreen();
+        screen.init(client, 320, 240);
+        Method key = screenMethod(char.class, int.class);
+        Method click = screenMethod(int.class, int.class, int.class);
+        key.setAccessible(true);
+        click.setAccessible(true);
+        click.invoke(screen, 68 + 45 + 4, 45 + 8, 0);
+        key.invoke(screen, '3', 0);
+        key.invoke(screen, '5', 0);
+        click.invoke(screen, 68 + 5, 45 + 48, 0);
+        ItemStack selected = client.player.inventory.getSelectedItem();
+        check(selected != null && selected.itemId == 35 && selected.count == selected.getMaxCount(),
+            "Creative block category, search and full-stack selection");
+        click.invoke(screen, 68 + 25, 45 + 48, 1);
+        selected = client.player.inventory.getSelectedItem();
+        check(selected != null && selected.itemId == 35 && selected.getDamage() == 1 && selected.count == 1,
+            "select a single metadata variant by right click");
+        client.player.inventory.setStack(0, null);
+        screen.removed();
+    }
+
+    private static Method screenMethod(Class<?>... parameters) {
+        return Arrays.stream(CreativeScreen.class.getDeclaredMethods())
+            .filter(method -> Arrays.equals(method.getParameterTypes(), parameters))
+            .findFirst().orElseThrow(AssertionError::new);
+    }
+
+    private static void verifyChatCompletion(Minecraft client) throws Exception {
+        RewindChatScreen screen = new RewindChatScreen();
+        screen.init(client, 320, 240);
+        Method replace = RewindChatScreen.class.getDeclaredMethod("replace", String.class);
+        Method complete = RewindChatScreen.class.getDeclaredMethod("complete");
+        Method boundary = RewindChatScreen.class.getDeclaredMethod("boundary", int.class, boolean.class);
+        replace.setAccessible(true);
+        complete.setAccessible(true);
+        boundary.setAccessible(true);
+        replace.invoke(screen, "/gamemode sp");
+        complete.invoke(screen);
+        java.lang.reflect.Field text = Arrays.stream(net.minecraft.client.gui.screen.ChatScreen.class.getDeclaredFields())
+            .filter(field -> field.getType() == String.class && !java.lang.reflect.Modifier.isStatic(field.getModifiers()))
+            .findFirst().orElseThrow(AssertionError::new);
+        text.setAccessible(true);
+        check(text.get(screen).equals("/gamemode spectator "), "chat inserts the contextual completion");
+        check((Integer) boundary.invoke(screen, -1, true) == 10, "chat word navigation stops at argument boundary");
+        screen.removed();
     }
 
     private static void verifySave(World world, ClientPlayerEntity player) throws Exception {

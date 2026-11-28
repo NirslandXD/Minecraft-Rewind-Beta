@@ -40,7 +40,7 @@ Mapped names use Barn b1.7.3+build.8. The [Mixin configuration](../src/main/reso
 
 ## Verification and limitations
 
-Run `python3 scripts/rewind.py setup`, `python3 scripts/rewind.py build`, and `python3 -m unittest discover -s tests -v`. The added runtime test starts Babric with the original Beta JAR and loads the production mod. It exercises NBT round trips, remote permission gating, local commands and suggestions, player flight, damage, pickup, camera changes and inventory retention. It runs headless. The existing software OpenGL workflow tests a title-screen frame and should be supplemented with in-world UI testing.
+Run `python3 scripts/rewind.py setup`, `python3 scripts/rewind.py build`, and `python3 -m unittest discover -s tests -v`. The added runtime test starts Babric with the original Beta JAR and loads the production mod. It exercises NBT round trips, remote permission gating, local commands and suggestions, player flight, damage, pickup, camera changes, inventory retention, catalogue selection and chat completion insertion. It runs headless. The existing software OpenGL workflow tests a title-screen frame and should be supplemented with in-world UI testing.
 
 Dedicated-server mode execution, server command suggestions, permission synchronization, per-player save state and client/server spectator visibility depend on the server and transport contracts above. The catalogue uses active-slot selection and Beta item metadata. The local command grammar lacks entity selectors, NBT arguments and modern command variants. Keyboard, mouse and clipboard behaviour requires graphical verification. World save tests cover Beta level.dat for a new world and for a legacy-format fixture.
 
