@@ -180,6 +180,8 @@ def sources():
 def smoke():
     if not os.environ.get("DISPLAY"):
         raise RuntimeError("Run smoke within an X11 display, for example with xvfb-run -a")
+    env = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1", ALSOFT_DRIVERS="null", LC_ALL="C")
+    run("xrandr", "-q", env=env)
     if not DIST.is_file() or not (DEV / "natives").is_dir():
         raise RuntimeError("Run setup and build before smoke")
     instance = WORK / "smoke"
@@ -190,7 +192,6 @@ def smoke():
     shutil.copy2(DIST, instance / "mods")
     deps = jars(["client", "intermediary", "loader", *LOCK["classpath"]])
     natives = DEV / "natives"
-    env = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1", ALSOFT_DRIVERS="null")
     command = [java8() / "java", "-Xmx768m", f"-Djava.io.tmpdir={instance}",
                f"-Duser.home={instance}", f"-Djava.library.path={natives}",
                f"-Dorg.lwjgl.librarypath={natives}", "-Drewind.smoke=true",
@@ -208,6 +209,9 @@ def smoke():
                              output, re.IGNORECASE | re.MULTILINE):
                     print(output, end="")
                     return
+                if re.search(r"\[ERROR\] \[FabricLoader/\]: (?:Uncaught exception|Minecraft has crashed)",
+                             output):
+                    break
                 try:
                     process.wait(timeout=1)
                 except subprocess.TimeoutExpired:

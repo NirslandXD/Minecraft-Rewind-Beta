@@ -23,7 +23,7 @@ jobs:
       - name: Install virtual display and Mesa software renderer
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libopenal1 libxrandr2 libxxf86vm1
+          sudo apt-get install -y xvfb xauth x11-xserver-utils libgl1-mesa-dri libglx-mesa0 libopenal1 libxrandr2 libxxf86vm1
       - name: Reconstruct named Minecraft client
         run: python3 scripts/rewind.py setup
       - name: Compile and verify the distributable mod

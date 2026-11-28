@@ -15,7 +15,7 @@ python3 scripts/rewind.py sources
 
 Setup creates the named compilation JAR under `.work/dev/`. The optional `sources` command decompiles it for private reference. Develop original changes under `src/main/java/`. Re-run setup after changing pins or starting a clean checkout.
 
-For the launch smoke test, use Xvfb, Xauth, Mesa software GLX, and the X11 libraries needed by LWJGL 2:
+For the launch smoke test, use Xvfb, Xauth, xrandr (x11-xserver-utils), Mesa software GLX, and the X11 libraries needed by LWJGL 2:
 
 ```sh
 xvfb-run -a -s '-screen 0 1024x768x24 +extension GLX' python3 scripts/rewind.py smoke
