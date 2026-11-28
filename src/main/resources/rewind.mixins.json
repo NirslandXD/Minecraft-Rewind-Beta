@@ -3,6 +3,24 @@
   "minVersion": "0.8.5",
   "package": "io.github.nirslandxd.rewind.mixin",
   "compatibilityLevel": "JAVA_8",
-  "client": ["TitleScreenMixin"],
-  "injectors": {"defaultRequire": 1}
+  "client": [
+    "TitleScreenMixin",
+    "WorldModeMixin",
+    "ClientFlightMixin",
+    "PlayerModeMixin",
+    "StackDamageMixin",
+    "PlayerInventoryModeMixin",
+    "InteractionModeMixin",
+    "MobModeMixin",
+    "WorldTargetMixin",
+    "MinecraftModeMixin",
+    "ChatHudMixin",
+    "ChatHudAccess",
+    "SpectatorRenderMixin",
+    "SpectatorPlayerRenderMixin",
+    "SpectatorPressurePlateMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
