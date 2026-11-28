@@ -1,0 +1,101 @@
+{
+  "minecraft": "b1.7.3",
+  "classpath": [
+    "jinput",
+    "jutils",
+    "lwjgl",
+    "lwjgl_util",
+    "asm",
+    "asm-analysis",
+    "asm-commons",
+    "asm-tree",
+    "asm-util",
+    "sponge-mixin"
+  ],
+  "natives": [
+    "lwjgl-platform",
+    "jinput-platform"
+  ],
+  "artifacts": {
+    "client": {
+      "url": "https://launcher.mojang.com/v1/objects/43db9b498cb67058d2e12d394e6507722e71bb45/client.jar",
+      "sha1": "43db9b498cb67058d2e12d394e6507722e71bb45"
+    },
+    "mojang_metadata": {
+      "url": "https://piston-meta.mojang.com/v1/packages/44f6969326bd45aa00dcd3c4ca3a7c05ebb24c04/b1.7.3.json",
+      "sha256": "aaeb1750ea74598c05b0e4287fd315e5730ab940368367dd3963e8905b02e345"
+    },
+    "intermediary": {
+      "url": "https://maven.glass-launcher.net/babric/babric/intermediary/b1.7.3/intermediary-b1.7.3-v2.jar",
+      "sha256": "f9807a8f06a7f76c0555759c0621eb135b8355a84faac982eab4f6d1504abc96"
+    },
+    "barn": {
+      "url": "https://maven.glass-launcher.net/babric/babric/barn/b1.7.3+build.8/barn-b1.7.3+build.8-v2.jar",
+      "sha256": "46070ff3ea5155872f48da40b42b845af3bb944aa94679fd8275f4485b659d82"
+    },
+    "remapper": {
+      "url": "https://maven.fabricmc.net/net/fabricmc/tiny-remapper/0.10.4/tiny-remapper-0.10.4-fat.jar",
+      "sha256": "aff82c3e052d031be8cba33f97a5e4d1b0098f6a9e942f4457706f751b4032b2"
+    },
+    "vineflower": {
+      "url": "https://repo.maven.apache.org/maven2/org/vineflower/vineflower/1.10.1/vineflower-1.10.1.jar",
+      "sha256": "b9b208e50793b64657a6b6292067526613f549de7405f9243624b02f4276e409"
+    },
+    "loader": {
+      "url": "https://maven.glass-launcher.net/babric/babric/fabric-loader/0.15.6-babric.2/fabric-loader-0.15.6-babric.2.jar",
+      "sha256": "54c217a622528806fb8ec60e0eb36b3743214213f94c697adeca8e1430d57b84"
+    },
+    "jdk8": {
+      "url": "https://cdn.azul.com/zulu/bin/zulu8.94.0.17-ca-jdk8.0.492-linux_x64.tar.gz",
+      "sha256": "a6d14104f2e7186cba8943c4dc182938db91509dc2c0ef9ecee046c864624d36"
+    },
+    "jinput": {
+      "url": "https://libraries.minecraft.net/net/java/jinput/jinput/2.0.5/jinput-2.0.5.jar",
+      "sha1": "39c7796b469a600f72380316f6b1f11db6c2c7c4"
+    },
+    "jutils": {
+      "url": "https://libraries.minecraft.net/net/java/jutils/jutils/1.0.0/jutils-1.0.0.jar",
+      "sha1": "e12fe1fda814bd348c1579329c86943d2cd3c6a6"
+    },
+    "lwjgl": {
+      "url": "https://maven.glass-launcher.net/babric/org/lwjgl/lwjgl/lwjgl/2.9.4-babric.1/lwjgl-2.9.4-babric.1.jar",
+      "sha1": "3cf0e66ef512a7320eb25d34dd87b402f6c068e5"
+    },
+    "lwjgl_util": {
+      "url": "https://maven.glass-launcher.net/babric/org/lwjgl/lwjgl/lwjgl_util/2.9.4-babric.1/lwjgl_util-2.9.4-babric.1.jar",
+      "sha1": "985500842d01f9325533c86b02a3bc152cbff601"
+    },
+    "lwjgl-platform": {
+      "url": "https://maven.glass-launcher.net/babric/org/lwjgl/lwjgl/lwjgl-platform/2.9.4-babric.1/lwjgl-platform-2.9.4-babric.1-natives-linux.jar",
+      "sha1": "d64be007d5446346187bf11d28845b83f6f6ceb9"
+    },
+    "jinput-platform": {
+      "url": "https://libraries.minecraft.net/net/java/jinput/jinput-platform/2.0.5/jinput-platform-2.0.5-natives-linux.jar",
+      "sha1": "7ff832a6eb9ab6a767f1ade2b548092d0fa64795"
+    },
+    "asm": {
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm/9.6/asm-9.6.jar",
+      "sha256": "3c6fac2424db3d4a853b669f4e3d1d9c3c552235e19a319673f887083c2303a1"
+    },
+    "asm-analysis": {
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm-analysis/9.6/asm-analysis-9.6.jar",
+      "sha256": "d92832d7c37edc07c60e2559ac6118b31d642e337a6671edcb7ba9fae68edbbb"
+    },
+    "asm-commons": {
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm-commons/9.6/asm-commons-9.6.jar",
+      "sha256": "7aefd0d5c0901701c69f7513feda765fb6be33af2ce7aa17c5781fc87657c511"
+    },
+    "asm-tree": {
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm-tree/9.6/asm-tree-9.6.jar",
+      "sha256": "c43ecf17b539c777e15da7b5b86553b377e2d39a683de6285567d5283888e7ef"
+    },
+    "asm-util": {
+      "url": "https://maven.fabricmc.net/org/ow2/asm/asm-util/9.6/asm-util-9.6.jar",
+      "sha256": "c635a7402f4aa9bf66b2f4230cea62025a0fe1cd63e8729adefc9b1994fac4c3"
+    },
+    "sponge-mixin": {
+      "url": "https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.12.5+mixin.0.8.5/sponge-mixin-0.12.5+mixin.0.8.5.jar",
+      "sha256": "43d46bce43e1df1210970ce2e8610c4f617bb4173093eae975f7abd4de1bf0fa"
+    }
+  }
+}

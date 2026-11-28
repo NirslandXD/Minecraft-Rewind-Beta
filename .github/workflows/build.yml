@@ -1,0 +1,39 @@
+name: Build Beta baseline
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install virtual display and Mesa software renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 libopenal1 libxrandr2 libxxf86vm1
+      - name: Reconstruct named Minecraft client
+        run: python3 scripts/rewind.py setup
+      - name: Compile and verify the distributable mod
+        run: python3 scripts/rewind.py build
+      - name: Run baseline tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Launch client with software OpenGL
+        run: xvfb-run -a -s '-screen 0 1024x768x24 +extension GLX' python3 scripts/rewind.py smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minecraft-rewind-beta-mod
+          path: dist/rewind-beta.jar
+          if-no-files-found: error

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "minecraft_rewind_beta",
+  "version": "0.1.0",
+  "name": "Minecraft Rewind Beta",
+  "description": "Development baseline for Minecraft Java Edition Beta 1.7.3.",
+  "environment": "client",
+  "mixins": ["rewind.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.15.6",
+    "minecraft": "1.0.0-beta.7.3",
+    "java": ">=8"
+  }
+}
