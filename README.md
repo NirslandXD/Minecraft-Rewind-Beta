@@ -1,6 +1,6 @@
 # Minecraft Rewind Beta
 
-A cloud-first development baseline for Minecraft Java Edition **Beta 1.7.3**. Rewind is an unofficial Babric mod. Phase 0 adds build tooling and a launch probe gated by `rewind.smoke`.
+A cloud-first continuation of Minecraft Java Edition **Beta 1.7.3**. This integration preview uses the official Beta client with Babric and adds singleplayer Creative and Spectator modes, a mode switcher, a chat editor and local commands. See the [preview verification record](docs/INTEGRATION-PREVIEW.md) for test coverage and outstanding release work.
 
 ## Develop in Codex Cloud
 
@@ -28,6 +28,7 @@ Open the **Build Beta baseline** run in GitHub Actions and download **minecraft-
 ## Project reference
 
 - [Architecture](docs/ARCHITECTURE.md) and [baseline verification](docs/BASELINE.md)
+- [Game modes, chat and commands](docs/AGENT-3.md)
 - [Modpack inventory and reuse decisions](docs/ASSETS.md)
 - [Registry rules](docs/REGISTRIES.md) and [agent integration](docs/INTEGRATION.md)
 - [Roadmap](docs/ROADMAP.md) and [agent instructions](AGENTS.md)
