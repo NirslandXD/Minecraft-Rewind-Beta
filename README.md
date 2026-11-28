@@ -23,7 +23,7 @@ xvfb-run -a -s '-screen 0 1024x768x24 +extension GLX' python3 scripts/rewind.py 
 
 ## Download and install
 
-Open the **Build Beta baseline** run in GitHub Actions and download **minecraft-rewind-beta-mod** from **Artifacts**. Unzip the Actions download and place `rewind-beta.jar` in the `mods/` directory of a [Babric](https://babric.github.io/use/installer/) Beta 1.7.3 client instance using Java 8. Obtain the game through an authorized launcher and use an entitled account. The artifact contains Rewind classes and metadata. GitHub enables the **Run workflow** button once the workflow is present on the default branch.
+Open the **Build Beta baseline** run in GitHub Actions and download **minecraft-rewind-beta-mod** from **Artifacts**. Unzip the Actions download and place `rewind-beta.jar` in the `mods/` directory of a [Babric](https://babric.github.io/use/installer/) (Loader 0.15.6-babric.2) Beta 1.7.3 client instance using Java 8. Obtain the game through an authorized launcher and use an entitled account. The artifact contains Rewind classes and metadata. GitHub enables the **Run workflow** button once the workflow is present on the default branch.
 
 ## Project reference
 

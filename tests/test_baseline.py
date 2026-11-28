@@ -19,6 +19,7 @@ class BaselineTests(unittest.TestCase):
         rewind.validate(entries)
         metadata = json.loads(entries["fabric.mod.json"])
         self.assertEqual(metadata["environment"], "client")
+        self.assertEqual(metadata["depends"]["fabricloader"], "0.15.6-babric.2")
         self.assertEqual(metadata["depends"]["minecraft"], "1.0.0-beta.7.3")
         config = json.loads(entries["rewind.mixins.json"])
         self.assertTrue(config["required"])
