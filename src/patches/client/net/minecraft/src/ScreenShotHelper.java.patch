@@ -1,0 +1,32 @@
+--- a/net/minecraft/src/ScreenShotHelper.java
++++ b/net/minecraft/src/ScreenShotHelper.java
+@@ -20,13 +20,15 @@
+ 		try {
+ 			File var3 = new File(var0, "screenshots");
+ 			var3.mkdir();
+-			if(buffer == null || buffer.capacity() < var1 * var2) {
+-				buffer = BufferUtils.createByteBuffer(var1 * var2 * 3);
++			int pixelCount = var1 * var2;
++			int byteCount = pixelCount * 3;
++			if(buffer == null || buffer.capacity() < byteCount) {
++				buffer = BufferUtils.createByteBuffer(byteCount);
+ 			}
+ 
+-			if(imageData == null || imageData.length < var1 * var2 * 3) {
+-				pixelData = new byte[var1 * var2 * 3];
+-				imageData = new int[var1 * var2];
++			if(imageData == null || imageData.length < pixelCount) {
++				pixelData = new byte[byteCount];
++				imageData = new int[pixelCount];
+ 			}
+ 
+ 			GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 1);
+@@ -40,7 +42,7 @@
+ 			while(true) {
+ 				File var5 = new File(var3, var4 + (var6 == 1 ? "" : "_" + var6) + ".png");
+ 				if(!var5.exists()) {
+-					buffer.get(pixelData);
++					buffer.get(pixelData, 0, byteCount);
+ 
+ 					for(int var7 = 0; var7 < var1; ++var7) {
+ 						for(int var8 = 0; var8 < var2; ++var8) {

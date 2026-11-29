@@ -1,0 +1,23 @@
+--- a/net/minecraft/src/ItemInWorldManager.java
++++ b/net/minecraft/src/ItemInWorldManager.java
+@@ -95,6 +95,9 @@
+ 		this.thisWorld.func_28101_a(this.thisPlayer, 2001, var1, var2, var3, var4 + this.thisWorld.getBlockMetadata(var1, var2, var3) * 256);
+ 		boolean var6 = this.removeBlock(var1, var2, var3);
+ 		ItemStack var7 = this.thisPlayer.getCurrentEquippedItem();
++		Block block = Block.blocksList[var4];
++		boolean lapisHarvest = block != null && RewindLapisTools.hasSilkTouch(var7) && this.thisPlayer.canHarvestBlock(block);
++		boolean silk = lapisHarvest && RewindLapisTools.canSilkHarvest(block, var7);
+ 		if(var7 != null) {
+ 			var7.func_25124_a(var4, var1, var2, var3, this.thisPlayer);
+ 			if(var7.stackSize == 0) {
+@@ -103,8 +106,8 @@
+ 			}
+ 		}
+ 
+-		if(var6 && this.thisPlayer.canHarvestBlock(Block.blocksList[var4])) {
+-			Block.blocksList[var4].harvestBlock(this.thisWorld, this.thisPlayer, var1, var2, var3, var5);
++		if(var6 && block != null && (lapisHarvest || this.thisPlayer.canHarvestBlock(block))) {
++			RewindLapisTools.harvest(block, silk, this.thisWorld, this.thisPlayer, var1, var2, var3, var5);
+ 			((EntityPlayerMP)this.thisPlayer).playerNetServerHandler.sendPacket(new Packet53BlockChange(var1, var2, var3, this.thisWorld));
+ 		}
+ 

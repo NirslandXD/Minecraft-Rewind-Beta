@@ -1,0 +1,27 @@
+--- a/net/minecraft/src/EntitySlime.java
++++ b/net/minecraft/src/EntitySlime.java
+@@ -132,8 +132,22 @@
+ 	}
+ 
+ 	public boolean getCanSpawnHere() {
+-		Chunk var1 = this.worldObj.getChunkFromBlockCoords(MathHelper.floor_double(this.posX), MathHelper.floor_double(this.posZ));
+-		return (this.func_25027_m() == 1 || this.worldObj.difficultySetting > 0) && this.rand.nextInt(10) == 0 && var1.func_334_a(987234911L).nextInt(10) == 0 && this.posY < 16.0D;
++		int x = MathHelper.floor_double(this.posX);
++		int y = MathHelper.floor_double(this.posY);
++		int z = MathHelper.floor_double(this.posZ);
++		if(this.worldObj.difficultySetting == 0 || this.worldObj.canBlockSeeTheSky(x, y, z)
++				|| this.worldObj.getSavedLightValue(EnumSkyBlock.Block, x, y, z) > 7) {
++			return false;
++		}
++
++		while(!super.getCanSpawnHere()) {
++			int size = this.func_25027_m();
++			if(size == 1) {
++				return false;
++			}
++			this.setSlimeSize(size / 2);
++		}
++		return true;
+ 	}
+ 
+ 	protected float getSoundVolume() {

@@ -1,0 +1,12 @@
+--- a/net/minecraft/src/TileEntityFurnace.java
++++ b/net/minecraft/src/TileEntityFurnace.java
+@@ -165,6 +165,9 @@
+ 			return 0;
+ 		} else {
+ 			int var2 = var1.getItem().shiftedIndex;
++			if(var2 == Block.rewindCoalBlock.blockID) {
++				return 16000;
++			}
+ 			return var2 < 256 && Block.blocksList[var2].blockMaterial == Material.wood ? 300 : (var2 == Item.stick.shiftedIndex ? 100 : (var2 == Item.coal.shiftedIndex ? 1600 : (var2 == Item.bucketLava.shiftedIndex ? 20000 : (var2 == Block.sapling.blockID ? 100 : 0))));
+ 		}
+ 	}

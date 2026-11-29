@@ -1,0 +1,51 @@
+--- a/net/minecraft/src/EntityPlayer.java
++++ b/net/minecraft/src/EntityPlayer.java
+@@ -24,6 +24,7 @@
+ 	protected boolean sleeping;
+ 	public ChunkCoordinates playerLocation;
+ 	private int sleepTimer;
++	private int rewindPoisonTicks;
+ 	public float field_22066_z;
+ 	public float field_22067_A;
+ 	private ChunkCoordinates spawnChunk;
+@@ -53,7 +54,22 @@
+ 		this.dataWatcher.addObject(16, Byte.valueOf((byte)0));
+ 	}
+ 
++	public void applyRewindPoison() {
++		this.rewindPoisonTicks = 300;
++	}
++
++	protected void tickRewindPoison() {
++		if(this.health <= 0) {
++			this.rewindPoisonTicks = 0;
++		} else if(this.rewindPoisonTicks > 0 && --this.rewindPoisonTicks % 25 == 0 && this.health > 1) {
++			--this.health;
++		}
++	}
++
+ 	public void onUpdate() {
++		if(!(this instanceof EntityPlayerMP)) {
++			this.tickRewindPoison();
++		}
+ 		if(this.func_22057_E()) {
+ 			++this.sleepTimer;
+ 			if(this.sleepTimer > 100) {
+@@ -287,6 +303,7 @@
+ 
+ 	public void readEntityFromNBT(NBTTagCompound var1) {
+ 		super.readEntityFromNBT(var1);
++		this.rewindPoisonTicks = Math.max(0, Math.min(300, var1.getInteger("RewindPoisonTicks")));
+ 		NBTTagList var2 = var1.getTagList("Inventory");
+ 		this.inventory.readFromNBT(var2);
+ 		this.dimension = var1.getInteger("Dimension");
+@@ -305,6 +322,9 @@
+ 
+ 	public void writeEntityToNBT(NBTTagCompound var1) {
+ 		super.writeEntityToNBT(var1);
++		if(this.rewindPoisonTicks > 0 && this.health > 0) {
++			var1.setInteger("RewindPoisonTicks", this.rewindPoisonTicks);
++		}
+ 		var1.setTag("Inventory", this.inventory.writeToNBT(new NBTTagList()));
+ 		var1.setInteger("Dimension", this.dimension);
+ 		var1.setBoolean("Sleeping", this.sleeping);

@@ -1,0 +1,10 @@
+--- a/net/minecraft/src/ChunkProviderGenerate.java
++++ b/net/minecraft/src/ChunkProviderGenerate.java
+@@ -599,6 +599,7 @@
+ 			}
+ 		}
+ 
++		RewindFlowers.populate(this.worldObj, var2, var3);
+ 		BlockSand.fallInstantly = false;
+ 	}
+ 

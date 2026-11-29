@@ -1,1 +1,94 @@
 # Minecraft Rewind Beta
+
+Rewind is a standalone Beta 1.7.3 client and dedicated server built with RetroMCP-Java v1.2. This archive contains the first gameplay milestone and the tools to reconstruct the development workspace from pinned base game inputs. Game source is reconstructed locally and the finished client is a complete replacement JAR.
+
+| Build output | Use |
+| --- | --- |
+| `build/minecraft.jar` | Replace the client JAR in a clean Prism Launcher Beta 1.7.3 instance |
+| `build/minecraft_server.jar` | Start the matching server with `java -jar minecraft_server.jar nogui` |
+
+Use JDK 17 or 21 to build. The generated classes target Java 8. See [the stage 1 changelog and verification report](docs/STAGE1.md) for mechanics, controls, benchmarks, and remaining work.
+
+## Quickstart
+
+### Linux / macOS / Git Bash / Codex Cloud
+```bash
+# 1. Reconstruct decompiled client & server workspaces, verify pinned hashes, apply patches/additions
+./scripts/setup.sh
+
+# 2. Build complete replacement JARs (client + server) and verify JAR structure
+./scripts/build.sh
+
+# 3. Run full verification suite (lockfile, JARs, Java 8 bytecode, ClientProbe, patch round-trip, server boot test)
+./scripts/verify.sh
+./scripts/probe-gameplay.sh
+```
+
+### Windows (PowerShell)
+```powershell
+# 1. Reconstruct decompiled client & server workspaces, verify pinned hashes, apply patches/additions
+.\scripts\setup.ps1
+
+# 2. Build complete replacement JARs (client + server) and verify JAR structure
+.\scripts\build.ps1
+
+# 3. Run full verification suite
+.\scripts\verify.ps1
+```
+
+---
+
+## Supplied artwork
+
+After a successful build, import the supplied pack's sprites into your own client JAR with JDK 17 or 21.
+
+```bash
+java tools/ImportPackArt.java /path/to/beta_rewind.mrpack build/minecraft.jar
+./scripts/verify.sh
+```
+
+Run the importer again after a full rebuild. The optional input is the original `.mrpack` archive. The client uses built-in fallback artwork when the pack was skipped, and the dedicated server can be built without it.
+
+[Prism Launcher installation](docs/LAUNCHER_COMPATIBILITY.md)
+
+## Script Reference
+
+| Purpose | PowerShell (Windows) | Bash (Linux / macOS / Codex Cloud) |
+| --- | --- | --- |
+| Full workspace setup & decompile | `.\scripts\setup.ps1 [-Force]` | `./scripts/setup.sh [--force]` |
+| Apply patches & original overlays | `.\scripts\apply-patches.ps1 [-Side all\|client\|server]` | `./scripts/apply-patches.sh [all\|client\|server]` |
+| Export edits to `src/patches/` | `.\scripts\export-patches.ps1 [-Side all\|client\|server]` | `./scripts/export-patches.sh [all\|client\|server]` |
+| Recompile Java 8 sources | `.\scripts\compile.ps1 [-Side all\|client\|server]` | `./scripts/compile.sh [all\|client\|server]` |
+| Reobfuscate modified/new classes | `.\scripts\reobf.ps1 [-Side all\|client\|server]` | `./scripts/reobf.sh [all\|client\|server]` |
+| Full build (replacement JARs) | `.\scripts\build.ps1 [-Side all\|client\|server] [-ApplyPatches]` | `./scripts/build.sh [all\|client\|server] [--apply-patches]` |
+| Full verification & server smoke test | `.\scripts\verify.ps1 [-SkipServerBoot]` | `./scripts/verify.sh [--skip-server-boot]` |
+
+---
+
+## Repository Structure
+
+```text
+config/
+  options.cfg.template      # Canonical RetroMCP options (Java 8 target, fullbuild=true, separate sides)
+  retromcp-lock.json        # Pinned RetroMCP v1.2 + b1.7.3 URLs & SHA-256 checksums
+  b1.7.3/                   # Pinned non-proprietary mappings.tiny, exceptions.exc, version.json
+src/
+  patches/client/           # Tracked per-file unified diffs against minecraft/src_original
+  patches/server/           # Tracked per-file unified diffs against minecraft_server/src_original
+  common/                   # Tracked shared original Java additions (client + server)
+  client/                   # Tracked client-only original Java additions
+  server/                   # Tracked server-only original Java additions
+  resources/{common,client,server}/  # Tracked custom non-Java assets
+tools/
+  PatchTool.java            # Cross-platform patch/overlay/lock/JAR/smoke-test utility
+  ClientProbe.java          # Client JAR entrypoint & obfuscated classload verifier
+scripts/                    # Automated setup, compile, reobf, build, patch, and verify scripts
+docs/
+  ID_REGISTRY.md            # Shared Block, Item, Packet, Entity, Window, and Config conventions
+  ASSET_AUDIT.md            # Audit of beta_rewind-1.0.0.mrpack custom assets
+  LAUNCHER_COMPATIBILITY.md # Prism Launcher & Beta 1.7.3 compatibility guide
+```
+
+All generated Mojang sources (`minecraft/`, `minecraft_server/`), downloaded JARs (`jars/`, `libraries/`), and built artifacts (`build/`) are `.gitignore`d and never committed to Git.
+
+See [AGENTS.md](AGENTS.md) for the six-agent parallel development workflow.

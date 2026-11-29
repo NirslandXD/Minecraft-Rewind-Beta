@@ -1,0 +1,21 @@
+--- a/net/minecraft/src/RenderEngine.java
++++ b/net/minecraft/src/RenderEngine.java
+@@ -120,7 +120,8 @@
+ 					if(var7 == null) {
+ 						this.setupTexture(this.missingTextureImage, var6);
+ 					} else {
+-						this.setupTexture(this.readTextureImage(var7), var6);
++						BufferedImage image = this.readTextureImage(var7);
++						this.setupTexture(RewindAtlasArt.addToAtlas(var1, image), var6);
+ 					}
+ 				}
+ 
+@@ -492,7 +493,7 @@
+ 				}
+ 
+ 				int var5 = ((Integer)this.textureMap.get(var9)).intValue();
+-				this.setupTexture(var4, var5);
++				this.setupTexture(RewindAtlasArt.addToAtlas(var9, var4), var5);
+ 				this.blurTexture = false;
+ 				this.clampTexture = false;
+ 			} catch (IOException var7) {

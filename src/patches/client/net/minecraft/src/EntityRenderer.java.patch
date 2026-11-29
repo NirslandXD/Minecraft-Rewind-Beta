@@ -1,0 +1,47 @@
+--- a/net/minecraft/src/EntityRenderer.java
++++ b/net/minecraft/src/EntityRenderer.java
+@@ -310,13 +310,15 @@
+ 			this.setupViewBobbing(var1);
+ 		}
+ 
+-		if(!this.mc.gameSettings.thirdPersonView && !this.mc.renderViewEntity.isPlayerSleeping() && !this.mc.gameSettings.hideGUI) {
++		if(!this.mc.gameSettings.thirdPersonView && !this.mc.renderViewEntity.isPlayerSleeping() && !this.mc.gameSettings.hideGUI && !this.mc.isScreenshotMode()) {
+ 			this.itemRenderer.renderItemInFirstPerson(var1);
+ 		}
+ 
+ 		GL11.glPopMatrix();
+ 		if(!this.mc.gameSettings.thirdPersonView && !this.mc.renderViewEntity.isPlayerSleeping()) {
+-			this.itemRenderer.renderOverlays(var1);
++			if(!this.mc.isScreenshotMode()) {
++				this.itemRenderer.renderOverlays(var1);
++			}
+ 			this.hurtCameraEffect(var1);
+ 		}
+ 
+@@ -390,7 +392,7 @@
+ 				}
+ 
+ 				this.field_28133_I = System.nanoTime();
+-				if(!this.mc.gameSettings.hideGUI || this.mc.currentScreen != null) {
++				if(!this.mc.isScreenshotMode() && (!this.mc.gameSettings.hideGUI || this.mc.currentScreen != null)) {
+ 					this.mc.ingameGUI.renderGameOverlay(var1, this.mc.currentScreen != null, var16, var17);
+ 				}
+ 			} else {
+@@ -504,7 +506,7 @@
+ 			this.setupFog(0, var1);
+ 			var6.renderParticles(var4, var1);
+ 			EntityPlayer var21;
+-			if(this.mc.objectMouseOver != null && var4.isInsideOfMaterial(Material.water) && var4 instanceof EntityPlayer) {
++			if(!this.mc.isScreenshotMode() && this.mc.objectMouseOver != null && var4.isInsideOfMaterial(Material.water) && var4 instanceof EntityPlayer) {
+ 				var21 = (EntityPlayer)var4;
+ 				GL11.glDisable(GL11.GL_ALPHA_TEST);
+ 				var5.drawBlockBreaking(var21, this.mc.objectMouseOver, 0, var21.inventory.getCurrentItem(), var1);
+@@ -546,7 +548,7 @@
+ 			GL11.glDepthMask(true);
+ 			GL11.glEnable(GL11.GL_CULL_FACE);
+ 			GL11.glDisable(GL11.GL_BLEND);
+-			if(this.cameraZoom == 1.0D && var4 instanceof EntityPlayer && this.mc.objectMouseOver != null && !var4.isInsideOfMaterial(Material.water)) {
++			if(!this.mc.isScreenshotMode() && this.cameraZoom == 1.0D && var4 instanceof EntityPlayer && this.mc.objectMouseOver != null && !var4.isInsideOfMaterial(Material.water)) {
+ 				var21 = (EntityPlayer)var4;
+ 				GL11.glDisable(GL11.GL_ALPHA_TEST);
+ 				var5.drawBlockBreaking(var21, this.mc.objectMouseOver, 0, var21.inventory.getCurrentItem(), var1);

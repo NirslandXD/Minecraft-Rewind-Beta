@@ -1,0 +1,10 @@
+--- a/net/minecraft/src/EntityPlayerMP.java
++++ b/net/minecraft/src/EntityPlayerMP.java
+@@ -64,6 +64,7 @@
+ 	}
+ 
+ 	public void onUpdate() {
++		this.tickRewindPoison();
+ 		this.itemInWorldManager.func_328_a();
+ 		--this.ticksOfInvuln;
+ 		this.currentCraftingInventory.updateCraftingMatrix();

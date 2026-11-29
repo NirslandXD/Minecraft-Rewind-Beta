@@ -1,0 +1,23 @@
+--- a/net/minecraft/src/Entity.java
++++ b/net/minecraft/src/Entity.java
+@@ -384,7 +384,8 @@
+ 			}
+ 
+ 			if(var13 != var3) {
+-				this.motionY = 0.0D;
++				this.motionY = this.onGround && this.motionY < 0.0D && BlockRewindSlime.canBounce(this)
++						? -this.motionY * (this instanceof EntityLiving ? 1.0D : 0.8D) : 0.0D;
+ 			}
+ 
+ 			if(var15 != var5) {
+@@ -467,7 +468,9 @@
+ 	protected void updateFallState(double var1, boolean var3) {
+ 		if(var3) {
+ 			if(this.fallDistance > 0.0F) {
+-				this.fall(this.fallDistance);
++				if(!BlockRewindSlime.canBounce(this)) {
++					this.fall(this.fallDistance);
++				}
+ 				this.fallDistance = 0.0F;
+ 			}
+ 		} else if(var1 < 0.0D) {

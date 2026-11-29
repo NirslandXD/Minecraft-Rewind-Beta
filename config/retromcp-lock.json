@@ -1,0 +1,34 @@
+{
+  "retromcp": {
+    "version": "v1.2",
+    "jarName": "RetroMCP-Java-CLI.jar",
+    "url": "https://github.com/MCPHackers/RetroMCP-Java/releases/download/v1.2/RetroMCP-Java-CLI.jar",
+    "sha256": "707ffc3f84d7f4a0840a2cabbdc09c51d872dc360b9586e65dadc923fd935e7e",
+    "size": 1997867
+  },
+  "minecraftVersion": "b1.7.3",
+  "javaTarget": 8,
+  "mappings": {
+    "resourcesUrl": "https://mcphackers.org/versionsV2/b1.7.zip",
+    "resourcesSha256": "b1903f261dca46e25feb50151102afd11807d446ac49c59dac7a995b497c92a9",
+    "versionJsonUrl": "https://mcphackers.org/BetterJSONs/jsons/b1.7.3.json",
+    "versionJsonSha256": "171b67aadec8342d25cd9981badc711b8fddd1fd96c6fd4dc5dcf445ed48059a",
+    "files": {
+      "conf/mappings.tiny": "c170d1fde77fccc36649fb2e09066e04670c835e00c0b46fcf6312c9560453a5",
+      "conf/exceptions.exc": "e02f5e01e0e0de6a4223958ce260ee4b4d5afa830a007a6a861afb55efda039d",
+      "conf/version.json": "171b67aadec8342d25cd9981badc711b8fddd1fd96c6fd4dc5dcf445ed48059a"
+    }
+  },
+  "vanillaJars": {
+    "jars/minecraft.jar": {
+      "sha256": "af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c",
+      "sha1": "43db9b498cb67058d2e12d394e6507722e71bb45",
+      "size": 1465375
+    },
+    "jars/minecraft_server.jar": {
+      "sha256": "033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d",
+      "sha1": "2f90dc1cb5ca7e9d71786801b307390a67fcf954",
+      "size": 503100
+    }
+  }
+}

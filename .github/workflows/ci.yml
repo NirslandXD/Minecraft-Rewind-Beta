@@ -1,0 +1,53 @@
+name: Build and Verify Beta 1.7.3 Custom Client and Server
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (compiling for Java 8 target)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Cache RetroMCP downloads (jars, libraries, assets)
+        uses: actions/cache@v4
+        with:
+          path: |
+            RetroMCP-Java-CLI.jar
+            jars
+            libraries
+            conf
+          key: retromcp-v1.2-b1.7.3-${{ runner.os }}-${{ hashFiles('config/retromcp-lock.json') }}
+
+      - name: Reconstruct workspaces and decompile Beta 1.7.3
+        run: ./scripts/setup.sh
+
+      - name: Compile, reobfuscate, and build complete replacement JARs
+        run: ./scripts/build.sh --apply-patches
+
+      - name: Run full verification suite (JAR integrity, Java 8 bytecode, ClientProbe, server boot)
+        run: ./scripts/verify.sh
+
+      - name: Probe Rewind mechanics on both mapped sides
+        run: ./scripts/probe-gameplay.sh
+
+      - name: Verify Git hygiene (no proprietary source or JARs tracked)
+        run: |
+          if git ls-files | grep -E '^(minecraft/|minecraft_server/|jars/|libraries/|conf/|build/|patches/|options\.cfg$|RetroMCP-Java-CLI\.jar$)'; then
+            echo "ERROR: Proprietary or generated files are tracked in Git!" >&2
+            exit 1
+          fi
+          echo "Git hygiene verified: zero proprietary sources or JARs tracked."

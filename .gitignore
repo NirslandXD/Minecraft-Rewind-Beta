@@ -1,0 +1,34 @@
+# RetroMCP runtime & generated workspace directories (NEVER commit proprietary source or game JARs)
+/conf/
+/jars/
+/libraries/
+/minecraft/
+/minecraft_server/
+/minecraft_merged/
+/patches/
+/build/
+/options.cfg
+/RetroMCP-Java-CLI.jar
+/RetroMCP-Java-GUI.jar
+
+# Local archives & modpack inputs
+/decompiledfiles.zip
+/minecraft_server.zip
+/*.mrpack
+
+# Tooling build & verification scratch outputs
+/.build-tools/
+/.verify-tmp/
+*.class
+*.log
+*.rej
+
+# IDE & OS metadata
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db

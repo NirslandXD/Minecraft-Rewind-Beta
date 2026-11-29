@@ -1,0 +1,68 @@
+--- a/net/minecraft/src/GuiControls.java
++++ b/net/minecraft/src/GuiControls.java
+@@ -1,5 +1,7 @@
+ package net.minecraft.src;
+ 
++import org.lwjgl.input.Keyboard;
++
+ public class GuiControls extends GuiScreen {
+ 	private GuiScreen parentScreen;
+ 	protected String screenTitle = "Controls";
+@@ -20,17 +22,15 @@
+ 		int var2 = this.func_20080_j();
+ 
+ 		for(int var3 = 0; var3 < this.options.keyBindings.length; ++var3) {
+-			this.controlList.add(new GuiSmallButton(var3, var2 + var3 % 2 * 160, this.height / 6 + 24 * (var3 >> 1), 70, 20, this.options.getOptionDisplayString(var3)));
++			this.controlList.add(new GuiSmallButton(var3, var2 + var3 % 2 * 160, this.height / 6 + 24 * (var3 >> 1), 70, 20, this.formatBinding(var3)));
+ 		}
+ 
+-		this.controlList.add(new GuiButton(200, this.width / 2 - 100, this.height / 6 + 168, var1.translateKey("gui.done")));
++		this.controlList.add(new GuiButton(200, this.width / 2 - 100, this.height / 6 + 164, var1.translateKey("gui.done")));
+ 		this.screenTitle = var1.translateKey("controls.title");
+ 	}
+ 
+ 	protected void actionPerformed(GuiButton var1) {
+-		for(int var2 = 0; var2 < this.options.keyBindings.length; ++var2) {
+-			((GuiButton)this.controlList.get(var2)).displayString = this.options.getOptionDisplayString(var2);
+-		}
++		this.refreshBindings();
+ 
+ 		if(var1.id == 200) {
+ 			this.mc.displayGuiScreen(this.parentScreen);
+@@ -43,15 +43,26 @@
+ 
+ 	protected void keyTyped(char var1, int var2) {
+ 		if(this.buttonId >= 0) {
+-			this.options.setKeyBinding(this.buttonId, var2);
+-			((GuiButton)this.controlList.get(this.buttonId)).displayString = this.options.getOptionDisplayString(this.buttonId);
++			this.options.setKeyBinding(this.buttonId, var2 == Keyboard.KEY_ESCAPE ? Keyboard.KEY_NONE : var2);
+ 			this.buttonId = -1;
++			this.refreshBindings();
+ 		} else {
+ 			super.keyTyped(var1, var2);
+ 		}
+ 
+ 	}
+ 
++	private String formatBinding(int index) {
++		String name = this.options.getOptionDisplayString(index);
++		return this.options.hasKeyConflict(index) ? "! " + name : name;
++	}
++
++	private void refreshBindings() {
++		for(int index = 0; index < this.options.keyBindings.length; ++index) {
++			((GuiButton)this.controlList.get(index)).displayString = this.formatBinding(index);
++		}
++	}
++
+ 	public void drawScreen(int var1, int var2, float var3) {
+ 		this.drawDefaultBackground();
+ 		this.drawCenteredString(this.fontRenderer, this.screenTitle, this.width / 2, 20, 16777215);
+@@ -61,6 +72,7 @@
+ 			this.drawString(this.fontRenderer, this.options.getKeyBindingDescription(var5), var4 + var5 % 2 * 160 + 70 + 6, this.height / 6 + 24 * (var5 >> 1) + 7, -1);
+ 		}
+ 
++		this.drawCenteredString(this.fontRenderer, "! marks a conflict. Esc clears a selected binding.", this.width / 2, this.height / 6 + 149, 10526880);
+ 		super.drawScreen(var1, var2, var3);
+ 	}
+ }

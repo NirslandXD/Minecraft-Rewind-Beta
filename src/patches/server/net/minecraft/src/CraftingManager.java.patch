@@ -1,0 +1,12 @@
+--- a/net/minecraft/src/CraftingManager.java
++++ b/net/minecraft/src/CraftingManager.java
+@@ -17,6 +17,9 @@
+ 		(new RecipesTools()).addRecipes(this);
+ 		(new RecipesWeapons()).addRecipes(this);
+ 		(new RecipesIngots()).addRecipes(this);
++		RewindLapisTools.addRecipes(this);
++		this.addShapelessRecipe(new ItemStack(Block.rewindCryingObsidian),
++			Block.obsidian, Block.obsidian, Block.obsidian, Item.bucketWater);
+ 		(new RecipesFood()).addRecipes(this);
+ 		(new RecipesCrafting()).addRecipes(this);
+ 		(new RecipesArmor()).addRecipes(this);

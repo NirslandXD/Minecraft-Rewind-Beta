@@ -1,0 +1,61 @@
+--- a/net/minecraft/src/GuiIngame.java
++++ b/net/minecraft/src/GuiIngame.java
+@@ -71,21 +71,24 @@
+ 		if(this.mc.playerController.shouldDrawHUD()) {
+ 			var15 = this.mc.thePlayer.getPlayerArmorValue();
+ 
++			int statusLeft = (var6 - 81) / 2;
++			int airY = var7 - (var15 > 0 ? 52 : 42);
+ 			int var18;
+ 			for(var16 = 0; var16 < 10; ++var16) {
+ 				var17 = var7 - 32;
+ 				if(var15 > 0) {
+-					var18 = var6 / 2 + 91 - var16 * 8 - 9;
++					var18 = statusLeft + var16 * 8;
++					int armorY = var17 - 10;
+ 					if(var16 * 2 + 1 < var15) {
+-						this.drawTexturedModalRect(var18, var17, 34, 9, 9, 9);
++						this.drawTexturedModalRect(var18, armorY, 34, 9, 9, 9);
+ 					}
+ 
+ 					if(var16 * 2 + 1 == var15) {
+-						this.drawTexturedModalRect(var18, var17, 25, 9, 9, 9);
++						this.drawTexturedModalRect(var18, armorY, 25, 9, 9, 9);
+ 					}
+ 
+ 					if(var16 * 2 + 1 > var15) {
+-						this.drawTexturedModalRect(var18, var17, 16, 9, 9, 9);
++						this.drawTexturedModalRect(var18, armorY, 16, 9, 9, 9);
+ 					}
+ 				}
+ 
+@@ -94,7 +97,7 @@
+ 					var28 = 1;
+ 				}
+ 
+-				int var19 = var6 / 2 - 91 + var16 * 8;
++				int var19 = statusLeft + var16 * 8;
+ 				if(var13 <= 4) {
+ 					var17 += this.rand.nextInt(2);
+ 				}
+@@ -125,9 +128,9 @@
+ 
+ 				for(var18 = 0; var18 < var16 + var17; ++var18) {
+ 					if(var18 < var16) {
+-						this.drawTexturedModalRect(var6 / 2 - 91 + var18 * 8, var7 - 32 - 9, 16, 18, 9, 9);
++						this.drawTexturedModalRect(statusLeft + var18 * 8, airY, 16, 18, 9, 9);
+ 					} else {
+-						this.drawTexturedModalRect(var6 / 2 - 91 + var18 * 8, var7 - 32 - 9, 25, 18, 9, 9);
++						this.drawTexturedModalRect(statusLeft + var18 * 8, airY, 25, 18, 9, 9);
+ 					}
+ 				}
+ 			}
+@@ -199,7 +202,7 @@
+ 
+ 			if(var16 > 0) {
+ 				GL11.glPushMatrix();
+-				GL11.glTranslatef((float)(var6 / 2), (float)(var7 - 48), 0.0F);
++				GL11.glTranslatef((float)(var6 / 2), (float)(var7 - 64), 0.0F);
+ 				GL11.glEnable(GL11.GL_BLEND);
+ 				GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+ 				var17 = 16777215;

@@ -1,0 +1,13 @@
+--- a/net/minecraft/src/EntityItem.java
++++ b/net/minecraft/src/EntityItem.java
+@@ -65,7 +65,9 @@
+ 		this.motionY *= (double)0.98F;
+ 		this.motionZ *= (double)var1;
+ 		if(this.onGround) {
+-			this.motionY *= -0.5D;
++			if(this.motionY <= 0.0D || !BlockRewindSlime.canBounce(this)) {
++				this.motionY *= -0.5D;
++			}
+ 		}
+ 
+ 		++this.field_803_e;

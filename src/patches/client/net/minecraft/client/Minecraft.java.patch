@@ -1,0 +1,107 @@
+--- a/net/minecraft/client/Minecraft.java
++++ b/net/minecraft/client/Minecraft.java
+@@ -157,6 +157,7 @@
+ 	public volatile boolean running = true;
+ 	public String debug = "";
+ 	boolean isTakingScreenshot = false;
++	private boolean screenshotMode;
+ 	long prevFrameTime = -1L;
+ 	public boolean inGameHasFocus = false;
+ 	private int mouseTicksRan = 0;
+@@ -565,19 +566,21 @@
+ 						Thread.sleep(10L);
+ 					}
+ 
+-					if(this.gameSettings.showDebugInfo) {
++					if(this.gameSettings.showDebugInfo && !this.screenshotMode) {
+ 						this.displayDebugInfo(var24);
+ 					} else {
+ 						this.prevFrameTime = System.nanoTime();
+ 					}
+ 
+-					this.guiAchievement.updateAchievementWindow();
++					if(!this.screenshotMode) {
++						this.guiAchievement.updateAchievementWindow();
++					}
++					this.screenshotListener();
+ 					Thread.yield();
+ 					if(Keyboard.isKeyDown(Keyboard.KEY_F7)) {
+ 						Display.update();
+ 					}
+ 
+-					this.screenshotListener();
+ 					if(this.mcCanvas != null && !this.fullscreen && (this.mcCanvas.getWidth() != this.displayWidth || this.mcCanvas.getHeight() != this.displayHeight)) {
+ 						this.displayWidth = this.mcCanvas.getWidth();
+ 						this.displayHeight = this.mcCanvas.getHeight();
+@@ -645,10 +648,13 @@
+ 	}
+ 
+ 	private void screenshotListener() {
+-		if(Keyboard.isKeyDown(Keyboard.KEY_F2)) {
++		int keyCode = this.gameSettings.keyBindScreenshot.keyCode;
++		if(keyCode > Keyboard.KEY_NONE && keyCode < Keyboard.KEYBOARD_SIZE && Keyboard.isKeyDown(keyCode)) {
+ 			if(!this.isTakingScreenshot) {
+ 				this.isTakingScreenshot = true;
+-				this.ingameGUI.addChatMessage(ScreenShotHelper.saveScreenshot(minecraftDir, this.displayWidth, this.displayHeight));
++				if(!this.skipRenderWorld && (!this.screenshotMode || this.currentScreen == null)) {
++					this.ingameGUI.addChatMessage(ScreenShotHelper.saveScreenshot(minecraftDir, this.displayWidth, this.displayHeight));
++				}
+ 			}
+ 		} else {
+ 			this.isTakingScreenshot = false;
+@@ -656,6 +662,16 @@
+ 
+ 	}
+ 
++	public boolean isScreenshotMode() {
++		return this.screenshotMode;
++	}
++
++	public void toggleScreenshotMode() {
++		if(this.theWorld != null) {
++			this.screenshotMode = !this.screenshotMode;
++		}
++	}
++
+ 	private void displayDebugInfo(long var1) {
+ 		long var3 = 16666666L;
+ 		if(this.prevFrameTime == -1L) {
+@@ -1029,6 +1045,10 @@
+ 													this.forceReload();
+ 												}
+ 
++												if(Keyboard.getEventKey() != Keyboard.KEY_NONE && Keyboard.getEventKey() == this.gameSettings.keyBindScreenshotMode.keyCode) {
++													this.toggleScreenshotMode();
++												}
++
+ 												if(Keyboard.getEventKey() == Keyboard.KEY_F1) {
+ 													this.gameSettings.hideGUI = !this.gameSettings.hideGUI;
+ 												}
+@@ -1264,6 +1284,9 @@
+ 		}
+ 
+ 		this.theWorld = var1;
++		if(var1 == null) {
++			this.screenshotMode = false;
++		}
+ 		if(var1 != null) {
+ 			this.playerController.func_717_a(var1);
+ 			if(!this.isMultiplayerWorld()) {
+@@ -1516,7 +1539,7 @@
+ 	}
+ 
+ 	public static boolean isGuiEnabled() {
+-		return theMinecraft == null || !theMinecraft.gameSettings.hideGUI;
++		return theMinecraft == null || (!theMinecraft.gameSettings.hideGUI && !theMinecraft.screenshotMode);
+ 	}
+ 
+ 	public static boolean isFancyGraphicsEnabled() {
+@@ -1528,7 +1551,7 @@
+ 	}
+ 
+ 	public static boolean isDebugInfoEnabled() {
+-		return theMinecraft != null && theMinecraft.gameSettings.showDebugInfo;
++		return theMinecraft != null && theMinecraft.gameSettings.showDebugInfo && !theMinecraft.screenshotMode;
+ 	}
+ 
+ 	public boolean lineIsCommand(String var1) {

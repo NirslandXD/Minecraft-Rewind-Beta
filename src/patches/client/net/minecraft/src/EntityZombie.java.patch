@@ -1,0 +1,10 @@
+--- a/net/minecraft/src/EntityZombie.java
++++ b/net/minecraft/src/EntityZombie.java
+@@ -32,6 +32,6 @@
+ 	}
+ 
+ 	protected int getDropItemId() {
+-		return Item.feather.shiftedIndex;
++		return Item.rewindRottenFlesh.shiftedIndex;
+ 	}
+ }

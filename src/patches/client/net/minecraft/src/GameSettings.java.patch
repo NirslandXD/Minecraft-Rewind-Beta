@@ -1,0 +1,54 @@
+--- a/net/minecraft/src/GameSettings.java
++++ b/net/minecraft/src/GameSettings.java
+@@ -35,7 +35,9 @@
+ 	public KeyBinding keyBindChat = new KeyBinding("key.chat", 20);
+ 	public KeyBinding keyBindToggleFog = new KeyBinding("key.fog", 33);
+ 	public KeyBinding keyBindSneak = new KeyBinding("key.sneak", 42);
+-	public KeyBinding[] keyBindings = new KeyBinding[]{this.keyBindForward, this.keyBindLeft, this.keyBindBack, this.keyBindRight, this.keyBindJump, this.keyBindSneak, this.keyBindDrop, this.keyBindInventory, this.keyBindChat, this.keyBindToggleFog};
++	public KeyBinding keyBindScreenshot = new KeyBinding("Screenshot", Keyboard.KEY_F2);
++	public KeyBinding keyBindScreenshotMode = new KeyBinding("Photo Mode", Keyboard.KEY_F6);
++	public KeyBinding[] keyBindings = new KeyBinding[]{this.keyBindForward, this.keyBindLeft, this.keyBindBack, this.keyBindRight, this.keyBindJump, this.keyBindSneak, this.keyBindDrop, this.keyBindInventory, this.keyBindChat, this.keyBindToggleFog, this.keyBindScreenshot, this.keyBindScreenshotMode};
+ 	protected Minecraft mc;
+ 	private File optionsFile;
+ 	public int difficulty = 2;
+@@ -65,7 +67,39 @@
+ 	}
+ 
+ 	public String getOptionDisplayString(int var1) {
+-		return Keyboard.getKeyName(this.keyBindings[var1].keyCode);
++		int keyCode = this.keyBindings[var1].keyCode;
++		String name = keyCode > Keyboard.KEY_NONE && keyCode < Keyboard.KEYBOARD_SIZE ? Keyboard.getKeyName(keyCode) : null;
++		return name != null ? name : "Unbound";
++	}
++
++	public boolean hasKeyConflict(int index) {
++		int keyCode = this.keyBindings[index].keyCode;
++		if(keyCode <= Keyboard.KEY_NONE || keyCode >= Keyboard.KEYBOARD_SIZE) {
++			return false;
++		}
++
++		switch(keyCode) {
++		case Keyboard.KEY_ESCAPE:
++		case Keyboard.KEY_F1:
++		case Keyboard.KEY_F3:
++		case Keyboard.KEY_F5:
++		case Keyboard.KEY_F7:
++		case Keyboard.KEY_F8:
++		case Keyboard.KEY_F11:
++			return true;
++		default:
++			if(keyCode >= Keyboard.KEY_1 && keyCode <= Keyboard.KEY_9) {
++				return true;
++			}
++		}
++
++		for(int other = 0; other < this.keyBindings.length; ++other) {
++			if(other != index && this.keyBindings[other].keyCode == keyCode) {
++				return true;
++			}
++		}
++
++		return false;
+ 	}
+ 
+ 	public void setKeyBinding(int var1, int var2) {

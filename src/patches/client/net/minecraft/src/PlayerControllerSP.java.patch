@@ -1,0 +1,19 @@
+--- a/net/minecraft/src/PlayerControllerSP.java
++++ b/net/minecraft/src/PlayerControllerSP.java
+@@ -25,6 +25,7 @@
+ 		boolean var7 = super.sendBlockRemoved(var1, var2, var3, var4);
+ 		ItemStack var8 = this.mc.thePlayer.getCurrentEquippedItem();
+ 		boolean var9 = this.mc.thePlayer.canHarvestBlock(Block.blocksList[var5]);
++		boolean silk = var9 && RewindLapisTools.canSilkHarvest(Block.blocksList[var5], var8);
+ 		if(var8 != null) {
+ 			var8.onDestroyBlock(var5, var1, var2, var3, this.mc.thePlayer);
+ 			if(var8.stackSize == 0) {
+@@ -34,7 +35,7 @@
+ 		}
+ 
+ 		if(var7 && var9) {
+-			Block.blocksList[var5].harvestBlock(this.mc.theWorld, this.mc.thePlayer, var1, var2, var3, var6);
++			RewindLapisTools.harvest(Block.blocksList[var5], silk, this.mc.theWorld, this.mc.thePlayer, var1, var2, var3, var6);
+ 		}
+ 
+ 		return var7;
