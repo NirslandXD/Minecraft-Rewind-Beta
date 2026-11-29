@@ -20,20 +20,9 @@ source "$SCRIPT_DIR/common.sh"
 
 ensure_build_tools
 
-LOCK_OK=0
-if (( FORCE == 0 )) && [[ -d "$REPO_ROOT/libraries" ]]; then
-    if invoke_patch_tool verify-lock "$LOCK_FILE" >/dev/null 2>&1; then
-        LOCK_OK=1
-    fi
-fi
-
-if (( LOCK_OK == 0 )); then
-    echo "Running RetroMCP setup for b1.7.3..."
-    invoke_retromcp setup b1.7.3
-    invoke_patch_tool verify-lock "$LOCK_FILE"
-else
-    echo "RetroMCP setup & lockfile checksums already verified."
-fi
+echo "Preparing checksum-pinned Beta 1.7.3 build inputs..."
+python3 "$REPO_ROOT/tools/prepare_inputs.py"
+invoke_patch_tool verify-lock "$LOCK_FILE"
 
 CLIENT_READY=0
 SERVER_READY=0

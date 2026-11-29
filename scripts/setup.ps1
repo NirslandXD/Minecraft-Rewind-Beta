@@ -6,30 +6,10 @@ $ErrorActionPreference = "Stop"
 
 Ensure-BuildTools
 
-$lockOk = $false
-if (-not $Force -and (Test-Path (Join-Path $script:RepoRoot "libraries"))) {
-    $prevPref = $ErrorActionPreference
-    $ErrorActionPreference = "Continue"
-    try {
-        $cp = "$($script:BuildToolsDir);$($script:RetroMcpJar)"
-        Push-Location $script:RepoRoot
-        & $script:JavaExe -cp $cp PatchTool verify-lock $script:LockFile *> $null
-        if ($LASTEXITCODE -eq 0) {
-            $lockOk = $true
-        }
-    } finally {
-        $ErrorActionPreference = $prevPref
-        Pop-Location
-    }
-}
-
-if (-not $lockOk) {
-    Write-Host "Running RetroMCP setup for b1.7.3..."
-    Invoke-RetroMcp @("setup", "b1.7.3")
-    Invoke-PatchTool verify-lock $script:LockFile
-} else {
-    Write-Host "RetroMCP setup & lockfile checksums already verified."
-}
+Write-Host "Preparing checksum-pinned Beta 1.7.3 build inputs..."
+& python (Join-Path $script:RepoRoot "tools/prepare_inputs.py")
+if ($LASTEXITCODE -ne 0) { throw "Pinned RetroMCP input setup failed" }
+Invoke-PatchTool verify-lock $script:LockFile
 
 $clientReady = (Test-Path (Join-Path $script:RepoRoot "minecraft\src_original\net\minecraft\client\Minecraft.java")) `
     -and (Test-Path (Join-Path $script:RepoRoot "minecraft\jars\deobfuscated.jar")) `

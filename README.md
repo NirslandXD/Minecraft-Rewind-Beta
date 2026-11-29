@@ -7,7 +7,7 @@ Rewind is a standalone Beta 1.7.3 client and dedicated server built with RetroMC
 | `build/minecraft.jar` | Replace the client JAR in a clean Prism Launcher Beta 1.7.3 instance |
 | `build/minecraft_server.jar` | Start the matching server with `java -jar minecraft_server.jar nogui` |
 
-Use JDK 17 or 21 to build. The generated classes target Java 8. See [the stage 1 changelog and verification report](docs/STAGE1.md) for mechanics, controls, benchmarks, and remaining work.
+Use JDK 17 or 21 to build and Python 3.8 or newer to stage the checksum-pinned inputs. Client builds also require Zig 0.15.2 on PATH or the absolute path to its executable in `REWIND_ZIG`. The generated game classes target Java 8. See [the stage 1 changelog and verification report](docs/STAGE1.md) for mechanics, controls, benchmarks, and remaining work.
 
 ## Quickstart
 
