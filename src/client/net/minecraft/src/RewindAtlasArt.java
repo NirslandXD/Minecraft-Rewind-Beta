@@ -69,7 +69,6 @@ final class RewindAtlasArt {
         }
         if("/gui/items.png".equals(texture)) {
             drawTile(atlas, 15, 14, "rotten_flesh", FLESH_COLORS, FLESH_PIXELS);
-            drawLapisTool(atlas, 0, 4, "sword");
             drawLapisTool(atlas, 1, 6, "pickaxe");
             drawLapisTool(atlas, 2, 7, "axe");
             drawLapisTool(atlas, 3, 5, "shovel");
@@ -80,8 +79,19 @@ final class RewindAtlasArt {
             drawBlock(atlas, 189, "slime_block", 0x75c964, 0x4b9a43);
             drawBlock(atlas, 190, "redstone_block", 0xa7130e, 0x6b0a08);
             drawBlock(atlas, 191, "crying_obsidian", 0x20152b, 0x632092);
+            drawWool(atlas, 1, "orange_wool");
+            drawWool(atlas, 3, "light_blue_wool");
         }
         return atlas;
+    }
+
+    private static void drawWool(BufferedImage atlas, int metadata, String name) {
+        BufferedImage sprite = loadSprite(name);
+        if(sprite != null) {
+            int tile = Block.cloth.getBlockTextureFromSideAndMetadata(0, metadata);
+            atlas.setRGB((tile % 16) * TILE_SIZE, (tile / 16) * TILE_SIZE, TILE_SIZE, TILE_SIZE,
+                    sprite.getRGB(0, 0, TILE_SIZE, TILE_SIZE, null, 0, TILE_SIZE), 0, TILE_SIZE);
+        }
     }
 
     private static void drawTile(BufferedImage atlas, int column, int row, String name, int[] colors, String[] pixels) {

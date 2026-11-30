@@ -1,0 +1,17 @@
+--- a/net/minecraft/src/EntityOtherPlayerMP.java
++++ b/net/minecraft/src/EntityOtherPlayerMP.java
+@@ -31,6 +31,14 @@
+ 		return true;
+ 	}
+ 
++	float rewindTargetYaw() {
++		return this.field_785_bg > 0 ? (float)this.field_780_bk : this.rotationYaw;
++	}
++
++	float rewindTargetPitch() {
++		return this.field_785_bg > 0 ? (float)this.field_786_bl : this.rotationPitch;
++	}
++
+ 	public void setPositionAndRotation2(double var1, double var3, double var5, float var7, float var8, int var9) {
+ 		this.field_784_bh = var1;
+ 		this.field_783_bi = var3;

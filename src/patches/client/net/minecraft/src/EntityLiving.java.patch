@@ -1,0 +1,46 @@
+--- a/net/minecraft/src/EntityLiving.java
++++ b/net/minecraft/src/EntityLiving.java
+@@ -190,6 +190,14 @@
+ 		this.field_9361_v = 0.0F;
+ 	}
+ 
++	float rewindTargetYaw() {
++		return this.newPosRotationIncrements > 0 ? (float)this.newRotationYaw : this.rotationYaw;
++	}
++
++	float rewindTargetPitch() {
++		return this.newPosRotationIncrements > 0 ? (float)this.newRotationPitch : this.rotationPitch;
++	}
++
+ 	public void setPositionAndRotation2(double var1, double var3, double var5, float var7, float var8, int var9) {
+ 		this.yOffset = 0.0F;
+ 		this.newPosX = var1;
+@@ -581,6 +589,7 @@
+ 	}
+ 
+ 	public void onLivingUpdate() {
++		boolean networkReplica = this.worldObj.multiplayerWorld && this.isMultiplayerEntity;
+ 		if(this.newPosRotationIncrements > 0) {
+ 			double var1 = this.posX + (this.newPosX - this.posX) / (double)this.newPosRotationIncrements;
+ 			double var3 = this.posY + (this.newPosY - this.posY) / (double)this.newPosRotationIncrements;
+@@ -599,6 +608,9 @@
+ 			--this.newPosRotationIncrements;
+ 			this.setPosition(var1, var3, var5);
+ 			this.setRotation(this.rotationYaw, this.rotationPitch);
++			if (networkReplica) {
++				return;
++			}
+ 			List var9 = this.worldObj.getCollidingBoundingBoxes(this, this.boundingBox.func_28195_e(1.0D / 32.0D, 0.0D, 1.0D / 32.0D));
+ 			if(var9.size() > 0) {
+ 				double var10 = 0.0D;
+@@ -613,6 +625,10 @@
+ 				var3 += var10 - this.boundingBox.minY;
+ 				this.setPosition(var1, var3, var5);
+ 			}
++		}
++
++		if (networkReplica) {
++			return;
+ 		}
+ 
+ 		if(this.isMovementBlocked()) {

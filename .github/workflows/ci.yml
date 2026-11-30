@@ -10,7 +10,9 @@ on:
 jobs:
   build-and-verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout repository
@@ -22,7 +24,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Cache RetroMCP downloads (jars, libraries, assets)
+      - name: Install pinned Zig for the Windows JNI bridge
+        run: |
+          archive="$RUNNER_TEMP/zig-0.15.2.tar.xz"
+          curl -fsSL --retry 3 https://ziglang.org/download/0.15.2/zig-x86_64-linux-0.15.2.tar.xz -o "$archive"
+          sha256sum -c <<<"02aa270f183da276e5b5920b1dac44a63f1a49e55050ebde3aecc9eb82f93239  $archive"
+          tar -xJf "$archive" -C "$RUNNER_TEMP"
+          echo "REWIND_ZIG=$RUNNER_TEMP/zig-x86_64-linux-0.15.2/zig" >> "$GITHUB_ENV"
+
+      - name: Cache RetroMCP downloads (jars, libraries)
         uses: actions/cache@v4
         with:
           path: |
@@ -51,3 +61,14 @@ jobs:
             exit 1
           fi
           echo "Git hygiene verified: zero proprietary sources or JARs tracked."
+
+      - name: Upload complete JARs for authorized personal use
+        if: github.event_name == 'workflow_dispatch' && github.event.repository.private
+        uses: actions/upload-artifact@v4
+        with:
+          name: rewind-beta-replacement-jars
+          path: |
+            build/minecraft.jar
+            build/minecraft_server.jar
+          if-no-files-found: error
+          retention-days: 7

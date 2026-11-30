@@ -1,22 +1,59 @@
 --- a/net/minecraft/src/ItemInWorldManager.java
 +++ b/net/minecraft/src/ItemInWorldManager.java
-@@ -95,6 +95,9 @@
+@@ -26,7 +26,8 @@
+ 			int var2 = this.thisWorld.getBlockId(this.field_22049_l, this.field_22048_m, this.field_22047_n);
+ 			if(var2 != 0) {
+ 				Block var3 = Block.blocksList[var2];
+-				float var4 = var3.blockStrength(this.thisPlayer) * (float)(var1 + 1);
++				float var4 = var3.blockStrength(this.thisPlayer,
++					this.thisWorld.getBlockMetadata(this.field_22049_l, this.field_22048_m, this.field_22047_n)) * (float)(var1 + 1);
+ 				if(var4 >= 1.0F) {
+ 					this.field_22050_k = false;
+ 					this.func_325_c(this.field_22049_l, this.field_22048_m, this.field_22047_n);
+@@ -46,7 +47,7 @@
+ 			Block.blocksList[var5].onBlockClicked(this.thisWorld, var1, var2, var3, this.thisPlayer);
+ 		}
+ 
+-		if(var5 > 0 && Block.blocksList[var5].blockStrength(this.thisPlayer) >= 1.0F) {
++		if(var5 > 0 && Block.blocksList[var5].blockStrength(this.thisPlayer, this.thisWorld.getBlockMetadata(var1, var2, var3)) >= 1.0F) {
+ 			this.func_325_c(var1, var2, var3);
+ 		} else {
+ 			this.field_22054_g = var1;
+@@ -62,7 +63,7 @@
+ 			int var5 = this.thisWorld.getBlockId(var1, var2, var3);
+ 			if(var5 != 0) {
+ 				Block var6 = Block.blocksList[var5];
+-				float var7 = var6.blockStrength(this.thisPlayer) * (float)(var4 + 1);
++				float var7 = var6.blockStrength(this.thisPlayer, this.thisWorld.getBlockMetadata(var1, var2, var3)) * (float)(var4 + 1);
+ 				if(var7 >= 0.7F) {
+ 					this.func_325_c(var1, var2, var3);
+ 				} else if(!this.field_22050_k) {
+@@ -93,9 +94,16 @@
+ 		int var4 = this.thisWorld.getBlockId(var1, var2, var3);
+ 		int var5 = this.thisWorld.getBlockMetadata(var1, var2, var3);
  		this.thisWorld.func_28101_a(this.thisPlayer, 2001, var1, var2, var3, var4 + this.thisWorld.getBlockMetadata(var1, var2, var3) * 256);
- 		boolean var6 = this.removeBlock(var1, var2, var3);
- 		ItemStack var7 = this.thisPlayer.getCurrentEquippedItem();
+-		boolean var6 = this.removeBlock(var1, var2, var3);
 +		Block block = Block.blocksList[var4];
-+		boolean lapisHarvest = block != null && RewindLapisTools.hasSilkTouch(var7) && this.thisPlayer.canHarvestBlock(block);
-+		boolean silk = lapisHarvest && RewindLapisTools.canSilkHarvest(block, var7);
- 		if(var7 != null) {
++		if(block == null) {
++			return false;
++		}
++
+ 		ItemStack var7 = this.thisPlayer.getCurrentEquippedItem();
+-		if(var7 != null) {
++		boolean canHarvest = block.canHarvestWith(this.thisPlayer, var5);
++		boolean silk = canHarvest && RewindLapisTools.canSilkHarvest(block, var7);
++		boolean var6 = this.removeBlock(var1, var2, var3);
++		if(var6 && var7 != null) {
  			var7.func_25124_a(var4, var1, var2, var3, this.thisPlayer);
  			if(var7.stackSize == 0) {
-@@ -103,8 +106,8 @@
+ 				var7.func_577_a(this.thisPlayer);
+@@ -103,8 +111,8 @@
  			}
  		}
  
 -		if(var6 && this.thisPlayer.canHarvestBlock(Block.blocksList[var4])) {
 -			Block.blocksList[var4].harvestBlock(this.thisWorld, this.thisPlayer, var1, var2, var3, var5);
-+		if(var6 && block != null && (lapisHarvest || this.thisPlayer.canHarvestBlock(block))) {
++		if(var6 && canHarvest) {
 +			RewindLapisTools.harvest(block, silk, this.thisWorld, this.thisPlayer, var1, var2, var3, var5);
  			((EntityPlayerMP)this.thisPlayer).playerNetServerHandler.sendPacket(new Packet53BlockChange(var1, var2, var3, this.thisWorld));
  		}

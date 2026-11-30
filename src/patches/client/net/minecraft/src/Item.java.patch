@@ -1,10 +1,9 @@
 --- a/net/minecraft/src/Item.java
 +++ b/net/minecraft/src/Item.java
-@@ -109,6 +109,12 @@
+@@ -109,6 +109,11 @@
  	public static Item cookie = (new ItemCookie(101, 1, false, 8)).setIconCoord(12, 5).setItemName("cookie");
  	public static ItemMap mapItem = (ItemMap)(new ItemMap(102)).setIconCoord(12, 3).setItemName("map");
  	public static ItemShears shears = (ItemShears)(new ItemShears(103)).setIconCoord(13, 5).setItemName("shears");
-+	public static final Item rewindLapisSword = new ItemSword(300, EnumToolMaterial.LAPIS).setIconCoord(0, 14).setItemName("rewindLapisSword");
 +	public static final Item rewindLapisPickaxe = new ItemPickaxe(301, EnumToolMaterial.LAPIS).setIconCoord(1, 14).setItemName("rewindLapisPickaxe");
 +	public static final Item rewindLapisAxe = new ItemAxe(302, EnumToolMaterial.LAPIS).setIconCoord(2, 14).setItemName("rewindLapisAxe");
 +	public static final Item rewindLapisShovel = new ItemSpade(303, EnumToolMaterial.LAPIS).setIconCoord(3, 14).setItemName("rewindLapisShovel");

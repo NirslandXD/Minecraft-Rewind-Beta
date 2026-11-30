@@ -1,0 +1,58 @@
+--- a/net/minecraft/src/ItemRenderer.java
++++ b/net/minecraft/src/ItemRenderer.java
+@@ -19,6 +19,14 @@
+ 	}
+ 
+ 	public void renderItem(EntityLiving var1, ItemStack var2) {
++		this.renderItem(var1, var2, false);
++	}
++
++	void renderHeldBow(EntityLiving player, ItemStack stack) {
++		this.renderItem(player, stack, true);
++	}
++
++	private void renderItem(EntityLiving var1, ItemStack var2, boolean heldBow) {
+ 		GL11.glPushMatrix();
+ 		if(var2.itemID < 256 && RenderBlocks.renderItemIn3d(Block.blocksList[var2.itemID].getRenderType())) {
+ 			GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.mc.renderEngine.getTexture("/terrain.png"));
+@@ -37,15 +45,21 @@
+ 			float var7 = ((float)(var4 / 16 * 16) + 0.0F) / 256.0F;
+ 			float var8 = ((float)(var4 / 16 * 16) + 15.99F) / 256.0F;
+ 			float var9 = 1.0F;
+-			float var10 = 0.0F;
+-			float var11 = 0.3F;
++			boolean rescaleNormals = GL11.glIsEnabled(GL12.GL_RESCALE_NORMAL);
+ 			GL11.glEnable(GL12.GL_RESCALE_NORMAL);
+-			GL11.glTranslatef(-var10, -var11, 0.0F);
+-			float var12 = 1.5F;
+-			GL11.glScalef(var12, var12, var12);
+-			GL11.glRotatef(50.0F, 0.0F, 1.0F, 0.0F);
+-			GL11.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
+-			GL11.glTranslatef(-(15.0F / 16.0F), -(1.0F / 16.0F), 0.0F);
++			if(heldBow) {
++				// Put the bow's middle grip at the hand and turn its limbs upright.
++				GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
++				GL11.glRotatef(-38.0F, 0.0F, 0.0F, 1.0F);
++				GL11.glScalef(0.55F, 0.55F, 0.55F);
++				GL11.glTranslatef(-0.72F, -0.55F, 1.0F / 32.0F);
++			} else {
++				GL11.glTranslatef(0.0F, -0.3F, 0.0F);
++				GL11.glScalef(1.5F, 1.5F, 1.5F);
++				GL11.glRotatef(50.0F, 0.0F, 1.0F, 0.0F);
++				GL11.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
++				GL11.glTranslatef(-(15.0F / 16.0F), -(1.0F / 16.0F), 0.0F);
++			}
+ 			float var13 = 1.0F / 16.0F;
+ 			var3.startDrawingQuads();
+ 			var3.setNormal(0.0F, 0.0F, 1.0F);
+@@ -121,7 +135,9 @@
+ 			}
+ 
+ 			var3.draw();
+-			GL11.glDisable(GL12.GL_RESCALE_NORMAL);
++			if(!rescaleNormals) {
++				GL11.glDisable(GL12.GL_RESCALE_NORMAL);
++			}
+ 		}
+ 
+ 		GL11.glPopMatrix();

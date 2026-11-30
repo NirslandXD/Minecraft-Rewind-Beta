@@ -3,7 +3,6 @@ package net.minecraft.src;
 final class RewindLapisTools {
     static void addRecipes(CraftingManager crafting) {
         ItemStack lapis = new ItemStack(Item.dyePowder, 1, 4);
-        crafting.addRecipe(new ItemStack(Item.rewindLapisSword), "#", "#", "S", '#', lapis, 'S', Item.stick);
         crafting.addRecipe(new ItemStack(Item.rewindLapisPickaxe), "###", " S ", " S ", '#', lapis, 'S', Item.stick);
         crafting.addRecipe(new ItemStack(Item.rewindLapisAxe), "##", "#S", " S", '#', lapis, 'S', Item.stick);
         crafting.addRecipe(new ItemStack(Item.rewindLapisShovel), "#", "S", "S", '#', lapis, 'S', Item.stick);

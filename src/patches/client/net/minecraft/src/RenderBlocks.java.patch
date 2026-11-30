@@ -1,0 +1,77 @@
+--- a/net/minecraft/src/RenderBlocks.java
++++ b/net/minecraft/src/RenderBlocks.java
+@@ -78,9 +78,13 @@
+ 	}
+ 
+ 	public void renderBlockUsingTexture(Block var1, int var2, int var3, int var4, int var5) {
++		int previousTexture = this.overrideBlockTexture;
+ 		this.overrideBlockTexture = var5;
+-		this.renderBlockByRenderType(var1, var2, var3, var4);
+-		this.overrideBlockTexture = -1;
++		try {
++			this.renderBlockByRenderType(var1, var2, var3, var4);
++		} finally {
++			this.overrideBlockTexture = previousTexture;
++		}
+ 	}
+ 
+ 	public void func_31075_a(Block var1, int var2, int var3, int var4) {
+@@ -1361,6 +1365,13 @@
+ 		var12.addVertexWithUV(var2 + var8 * (1.0D - var38) - var36, var4 + var38, var6 + var10 * (1.0D - var38) + var36, var20, var26);
+ 		var12.addVertexWithUV(var2 + var8 * (1.0D - var38) + var36, var4 + var38, var6 + var10 * (1.0D - var38) + var36, var24, var26);
+ 		var12.addVertexWithUV(var2 + var8 * (1.0D - var38) + var36, var4 + var38, var6 + var10 * (1.0D - var38) - var36, var24, var22);
++		double footX = var2 + var8;
++		double footZ = var6 + var10;
++		double footV = (var15 + 14.0D) / 256.0D;
++		var12.addVertexWithUV(footX - var36, var4, footZ - var36, var20, footV);
++		var12.addVertexWithUV(footX + var36, var4, footZ - var36, var24, footV);
++		var12.addVertexWithUV(footX + var36, var4, footZ + var36, var24, var19);
++		var12.addVertexWithUV(footX - var36, var4, footZ + var36, var20, var19);
+ 		var12.addVertexWithUV(var2 - var36, var4 + 1.0D, var32, (double)var16, (double)var18);
+ 		var12.addVertexWithUV(var2 - var36 + var8, var4 + 0.0D, var32 + var10, (double)var16, (double)var19);
+ 		var12.addVertexWithUV(var2 - var36 + var8, var4 + 0.0D, var34 + var10, (double)var17, (double)var19);
+@@ -1769,7 +1780,9 @@
+ 		}
+ 
+ 		if(this.renderAllFaces || var1.shouldSideBeRendered(this.blockAccess, var2, var3 - 1, var4, 0)) {
+-			if(this.field_22352_G <= 0) {
++			if(var1 == Block.fence && var1.minY > 0.0D) {
++				var9 = var10 = var11 = var12 = this.lightValueOwn;
++			} else if(this.field_22352_G <= 0) {
+ 				var12 = this.aoLightValueYNeg;
+ 				var11 = var12;
+ 				var10 = var12;
+@@ -2248,7 +2261,7 @@
+ 		float var26 = var1.getBlockBrightness(this.blockAccess, var2, var3, var4);
+ 		float var27;
+ 		if(this.renderAllFaces || var1.shouldSideBeRendered(this.blockAccess, var2, var3 - 1, var4, 0)) {
+-			var27 = var1.getBlockBrightness(this.blockAccess, var2, var3 - 1, var4);
++			var27 = var1 == Block.fence && var1.minY > 0.0D ? var26 : var1.getBlockBrightness(this.blockAccess, var2, var3 - 1, var4);
+ 			var8.setColorOpaque_F(var17 * var27, var20 * var27, var23 * var27);
+ 			this.renderBottomFace(var1, (double)var2, (double)var3, (double)var4, var1.getBlockTexture(this.blockAccess, var2, var3, var4, 0));
+ 			var9 = true;
+@@ -3340,15 +3353,24 @@
+ 			}
+ 
+ 			var1.setBlockBoundsForItemRender();
++			boolean tintedGrass = var1 == Block.grass && this.field_31088_b;
+ 			GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+ 			var4.startDrawingQuads();
+ 			var4.setNormal(0.0F, -1.0F, 0.0F);
+ 			this.renderBottomFace(var1, 0.0D, 0.0D, 0.0D, var1.getBlockTextureFromSideAndMetadata(0, var2));
+ 			var4.draw();
++			if(tintedGrass) {
++				int tint = ColorizerGrass.getGrassColor(0.8D, 0.4D);
++				GL11.glColor4f(var3 * (tint >> 16 & 255) / 255.0F, var3 * (tint >> 8 & 255) / 255.0F,
++					var3 * (tint & 255) / 255.0F, 1.0F);
++			}
+ 			var4.startDrawingQuads();
+ 			var4.setNormal(0.0F, 1.0F, 0.0F);
+ 			this.renderTopFace(var1, 0.0D, 0.0D, 0.0D, var1.getBlockTextureFromSideAndMetadata(1, var2));
+ 			var4.draw();
++			if(tintedGrass) {
++				GL11.glColor4f(var3, var3, var3, 1.0F);
++			}
+ 			var4.startDrawingQuads();
+ 			var4.setNormal(0.0F, 0.0F, -1.0F);
+ 			this.renderEastFace(var1, 0.0D, 0.0D, 0.0D, var1.getBlockTextureFromSideAndMetadata(2, var2));

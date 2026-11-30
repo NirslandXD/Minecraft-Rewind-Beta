@@ -23,8 +23,8 @@ On Windows PowerShell:
 
 What `setup` does automatically:
 1. Acquires & SHA-256-verifies `RetroMCP-Java-CLI.jar` (`v1.2`).
-2. Syncs `options.cfg` from `config/options.cfg.template`.
-3. Runs `RetroMCP-Java-CLI.jar setup b1.7.3` (downloads official `b1.7.3` client & server JARs, libraries, assets, and mappings) and verifies all hashes against `config/retromcp-lock.json`.
+2. Uses Python 3.8 or newer to stage checksum-pinned inputs. The RetroMCP wrapper syncs `options.cfg` from `config/options.cfg.template`.
+3. Stages the checked-in mappings and downloads the original client and server JARs and build libraries. Checks all files against the hashes in `config/retromcp-lock.json` and the pinned version metadata.
 4. Runs `RetroMCP-Java-CLI.jar decompile -source=8 -target=8 -javacargs=-Xlint:-options` to generate separate client (`minecraft/`) and server (`minecraft_server/`) workspaces.
 5. Reconstructs working sources by running `apply-patches` (`src_original` + `src/patches/{client,server}` + `src/{common,client,server}` + `src/resources/*` -> `src`).
 
@@ -67,6 +67,7 @@ What `setup` does automatically:
    - Compile only: `./scripts/compile.sh [all|client|server]`
    - Reobfuscate only: `./scripts/reobf.sh [all|client|server]`
    - Full build (recompile + reobf + complete replacement JARs + JAR verification): `./scripts/build.sh` (or `--apply-patches` for clean patch-to-JAR build)
+   - Client full builds require Zig 0.15.2 on PATH or its location in `REWIND_ZIG`.
    - Full verification suite (lock check, JAR structure, Java 8 bytecode check, `ClientProbe`, patch round-trip, headless server boot smoke test): `./scripts/verify.sh`
 
 > **CRITICAL RETRO-MCP DETAIL**: `RetroMCP-Java-CLI.jar` returns exit code `0` even when `javac` fails! **Always** invoke RetroMCP through `scripts/compile.*`, `scripts/reobf.*`, or `scripts/build.*` — our wrappers parse RetroMCP logs, check compiled `.class` outputs, and fail non-zero on any error.

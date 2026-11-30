@@ -1,0 +1,10 @@
+--- a/net/minecraft/src/NBTTagByteArray.java
++++ b/net/minecraft/src/NBTTagByteArray.java
+@@ -21,6 +21,7 @@
+ 
+ 	void readTagContents(DataInput var1) throws IOException {
+ 		int var2 = var1.readInt();
++		NBTBase.rewindReserve(var2);
+ 		this.byteArray = new byte[var2];
+ 		var1.readFully(this.byteArray);
+ 	}

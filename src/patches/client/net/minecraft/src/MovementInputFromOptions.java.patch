@@ -1,0 +1,36 @@
+--- a/net/minecraft/src/MovementInputFromOptions.java
++++ b/net/minecraft/src/MovementInputFromOptions.java
+@@ -10,27 +10,27 @@
+ 
+ 	public void checkKeyForMovementInput(int var1, boolean var2) {
+ 		byte var3 = -1;
+-		if(var1 == this.gameSettings.keyBindForward.keyCode) {
++		if(this.gameSettings.keyBindForward.matches(var1)) {
+ 			var3 = 0;
+ 		}
+ 
+-		if(var1 == this.gameSettings.keyBindBack.keyCode) {
++		if(this.gameSettings.keyBindBack.matches(var1)) {
+ 			var3 = 1;
+ 		}
+ 
+-		if(var1 == this.gameSettings.keyBindLeft.keyCode) {
++		if(this.gameSettings.keyBindLeft.matches(var1)) {
+ 			var3 = 2;
+ 		}
+ 
+-		if(var1 == this.gameSettings.keyBindRight.keyCode) {
++		if(this.gameSettings.keyBindRight.matches(var1)) {
+ 			var3 = 3;
+ 		}
+ 
+-		if(var1 == this.gameSettings.keyBindJump.keyCode) {
++		if(this.gameSettings.keyBindJump.matches(var1)) {
+ 			var3 = 4;
+ 		}
+ 
+-		if(var1 == this.gameSettings.keyBindSneak.keyCode) {
++		if(this.gameSettings.keyBindSneak.matches(var1)) {
+ 			var3 = 5;
+ 		}
+ 

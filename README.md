@@ -7,7 +7,7 @@ Rewind is a standalone Beta 1.7.3 client and dedicated server built with RetroMC
 | `build/minecraft.jar` | Replace the client JAR in a clean Prism Launcher Beta 1.7.3 instance |
 | `build/minecraft_server.jar` | Start the matching server with `java -jar minecraft_server.jar nogui` |
 
-Use JDK 17 or 21 to build. The generated classes target Java 8. See [the stage 1 changelog and verification report](docs/STAGE1.md) for mechanics, controls, benchmarks, and remaining work.
+Use JDK 17 or 21 to build and Python 3.8 or newer to stage the checksum-pinned inputs. Client builds also require Zig 0.15.2 on PATH or the absolute path to its executable in `REWIND_ZIG`. The generated game classes target Java 8. Players use the existing Prism configuration. See [the stage 1 changelog and verification report](docs/STAGE1.md) for mechanics, controls, benchmarks, and remaining work.
 
 ## Quickstart
 
@@ -38,18 +38,20 @@ Use JDK 17 or 21 to build. The generated classes target Java 8. See [the stage 1
 
 ---
 
-## Supplied artwork
+## Custom artwork
 
-After a successful build, import the supplied pack's sprites into your own client JAR with JDK 17 or 21.
+The replacement client includes the supplied artwork for the Cyan Rose, four Lapis tools, Rotten Flesh, Coal Block, Redstone Block, Slime Block, Crying Obsidian, Orange Wool, and Light Blue Wool. To use the older pack artwork instead, run the optional importer after building with JDK 17 or 21.
 
 ```bash
 java tools/ImportPackArt.java /path/to/beta_rewind.mrpack build/minecraft.jar
 ./scripts/verify.sh
 ```
 
-Run the importer again after a full rebuild. The optional input is the original `.mrpack` archive. The client uses built-in fallback artwork when the pack was skipped, and the dedicated server can be built without it.
+Run the importer again after a full rebuild. The optional input is the original `.mrpack` archive. The dedicated server needs no custom sprite files.
 
 [Prism Launcher installation](docs/LAUNCHER_COMPATIBILITY.md)
+
+The GitHub Actions build verifies both replacement JARs on pull requests. A manually dispatched run in a private repository uploads both under the artifact name `rewind-beta-replacement-jars`. Access to the private repository is required.
 
 ## Script Reference
 

@@ -1,0 +1,13 @@
+--- a/net/minecraft/src/RenderItem.java
++++ b/net/minecraft/src/RenderItem.java
+@@ -42,10 +42,6 @@
+ 			GL11.glRotatef(var12, 0.0F, 1.0F, 0.0F);
+ 			this.loadTexture("/terrain.png");
+ 			float var28 = 0.25F;
+-			if(!Block.blocksList[var10.itemID].renderAsNormalBlock() && var10.itemID != Block.stairSingle.blockID && Block.blocksList[var10.itemID].getRenderType() != 16) {
+-				var28 = 0.5F;
+-			}
+-
+ 			GL11.glScalef(var28, var28, var28);
+ 
+ 			for(int var29 = 0; var29 < var13; ++var29) {

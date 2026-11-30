@@ -1,0 +1,34 @@
+--- a/net/minecraft/src/BlockStep.java
++++ b/net/minecraft/src/BlockStep.java
+@@ -4,8 +4,22 @@
+ 
+ public class BlockStep extends Block {
+ 	public static final String[] field_22027_a = new String[]{"stone", "sand", "wood", "cobble"};
++	private static final int WOOD_VARIANT = 2;
+ 	private boolean blockType;
+ 
++	static int validSlabVariant(int metadata) {
++		return metadata >= 0 && metadata <= 3 ? metadata : 0;
++	}
++
++	static boolean isWoodenSlab(int metadata) {
++		return metadata == WOOD_VARIANT;
++	}
++
++	@Override
++	protected Block getMiningEquivalent(int metadata) {
++		return isWoodenSlab(metadata) ? Block.planks : this;
++	}
++
+ 	public BlockStep(int var1, boolean var2) {
+ 		super(var1, 6, Material.rock);
+ 		this.blockType = var2;
+@@ -54,7 +68,7 @@
+ 	}
+ 
+ 	protected int damageDropped(int var1) {
+-		return var1;
++		return validSlabVariant(var1);
+ 	}
+ 
+ 	public boolean isACube() {

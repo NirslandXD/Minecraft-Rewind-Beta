@@ -1,11 +1,10 @@
 --- a/net/minecraft/src/StringTranslate.java
 +++ b/net/minecraft/src/StringTranslate.java
-@@ -8,6 +8,17 @@
+@@ -8,6 +8,16 @@
  	private Properties translateTable = new Properties();
  
  	private StringTranslate() {
 +		this.translateTable.setProperty("item.rewindRottenFlesh.name", "Rotten Flesh");
-+		this.translateTable.setProperty("item.rewindLapisSword.name", "Lapis Sword");
 +		this.translateTable.setProperty("item.rewindLapisPickaxe.name", "Lapis Pickaxe");
 +		this.translateTable.setProperty("item.rewindLapisAxe.name", "Lapis Axe");
 +		this.translateTable.setProperty("item.rewindLapisShovel.name", "Lapis Shovel");

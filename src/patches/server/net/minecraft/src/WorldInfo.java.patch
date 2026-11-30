@@ -1,0 +1,13 @@
+--- a/net/minecraft/src/WorldInfo.java
++++ b/net/minecraft/src/WorldInfo.java
+@@ -3,6 +3,10 @@
+ import java.util.List;
+ 
+ public class WorldInfo {
++	public String getWorldName() {
++		return this.levelName;
++	}
++
+ 	private long randomSeed;
+ 	private int spawnX;
+ 	private int spawnY;

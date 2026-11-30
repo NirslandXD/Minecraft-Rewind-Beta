@@ -1,0 +1,10 @@
+--- a/net/minecraft/src/ItemSlab.java
++++ b/net/minecraft/src/ItemSlab.java
+@@ -8,6 +8,6 @@
+ 	}
+ 
+ 	public int getMetadata(int var1) {
+-		return var1;
++		return BlockStep.validSlabVariant(var1);
+ 	}
+ }

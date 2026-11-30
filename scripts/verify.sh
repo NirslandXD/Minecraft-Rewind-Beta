@@ -23,6 +23,7 @@ invoke_patch_tool verify-lock "$LOCK_FILE"
 
 echo "[2/5] Verifying built replacement JAR structures & Java 8 bytecode..."
 invoke_patch_tool verify-jar client build/minecraft.jar jars/minecraft.jar
+(cd "$REPO_ROOT" && "$JAVA_BIN" tools/NativeBuilder.java verify build/minecraft.jar)
 invoke_patch_tool verify-jar server build/minecraft_server.jar jars/minecraft_server.jar
 
 echo "[3/5] Verifying client classloading & Prism Launcher entrypoints..."

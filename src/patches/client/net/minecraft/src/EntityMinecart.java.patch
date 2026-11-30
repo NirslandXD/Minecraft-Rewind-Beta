@@ -1,0 +1,47 @@
+--- a/net/minecraft/src/EntityMinecart.java
++++ b/net/minecraft/src/EntityMinecart.java
+@@ -171,7 +171,10 @@
+ 		}
+ 
+ 		double var7;
+-		if(this.worldObj.multiplayerWorld && this.field_9415_k > 0) {
++		if(this.worldObj.multiplayerWorld) {
++			this.prevPosX = this.posX;
++			this.prevPosY = this.posY;
++			this.prevPosZ = this.posZ;
+ 			if(this.field_9415_k > 0) {
+ 				double var46 = this.posX + (this.field_9414_l - this.posX) / (double)this.field_9415_k;
+ 				double var47 = this.posY + (this.field_9413_m - this.posY) / (double)this.field_9415_k;
+@@ -189,9 +192,6 @@
+ 				--this.field_9415_k;
+ 				this.setPosition(var46, var47, var5);
+ 				this.setRotation(this.rotationYaw, this.rotationPitch);
+-			} else {
+-				this.setPosition(this.posX, this.posY, this.posZ);
+-				this.setRotation(this.rotationYaw, this.rotationPitch);
+ 			}
+ 
+ 		} else {
+@@ -790,13 +790,21 @@
+ 		return true;
+ 	}
+ 
++	float rewindTargetYaw() {
++		return this.field_9415_k > 0 ? (float)this.field_9411_o : this.rotationYaw;
++	}
++
++	float rewindTargetPitch() {
++		return this.field_9415_k > 0 ? (float)this.field_9410_p : this.rotationPitch;
++	}
++
+ 	public void setPositionAndRotation2(double var1, double var3, double var5, float var7, float var8, int var9) {
+ 		this.field_9414_l = var1;
+ 		this.field_9413_m = var3;
+ 		this.field_9412_n = var5;
+ 		this.field_9411_o = (double)var7;
+ 		this.field_9410_p = (double)var8;
+-		this.field_9415_k = var9 + 2;
++		this.field_9415_k = var9;
+ 		this.motionX = this.field_9409_q;
+ 		this.motionY = this.field_9408_r;
+ 		this.motionZ = this.field_9407_s;

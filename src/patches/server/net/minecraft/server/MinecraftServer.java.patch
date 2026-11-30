@@ -1,0 +1,35 @@
+--- a/net/minecraft/server/MinecraftServer.java
++++ b/net/minecraft/server/MinecraftServer.java
+@@ -41,6 +41,8 @@
+ import net.minecraft.src.WorldServerMulti;
+ 
+ public class MinecraftServer implements Runnable, ICommandListener {
++	public boolean rewindTcpNoDelay = true;
++
+ 	public static Logger logger = Logger.getLogger("Minecraft");
+ 	public static HashMap field_6037_b = new HashMap();
+ 	public NetworkListenThread networkServer;
+@@ -82,6 +84,7 @@
+ 		String var2 = this.propertyManagerObj.getStringProperty("server-ip", "");
+ 		this.onlineMode = this.propertyManagerObj.getBooleanProperty("online-mode", true);
+ 		this.spawnPeacefulMobs = this.propertyManagerObj.getBooleanProperty("spawn-animals", true);
++		this.rewindTcpNoDelay = this.propertyManagerObj.getBooleanProperty("rewind-tcp-no-delay", true);
+ 		this.pvpOn = this.propertyManagerObj.getBooleanProperty("pvp", true);
+ 		this.allowFlight = this.propertyManagerObj.getBooleanProperty("allow-flight", false);
+ 		InetAddress var3 = null;
+@@ -138,6 +141,7 @@
+ 		this.worldMngr = new WorldServer[2];
+ 		SaveOldDir var5 = new SaveOldDir(new File("."), var2, true);
+ 
++		int rewindAutosaveSeconds = this.propertyManagerObj.getIntProperty("rewind-autosave-seconds", 30);
+ 		for(int var6 = 0; var6 < this.worldMngr.length; ++var6) {
+ 			if(var6 == 0) {
+ 				this.worldMngr[var6] = new WorldServer(this, var5, var2, var6 == 0 ? 0 : -1, var3);
+@@ -145,6 +149,7 @@
+ 				this.worldMngr[var6] = new WorldServerMulti(this, var5, var2, var6 == 0 ? 0 : -1, var3, this.worldMngr[0]);
+ 			}
+ 
++			this.worldMngr[var6].setAutosaveSeconds(rewindAutosaveSeconds);
+ 			this.worldMngr[var6].addWorldAccess(new WorldManager(this, this.worldMngr[var6]));
+ 			this.worldMngr[var6].difficultySetting = this.propertyManagerObj.getBooleanProperty("spawn-monsters", true) ? 1 : 0;
+ 			this.worldMngr[var6].setAllowedSpawnTypes(this.propertyManagerObj.getBooleanProperty("spawn-monsters", true), this.spawnPeacefulMobs);

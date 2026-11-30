@@ -37,6 +37,7 @@ invoke_retromcp "${ARGS[@]}"
 
 SIDE_LC="$(printf '%s' "$SIDE" | tr '[:upper:]' '[:lower:]')"
 if [[ "$SIDE_LC" == "all" || "$SIDE_LC" == "client" ]]; then
+    (cd "$REPO_ROOT" && "$JAVA_BIN" tools/NativeBuilder.java package build/minecraft.jar)
     invoke_patch_tool verify-jar client build/minecraft.jar jars/minecraft.jar
 fi
 if [[ "$SIDE_LC" == "all" || "$SIDE_LC" == "server" ]]; then

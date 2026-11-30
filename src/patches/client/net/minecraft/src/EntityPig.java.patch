@@ -1,0 +1,17 @@
+--- a/net/minecraft/src/EntityPig.java
++++ b/net/minecraft/src/EntityPig.java
+@@ -46,6 +46,14 @@
+ 		return this.fire > 0 ? Item.porkCooked.shiftedIndex : Item.porkRaw.shiftedIndex;
+ 	}
+ 
++	@Override
++	protected void dropFewItems() {
++		super.dropFewItems();
++		if(this.getSaddled()) {
++			this.dropItem(Item.saddle.shiftedIndex, 1);
++		}
++	}
++
+ 	public boolean getSaddled() {
+ 		return (this.dataWatcher.getWatchableObjectByte(16) & 1) != 0;
+ 	}

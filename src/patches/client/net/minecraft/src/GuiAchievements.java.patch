@@ -1,0 +1,40 @@
+--- a/net/minecraft/src/GuiAchievements.java
++++ b/net/minecraft/src/GuiAchievements.java
+@@ -22,9 +22,15 @@
+ 	protected double field_27111_r;
+ 	private int field_27122_w = 0;
+ 	private StatFileWriter field_27120_x;
++	private final GuiScreen rewindParent;
+ 
+ 	public GuiAchievements(StatFileWriter var1) {
++		this(var1, null);
++	}
++
++	public GuiAchievements(StatFileWriter var1, GuiScreen parent) {
+ 		this.field_27120_x = var1;
++		this.rewindParent = parent;
+ 		short var2 = 141;
+ 		short var3 = 141;
+ 		this.field_27116_m = this.field_27114_o = this.field_27112_q = (double)(AchievementList.openInventory.displayColumn * 24 - var2 / 2 - 12);
+@@ -38,17 +44,18 @@
+ 
+ 	protected void actionPerformed(GuiButton var1) {
+ 		if(var1.id == 1) {
+-			this.mc.displayGuiScreen((GuiScreen)null);
+-			this.mc.setIngameFocus();
++			this.mc.displayGuiScreen(this.rewindParent);
+ 		}
+ 
+ 		super.actionPerformed(var1);
+ 	}
+ 
+ 	protected void keyTyped(char var1, int var2) {
+-		if(var2 == this.mc.gameSettings.keyBindInventory.keyCode) {
++		if(this.mc.gameSettings.keyBindInventory.matches(var2)) {
+ 			this.mc.displayGuiScreen((GuiScreen)null);
+ 			this.mc.setIngameFocus();
++		} else if(var2 == org.lwjgl.input.Keyboard.KEY_ESCAPE && this.rewindParent != null) {
++			this.mc.displayGuiScreen(this.rewindParent);
+ 		} else {
+ 			super.keyTyped(var1, var2);
+ 		}

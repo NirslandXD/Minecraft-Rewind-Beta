@@ -1,0 +1,44 @@
+--- a/net/minecraft/src/RenderPlayer.java
++++ b/net/minecraft/src/RenderPlayer.java
+@@ -28,6 +28,8 @@
+ 				var7.bipedLeftArm.showModel = var2 == 1;
+ 				var7.bipedRightLeg.showModel = var2 == 2 || var2 == 3;
+ 				var7.bipedLeftLeg.showModel = var2 == 2 || var2 == 3;
++				var7.isRiding = this.modelBipedMain.isRiding;
++				var7.onGround = this.modelBipedMain.onGround;
+ 				this.setRenderPassModel(var7);
+ 				return true;
+ 			}
+@@ -182,6 +184,12 @@
+ 				var21 = new ItemStack(Item.stick);
+ 			}
+ 
++			if(var21.itemID == Item.bow.shiftedIndex) {
++				this.renderManager.itemRenderer.renderHeldBow(var1, var21);
++				GL11.glPopMatrix();
++				return;
++			}
++
+ 			if(var21.itemID < 256 && RenderBlocks.renderItemIn3d(Block.blocksList[var21.itemID].getRenderType())) {
+ 				var5 = 0.5F;
+ 				GL11.glTranslatef(0.0F, 3.0F / 16.0F, -(5.0F / 16.0F));
+@@ -221,9 +229,17 @@
+ 	}
+ 
+ 	public void drawFirstPersonHand() {
++		boolean riding = this.modelBipedMain.isRiding;
++		float swing = this.modelBipedMain.onGround;
++		this.modelBipedMain.isRiding = false;
+ 		this.modelBipedMain.onGround = 0.0F;
+-		this.modelBipedMain.setRotationAngles(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F / 16.0F);
+-		this.modelBipedMain.bipedRightArm.render(1.0F / 16.0F);
++		try {
++			this.modelBipedMain.setRotationAngles(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F / 16.0F);
++			this.modelBipedMain.bipedRightArm.render(1.0F / 16.0F);
++		} finally {
++			this.modelBipedMain.isRiding = riding;
++			this.modelBipedMain.onGround = swing;
++		}
+ 	}
+ 
+ 	protected void func_22016_b(EntityPlayer var1, double var2, double var4, double var6) {

@@ -10,3 +10,107 @@
  		(new RecipesFood()).addRecipes(this);
  		(new RecipesCrafting()).addRecipes(this);
  		(new RecipesArmor()).addRecipes(this);
+@@ -83,6 +86,10 @@
+ 	}
+ 
+ 	void addRecipe(ItemStack var1, Object... var2) {
++		if(!validOutput(var1) || var2 == null || var2.length == 0) {
++			return;
++		}
++
+ 		String var3 = "";
+ 		int var4 = 0;
+ 		int var5 = 0;
+@@ -92,21 +99,33 @@
+ 
+ 			for(int var8 = 0; var8 < var11.length; ++var8) {
+ 				String var9 = var11[var8];
++				if(var9 == null || var8 > 0 && var9.length() != var5) {
++					return;
++				}
+ 				++var6;
+ 				var5 = var9.length();
+ 				var3 = var3 + var9;
+ 			}
+ 		} else {
+-			while(var2[var4] instanceof String) {
++			while(var4 < var2.length && var2[var4] instanceof String) {
+ 				String var7 = (String)var2[var4++];
++				if(var6 > 0 && var7.length() != var5) {
++					return;
++				}
+ 				++var6;
+ 				var5 = var7.length();
+ 				var3 = var3 + var7;
+ 			}
+ 		}
+ 
++		if(var5 < 1 || var5 > 3 || var6 < 1 || var6 > 3 || (var2.length - var4) % 2 != 0) {
++			return;
++		}
+ 		HashMap var12;
+ 		for(var12 = new HashMap(); var4 < var2.length; var4 += 2) {
++			if(!(var2[var4] instanceof Character)) {
++				return;
++			}
+ 			Character var13 = (Character)var2[var4];
+ 			ItemStack var15 = null;
+ 			if(var2[var4 + 1] instanceof Item) {
+@@ -117,17 +136,23 @@
+ 				var15 = (ItemStack)var2[var4 + 1];
+ 			}
+ 
++			if(var15 == null) {
++				return;
++			}
+ 			var12.put(var13, var15);
+ 		}
+ 
++		if(var12.isEmpty()) {
++			return;
++		}
+ 		ItemStack[] var14 = new ItemStack[var5 * var6];
+ 
+ 		for(int var16 = 0; var16 < var5 * var6; ++var16) {
+ 			char var10 = var3.charAt(var16);
+ 			if(var12.containsKey(Character.valueOf(var10))) {
+ 				var14[var16] = ((ItemStack)var12.get(Character.valueOf(var10))).copy();
+-			} else {
+-				var14[var16] = null;
++			} else if(var10 != ' ') {
++				return;
+ 			}
+ 		}
+ 
+@@ -135,6 +160,10 @@
+ 	}
+ 
+ 	void addShapelessRecipe(ItemStack var1, Object... var2) {
++		if(!validOutput(var1) || var2 == null || var2.length == 0 || var2.length > 9) {
++			return;
++		}
++
+ 		ArrayList var3 = new ArrayList();
+ 		Object[] var4 = var2;
+ 		int var5 = var2.length;
+@@ -147,7 +176,7 @@
+ 				var3.add(new ItemStack((Item)var7));
+ 			} else {
+ 				if(!(var7 instanceof Block)) {
+-					throw new RuntimeException("Invalid shapeless recipy!");
++					return;
+ 				}
+ 
+ 				var3.add(new ItemStack((Block)var7));
+@@ -155,6 +184,11 @@
+ 		}
+ 
+ 		this.recipes.add(new ShapelessRecipes(var1, var3));
++	}
++
++	private static boolean validOutput(ItemStack output) {
++		return output != null && output.stackSize > 0 && output.itemID >= 0
++			&& output.itemID < Item.itemsList.length && Item.itemsList[output.itemID] != null;
+ 	}
+ 
+ 	public ItemStack findMatchingRecipe(InventoryCrafting var1) {
