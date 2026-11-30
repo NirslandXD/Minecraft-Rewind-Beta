@@ -21,7 +21,15 @@
  				this.fallDistance = 0.0F;
  			}
  		} else if(var1 < 0.0D) {
-@@ -878,12 +881,21 @@
+@@ -628,6 +631,7 @@
+ 	}
+ 
+ 	public void applyEntityCollision(Entity var1) {
++		if(RewindGameMode.isSpectator(this) || RewindGameMode.isSpectator(var1)) return;
+ 		if(var1.riddenByEntity != this && var1.ridingEntity != this) {
+ 			double var2 = var1.posX - this.posX;
+ 			double var4 = var1.posZ - this.posZ;
+@@ -878,12 +882,21 @@
  		return (double)this.height * 0.75D;
  	}
  
@@ -44,7 +52,7 @@
  				this.ridingEntity.riddenByEntity = null;
  			}
  
-@@ -891,7 +903,7 @@
+@@ -891,7 +904,7 @@
  		} else if(this.ridingEntity == var1) {
  			this.ridingEntity.riddenByEntity = null;
  			this.ridingEntity = null;

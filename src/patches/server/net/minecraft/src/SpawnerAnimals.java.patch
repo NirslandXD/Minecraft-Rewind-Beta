@@ -1,9 +1,18 @@
 --- a/net/minecraft/src/SpawnerAnimals.java
 +++ b/net/minecraft/src/SpawnerAnimals.java
-@@ -165,84 +165,4 @@
+@@ -26,6 +26,7 @@
+ 			int var6;
+ 			for(var3 = 0; var3 < var0.playerEntities.size(); ++var3) {
+ 				EntityPlayer var4 = (EntityPlayer)var0.playerEntities.get(var3);
++				if(RewindGameMode.isSpectator(var4)) continue;
+ 				int var5 = MathHelper.floor_double(var4.posX / 16.0D);
+ 				var6 = MathHelper.floor_double(var4.posZ / 16.0D);
+ 				byte var7 = 8;
+@@ -164,85 +165,5 @@
+ 			((EntitySheep)var0).setFleeceColor(EntitySheep.func_21066_a(var1.rand));
  		}
  
- 	}
+-	}
 -
 -	public static boolean performSleepSpawning(World var0, List var1) {
 -		boolean var2 = false;
@@ -83,5 +92,5 @@
 -				}
 -			}
 -		}
--	}
+ 	}
  }

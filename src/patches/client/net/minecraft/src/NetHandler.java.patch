@@ -1,0 +1,13 @@
+--- a/net/minecraft/src/NetHandler.java
++++ b/net/minecraft/src/NetHandler.java
+@@ -16,6 +16,10 @@
+ 		this.registerPacket(var1);
+ 	}
+ 
++	public void handleRewindMode(PacketRewindMode packet) {
++		this.registerPacket(packet);
++	}
++
+ 	public void handleLogin(Packet1Login var1) {
+ 		this.registerPacket(var1);
+ 	}

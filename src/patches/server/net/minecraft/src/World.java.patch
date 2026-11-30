@@ -20,7 +20,7 @@
  	public void saveWorld(boolean var1, IProgressUpdate var2) {
  		if(this.chunkProvider.func_364_b()) {
  			if(var2 != null) {
-@@ -1491,16 +1495,9 @@
+@@ -1490,16 +1494,9 @@
  		this.updateWeather();
  		long var2;
  		if(this.isAllPlayersFullyAsleep()) {
@@ -40,7 +40,23 @@
  		}
  
  		SpawnerAnimals.performSpawning(this, this.spawnHostileMobs, this.spawnPeacefulMobs);
-@@ -1872,6 +1869,10 @@
+@@ -1753,6 +1750,7 @@
+ 			}
+ 		}
+ 
++		this.field_778_L.removeIf(RewindGameMode::isSpectator);
+ 		return this.field_778_L;
+ 	}
+ 
+@@ -1771,6 +1769,7 @@
+ 			}
+ 		}
+ 
++		var7.removeIf(RewindGameMode::isSpectator);
+ 		return var7;
+ 	}
+ 
+@@ -1871,6 +1870,10 @@
  	}
  
  	public boolean isBlockIndirectlyProvidingPowerTo(int var1, int var2, int var3, int var4) {
@@ -50,4 +66,46 @@
 +
  		if(this.isBlockNormalCube(var1, var2, var3)) {
  			return this.isBlockGettingPowered(var1, var2, var3);
+ 		} else {
+@@ -1893,6 +1896,7 @@
+ 
+ 		for(int var12 = 0; var12 < this.playerEntities.size(); ++var12) {
+ 			EntityPlayer var13 = (EntityPlayer)this.playerEntities.get(var12);
++			if(RewindGameMode.isSpectator(var13)) continue;
+ 			double var14 = var13.getDistanceSq(var1, var3, var5);
+ 			if((var7 < 0.0D || var14 < var7 * var7) && (var9 == -1.0D || var14 < var9)) {
+ 				var9 = var14;
+@@ -2018,17 +2022,16 @@
+ 	}
+ 
+ 	public void updateAllPlayersSleepingFlag() {
+-		this.allPlayersSleeping = !this.playerEntities.isEmpty();
+-		Iterator var1 = this.playerEntities.iterator();
+-
+-		while(var1.hasNext()) {
+-			EntityPlayer var2 = (EntityPlayer)var1.next();
+-			if(!var2.func_22057_E()) {
++		this.allPlayersSleeping = false;
++		for(Object entity : this.playerEntities) {
++			EntityPlayer player = (EntityPlayer)entity;
++			if(RewindGameMode.isSpectator(player)) continue;
++			if(!player.func_22057_E()) {
+ 				this.allPlayersSleeping = false;
+-				break;
++				return;
+ 			}
++			this.allPlayersSleeping = true;
+ 		}
+-
+ 	}
+ 
+ 	protected void wakeUpAllPlayers() {
+@@ -2056,7 +2059,7 @@
+ 				}
+ 
+ 				var2 = (EntityPlayer)var1.next();
+-			} while(var2.isPlayerFullyAsleep());
++			} while(RewindGameMode.isSpectator(var2) || var2.isPlayerFullyAsleep());
+ 
+ 			return false;
  		} else {

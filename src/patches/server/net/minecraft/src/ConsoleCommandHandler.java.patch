@@ -1,0 +1,34 @@
+--- a/net/minecraft/src/ConsoleCommandHandler.java
++++ b/net/minecraft/src/ConsoleCommandHandler.java
+@@ -18,6 +18,23 @@
+ 		ICommandListener var3 = var1.commandListener;
+ 		String var4 = var3.getUsername();
+ 		ServerConfigurationManager var5 = this.minecraftServer.configManager;
++		String[] modeArgs = var2.trim().split("\\s+");
++		if(modeArgs.length > 0 && modeArgs[0].equalsIgnoreCase("gamemode")) {
++			RewindGameMode mode = modeArgs.length >= 2 ? RewindGameMode.parse(modeArgs[1]) : null;
++			if(mode == null || modeArgs.length > 3) {
++				var3.log("Usage: gamemode <survival|creative|spectator> [player]");
++				return;
++			}
++			EntityPlayerMP target = var5.getPlayerEntity(modeArgs.length == 3 ? modeArgs[2] : var4);
++			if(target == null) {
++				var3.log("Choose an online player.");
++			} else if(target.playerNetServerHandler.rewindSetMode(mode)) {
++				var3.log(target.username + " is now in " + mode.label + " mode.");
++			} else {
++				var3.log("The player must be alive and using a Rewind client with game modes.");
++			}
++			return;
++		}
+ 		if(!var2.toLowerCase().startsWith("help") && !var2.toLowerCase().startsWith("?")) {
+ 			if(var2.toLowerCase().startsWith("list")) {
+ 				var3.log("Connected players: " + var5.getPlayerList());
+@@ -282,6 +299,7 @@
+ 		var1.log("   op <player>               turns a player into an op");
+ 		var1.log("   deop <player>             removes op status from a player");
+ 		var1.log("   tp <player1> <player2>    moves one player to the same location as another player");
++		var1.log("   gamemode <survival|creative|spectator> [player]");
+ 		var1.log("   give <player> <id> [num]  gives a player a resource");
+ 		var1.log("   tell <player> <message>   sends a private message to a player");
+ 		var1.log("   stop                      gracefully stops the server");
