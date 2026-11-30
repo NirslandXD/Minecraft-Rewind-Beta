@@ -6,7 +6,7 @@
 | --- | --- |
 | Rotten Flesh | Replaces zombie feather drops. Eating one piece heals two hearts immediately and applies 15 seconds of poison. Every 25 ticks poison can take half a heart, down to half a heart remaining. Eating another piece refreshes the timer. The timer persists in player saves. |
 | Cyan Rose | Uses the Beta flower placement and survival rules. The Overworld generator attempts cyan patches with the same one-in-two chance as red roses, using a separate random stream. One Cyan Rose crafts into two cyan dye. |
-| Lapis tools | Make the sword, pickaxe, axe, shovel, and hoe from lapis and sticks using their normal tool patterns. Each has 179 durability and iron-tier harvesting where relevant. The base speed on effective blocks is 4.75. The hoe retains Beta tilling and ordinary block-breaking speed. |
+| Lapis tools | Make the pickaxe, axe, shovel, and hoe from lapis and sticks using their normal tool patterns. Each has 179 durability and iron-tier harvesting where relevant. The base speed on effective blocks is 4.75. The hoe retains Beta tilling and ordinary block-breaking speed. |
 | Lapis Silk Touch | The pickaxe keeps stone, coal ore, lapis ore, diamond ore, redstone ore, glass, ice, and glowstone intact. The axe keeps bookshelves and leaves intact. The shovel keeps grass, snow blocks, and clay intact. Relevant tools show a Silk Touch tooltip. Other tools still yield lapis dye when harvesting lapis ore. |
 | Slime Block | Pack or unpack nine slimeballs. Landing while upright bounces and clears fall damage. Sneaking uses normal fall behavior. Pistons move attached blocks with the slime, including on sticky retraction, with Beta's 12-block limit. Immovable blocks next to slime are ignored. An obstruction in the direction of motion blocks the assembly. |
 | Block of Coal | Pack or unpack nine coal. Charcoal has a separate item variant and is excluded. One block burns for 16,000 furnace ticks. |
@@ -15,7 +15,7 @@
 | HUD | Hearts, armor, and bubbles share the same horizontal center. The rows stack above the hotbar at the current GUI scale. |
 | Photo Mode | Toggle with F6 or the pause menu. The mode hides the HUD, held item, player name tags, selection outline, debug overlays, and achievement popups. Press F2 to save a PNG. The Controls screen can rebind both keys. Exclamation marks flag conflicts, and Esc clears a selected binding. |
 
-The optional sprite importer uses the supplied pack's OldFoodTextures Rotten Flesh, KubeJS Cyan Rose and four Lapis tools, and ProgrammerArt storage blocks and Crying Obsidian. The pack had two Rotten Flesh sprites and no Lapis sword sprite. The OldFoodTextures version was selected as the Betafied candidate, and the sword uses a blue treatment of the base game's iron sword tile. The importer keeps the supplied sprites in the resulting personal-use JAR. The source bundle contains build logic and fallback art only.
+The optional sprite importer uses the supplied pack's OldFoodTextures Rotten Flesh, KubeJS Cyan Rose and four Lapis tools, and ProgrammerArt storage blocks and Crying Obsidian. The bundled sprites are loaded by the existing atlas hook. Importing the older pack is optional. Previously saved Lapis Swords load as Iron Swords with proportionate wear.
 
 ## Verification
 

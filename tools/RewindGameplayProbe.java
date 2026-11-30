@@ -177,7 +177,19 @@ public final class RewindGameplayProbe {
     }
 
     private static void checkLapis(World world) {
-        checkToolRecipe(world, Item.rewindLapisSword, "#  #  S  ");
+        InventoryCrafting swordGrid = newGrid(world, 3);
+        swordGrid.setInventorySlotContents(0, new ItemStack(Item.dyePowder, 1, 4));
+        swordGrid.setInventorySlotContents(3, new ItemStack(Item.dyePowder, 1, 4));
+        swordGrid.setInventorySlotContents(6, new ItemStack(Item.stick));
+        require(Item.itemsList[556] == null && CraftingManager.getInstance().findMatchingRecipe(swordGrid) == null,
+                "lapis sword is unregistered and cannot be crafted");
+        NBTTagCompound oldSword = new NBTTagCompound();
+        oldSword.setShort("id", (short)556);
+        oldSword.setByte("Count", (byte)1);
+        oldSword.setShort("Damage", (short)90);
+        ItemStack migrated = new ItemStack(oldSword);
+        require(migrated.getItem() == Item.swordSteel && migrated.stackSize == 1 && migrated.getItemDamage() == 125,
+                "saved lapis sword becomes an iron sword with proportionate wear");
         checkToolRecipe(world, Item.rewindLapisPickaxe, "### S  S ");
         checkToolRecipe(world, Item.rewindLapisAxe, "## #S  S ");
         checkToolRecipe(world, Item.rewindLapisShovel, "#  S  S  ");

@@ -40,7 +40,7 @@ Use JDK 17 or 21 to build and Python 3.8 or newer to stage the checksum-pinned i
 
 ## Custom artwork
 
-The replacement client includes the supplied Cyan Rose and four Lapis tool sprites, plus matching original artwork for the Lapis Sword, Rotten Flesh, and Rewind’s four storage and decorative blocks. To use the older pack artwork instead, run the optional importer after building with JDK 17 or 21.
+The replacement client includes the supplied artwork for the Cyan Rose, four Lapis tools, Rotten Flesh, Coal Block, Redstone Block, Slime Block, Crying Obsidian, Orange Wool, and Light Blue Wool. To use the older pack artwork instead, run the optional importer after building with JDK 17 or 21.
 
 ```bash
 java tools/ImportPackArt.java /path/to/beta_rewind.mrpack build/minecraft.jar

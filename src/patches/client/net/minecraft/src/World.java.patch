@@ -38,7 +38,27 @@
  	public void saveWorld(boolean var1, IProgressUpdate var2) {
  		if(this.chunkProvider.canSave()) {
  			if(var2 != null) {
-@@ -2146,6 +2150,10 @@
+@@ -1739,16 +1743,9 @@
+ 		this.updateWeather();
+ 		long var2;
+ 		if(this.isAllPlayersFullyAsleep()) {
+-			boolean var1 = false;
+-			if(this.spawnHostileMobs && this.difficultySetting >= 1) {
+-				var1 = SpawnerAnimals.performSleepSpawning(this, this.playerEntities);
+-			}
+-
+-			if(!var1) {
+-				var2 = this.worldInfo.getWorldTime() + 24000L;
+-				this.worldInfo.setWorldTime(var2 - var2 % 24000L);
+-				this.wakeUpAllPlayers();
+-			}
++			var2 = this.worldInfo.getWorldTime() + 24000L;
++			this.worldInfo.setWorldTime(var2 - var2 % 24000L);
++			this.wakeUpAllPlayers();
+ 		}
+ 
+ 		SpawnerAnimals.performSpawning(this, this.spawnHostileMobs, this.spawnPeacefulMobs);
+@@ -2146,6 +2143,10 @@
  	}
  
  	public boolean isBlockIndirectlyProvidingPowerTo(int var1, int var2, int var3, int var4) {

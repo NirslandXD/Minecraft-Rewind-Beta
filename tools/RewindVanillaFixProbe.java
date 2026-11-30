@@ -1,6 +1,7 @@
 package net.minecraft.src;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.Random;
 import java.util.Set;
 
@@ -13,10 +14,10 @@ final class RewindVanillaFixProbe {
         checkStairDrops(world);
         checkFenceCollision(world);
         checkDismount(world);
-        checkNightmareEndpoint(world);
         checkFishing(world);
         checkWater(world);
         checkLava(world);
+        checkSleep(world);
         System.out.println("Rewind vanilla gameplay fixes passed");
     }
 
@@ -104,16 +105,31 @@ final class RewindVanillaFixProbe {
                 "open-water dismount starts above the boat");
     }
 
-    private static void checkNightmareEndpoint(World world) {
-        EntityZombie mob = new EntityZombie(world);
+    private static void checkSleep(World world) throws Exception {
+        for (Method method : SpawnerAnimals.class.getDeclaredMethods()) {
+            require(!method.getName().equals("performSleepSpawning"), "sleep-only spawning is absent");
+        }
         ProbePlayer sleeper = new ProbePlayer(world);
-        // A bed places the sleeping player just above its top face.
-        sleeper.setPosition(29.80, 121.9375, 30.5);
-        PathPoint endpoint = new PathPoint(31, 121, 30);
-        world.setBlock(30, 121, 30, Block.stone.blockID);
-        require(!RewindEntityPlacement.canReachSleeper(mob, endpoint, sleeper), "wall blocks a nearby nightmare endpoint");
-        world.setBlock(30, 121, 30, 0);
-        require(RewindEntityPlacement.canReachSleeper(mob, endpoint, sleeper), "opening restores nightmare approach");
+        world.setWorldTime(18000L);
+        world.tick();
+        world.setBlockAndMetadata(8, 121, 8, 26, 8);
+        sleeper.setPosition(8.5, 121.0, 8.5);
+        world.playerEntities.add(sleeper);
+        Method sleep;
+        try {
+            sleep = EntityPlayer.class.getMethod("sleepInBedAt", int.class, int.class, int.class);
+        } catch (NoSuchMethodException serverMappings) {
+            sleep = EntityPlayer.class.getMethod("goToSleep", int.class, int.class, int.class);
+        }
+        Object result = sleep.invoke(sleeper, 8, 121, 8);
+        require(sleeper.sleeping, "bed remains usable at night: " + result);
+        Field timer = EntityPlayer.class.getDeclaredField("sleepTimer");
+        timer.setAccessible(true);
+        timer.setInt(sleeper, 100);
+        world.tick();
+        require(!sleeper.sleeping && world.getWorldTime() == 24001L,
+                "fully sleeping players wake at dawn");
+        world.playerEntities.remove(sleeper);
     }
 
     private static void checkFishing(World world) throws Exception {

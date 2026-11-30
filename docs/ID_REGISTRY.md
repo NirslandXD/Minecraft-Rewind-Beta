@@ -52,7 +52,7 @@ In Beta 1.7.3, `new Item(rawId)` sets `shiftedIndex = 256 + rawId`. Slots `0..25
 ### Allocated Item IDs
 | Raw ID | `shiftedIndex` | Constant / Class | Owner | Notes |
 | --- | --- | --- | --- | --- |
-| 300 | 556 | `Item.rewindLapisSword` | Tools | Item atlas slot 224 |
+| 300 | 556 | Retired Lapis Sword ID | Reserved | Old saved stacks convert to Iron Swords |
 | 301 | 557 | `Item.rewindLapisPickaxe` | Tools | Item atlas slot 225 |
 | 302 | 558 | `Item.rewindLapisAxe` | Tools | Item atlas slot 226 |
 | 303 | 559 | `Item.rewindLapisShovel` | Tools | Item atlas slot 227 |

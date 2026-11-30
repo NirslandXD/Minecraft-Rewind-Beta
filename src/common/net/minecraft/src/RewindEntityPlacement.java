@@ -71,14 +71,6 @@ final class RewindEntityPlacement {
         return true;
     }
 
-    static boolean canReachSleeper(EntityLiving mob, PathPoint endpoint, EntityPlayer sleeper) {
-        double centerOffset = MathHelper.floor_double(mob.width + 1.0F) * 0.5;
-        Vec3D approach = Vec3D.createVector(endpoint.xCoord + centerOffset, endpoint.yCoord + 0.75,
-                endpoint.zCoord + centerOffset);
-        Vec3D bed = Vec3D.createVector(sleeper.posX, sleeper.posY, sleeper.posZ);
-        return mob.worldObj.rayTraceBlocks(approach, bed) == null;
-    }
-
     static void reelCatch(EntityItem fish, EntityPlayer angler) {
         double dx = angler.posX - fish.posX;
         double dz = angler.posZ - fish.posZ;

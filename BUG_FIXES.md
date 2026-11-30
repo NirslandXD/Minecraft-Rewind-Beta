@@ -29,7 +29,7 @@
 | Issue | Mapped area | Reproduction |
 | --- | --- | --- |
 | Excess lethal damage prevents slime splitting | `EntitySlime` on both sides | Kill a large slime with damage that leaves negative health and count the newly spawned small slimes. |
-| Bed nightmares through walls | `SpawnerAnimals` on both sides | Put a bed in a closed structure. Test a sealed wall, an open entrance and an incomplete structure. |
+| Sleep-triggered nightmare mobs | `World` and `SpawnerAnimals` on both sides | Use a bed at night and confirm fully sleeping players wake at dawn without a sleep-triggered spawn. |
 | Boat dismount and fishing velocity | `Entity`, `EntityFish` on both sides | Dismount beside a shore block and in open water. Reel in a catch at short and long range and check that it travels toward the rod holder. |
 | Saddled pig drops | `EntityPig` on both sides | Kill saddled and unsaddled pigs and count saddles independently of ordinary drops. |
 | Fence collision and stair drops | `BlockFence`, `BlockStairs` on both sides | Walk into posts and connected rails from different sides. Harvest both wooden and cobblestone stairs and check item IDs. |
@@ -60,7 +60,7 @@ Sleeping view and billboard orientation used a yaw that could diverge from the o
 
 The HUD depended on texture and blending state left by world rendering. The HUD now establishes the state it needs. The inventory renders static foreground labels before stacks and uses an original icon atlas when an armor slot is empty. The video screen no longer replaces the active slider on mouse-down. Fullscreen mouse release uses current display dimensions. The input hook selects relative JInput motion on supported systems and falls back to the existing LWJGL path.
 
-The slime split branch tested for exactly zero health. The nightmare code accepted a nearby partial path without confirming the sleeper could be reached from its end. Boat exits used the mount's elevation without checking terrain clearance. The fishing velocity grew with distance. Both game sides now accept lethal slime overkill, check the bed approach, choose a collision-safe dismount position, and bound the catch's launch speed.
+The slime split branch tested for exactly zero health. The separate sleep-triggered mob spawn and its path check were removed. Boat exits used the mount's elevation without checking terrain clearance. The fishing velocity grew with distance. Both game sides now accept lethal slime overkill, choose a collision-safe dismount position, and bound the catch's launch speed.
 
 The mining allowlists were missing block IDs, and wooden slabs shared a rock material and harvest logic with stone slabs. The final-durability path checked tools after damage had removed the stack. The existing controllers now use slab metadata, preserve ore tiers, and snapshot the active tool's harvest and Silk Touch decision before applying wear. Stairs delegate several properties to their model block, so they now explicitly drop their own item. Furnace fuel consumption left no empty bucket for lava and did not distinguish slab materials. It now uses the container item and checks slab metadata. Inventory name lookup guards invalid slab values.
 
@@ -86,7 +86,7 @@ Stage 1 lacks the later controller implementation, Creative and Spectator modes 
 
 | Status | Coverage |
 | --- | --- |
-| Implemented and verified | Both clean RetroMCP builds, Java 8 bytecode and JAR structure, Prism entrypoint classloading, dedicated server boot/shutdown, original Stage 1 feature probes, slimes and saddle drops, test fixtures for bed approaches and boat dismounts, fishing, fence geometry, stairs, fluid propagation and downward water displacement, tool effectiveness/slabs/fuel/recipes, last-use drops and Silk Touch on both authority paths, pick-block metadata, video slider widget retention, configuration round-trip, idle TCP loopback, and corrupt block-entity recovery through two NBT round trips. |
+| Implemented and verified | Both clean RetroMCP builds, Java 8 bytecode and JAR structure, Prism entrypoint classloading, dedicated server boot/shutdown, original Stage 1 feature probes, slimes and saddle drops, test fixtures for sleeping through to dawn and boat dismounts, fishing, fence geometry, stairs, fluid propagation and downward water displacement, tool effectiveness/slabs/fuel/recipes, last-use drops and Silk Touch on both authority paths, pick-block metadata, video slider widget retention, configuration round-trip, idle TCP loopback, and corrupt block-entity recovery through two NBT round trips. |
 | Implemented, awaiting in-game or platform verification | AMD depth precision, Far Lands visual stability, remaining graphical rows, physical mouse and fullscreen behavior, live multiplayer interpolation and consecutive mining, macOS client runtime, Windows MMCSS registration/reversion, and full existing-world playthroughs. |
 | Already resolved | Shared HUD crosshair for the existing first- and third-person views. |
 | Not applicable | Optional front view, panorama and slider extensions absent from Stage 1, mod-loader compatibility reports, and optional recipes/terrain/restored mechanics outside the correctness update. |
