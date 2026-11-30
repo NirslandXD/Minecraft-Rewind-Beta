@@ -16,7 +16,12 @@ public final class RewindServerMiningProbe {
             world.chunkProviderServer.loadChunk(0, 0);
             ItemInWorldManager controller = new ItemInWorldManager(world);
             EntityPlayerMP player = new EntityPlayerMP(null, world, "MiningProbe", controller);
-            NetworkManager network = new NetworkManager(accepted, "MiningProbe", null);
+            NetworkManager network = new NetworkManager(accepted, "MiningProbe", new NetHandler() {
+                @Override
+                public boolean isServerHandler() {
+                    return true;
+                }
+            });
             new NetServerHandler(null, network, player);
             try {
                 checkLastUse(world, controller, player, Item.pickaxeSteel, Item.dyePowder.shiftedIndex);

@@ -81,3 +81,15 @@ Water source formation checked the current block's metadata instead of its suppo
 | Optional recipes, block placement changes, alternate drops, terrain and historic mechanics, sounds, and tweaks the changelog later corrected | Not applicable where the associated optional feature is absent. The shared correctness cases for existing furnace, collision and inventory behavior remain in scope. |
 
 Stage 1 lacks the later controller implementation, Creative and Spectator modes and their switcher, command suggestions, and shader packs. Their integration checks are **blocked** pending the corresponding standalone Rewind changes. Existing Stage 1 gameplay remains covered by the original gameplay probe.
+
+## Verification results
+
+| Status | Coverage |
+| --- | --- |
+| Implemented and verified | Both clean RetroMCP builds, Java 8 bytecode and JAR structure, Prism entrypoint classloading, dedicated server boot/shutdown, original Stage 1 feature probes, slimes and saddle drops, test fixtures for bed approaches and boat dismounts, fishing, fence geometry, stairs, fluid propagation and downward water displacement, tool effectiveness/slabs/fuel/recipes, last-use drops and Silk Touch on both authority paths, pick-block metadata, video slider widget retention, configuration round-trip, idle TCP loopback, and corrupt block-entity recovery through two NBT round trips. |
+| Implemented, awaiting in-game or platform verification | AMD depth precision, Far Lands visual stability, remaining graphical rows, physical mouse and fullscreen behavior, live multiplayer interpolation and consecutive mining, macOS client runtime, Windows MMCSS registration/reversion, and full existing-world playthroughs. |
+| Already resolved | Shared HUD crosshair for the existing first- and third-person views. |
+| Not applicable | Optional front view, panorama and slider extensions absent from Stage 1, mod-loader compatibility reports, and optional recipes/terrain/restored mechanics outside the correctness update. |
+| Blocked | Integration tests against a working controller, Creative/Spectator mode switching, command suggestions and shader packs require the corresponding standalone Rewind implementation. Complete GitHub Actions artifact upload requires a private repository. |
+
+Full replacement JAR locations are `build/minecraft.jar` and `build/minecraft_server.jar`. A private manual workflow run places both in `rewind-beta-replacement-jars` under the run's **Artifacts** section.
