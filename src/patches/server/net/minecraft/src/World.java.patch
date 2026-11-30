@@ -1,13 +1,36 @@
 --- a/net/minecraft/src/World.java
 +++ b/net/minecraft/src/World.java
-@@ -1871,6 +1871,10 @@
+@@ -877,7 +877,7 @@
+ 
+ 	public void scheduleUpdateTick(int var1, int var2, int var3, int var4, int var5) {
+ 		NextTickListEntry var6 = new NextTickListEntry(var1, var2, var3, var4);
+-		byte var7 = 8;
++		int var7 = Block.blocksList[var4] instanceof BlockPistonBase ? 0 : 8;
+ 		if(this.scheduledUpdatesAreImmediate) {
+ 			if(this.checkChunksExist(var6.xCoord - var7, var6.yCoord - var7, var6.zCoord - var7, var6.xCoord + var7, var6.yCoord + var7, var6.zCoord + var7)) {
+ 				int var8 = this.getBlockId(var6.xCoord, var6.yCoord, var6.zCoord);
+@@ -1725,7 +1725,7 @@
+ 
+ 				this.scheduledTickTreeSet.remove(var4);
+ 				this.scheduledTickSet.remove(var4);
+-				byte var5 = 8;
++				int var5 = Block.blocksList[var4.blockID] instanceof BlockPistonBase ? 0 : 8;
+ 				if(this.checkChunksExist(var4.xCoord - var5, var4.yCoord - var5, var4.zCoord - var5, var4.xCoord + var5, var4.yCoord + var5, var4.zCoord + var5)) {
+ 					int var6 = this.getBlockId(var4.xCoord, var4.yCoord, var4.zCoord);
+ 					if(var6 == var4.blockID && var6 > 0) {
+@@ -1871,12 +1871,11 @@
  	}
  
  	public boolean isBlockIndirectlyProvidingPowerTo(int var1, int var2, int var3, int var4) {
-+		if(this.getBlockId(var1, var2, var3) == Block.rewindRedstoneBlock.blockID) {
-+			return true;
-+		}
-+
- 		if(this.isBlockNormalCube(var1, var2, var3)) {
+-		if(this.isBlockNormalCube(var1, var2, var3)) {
++		int var5 = this.getBlockId(var1, var2, var3);
++		if(var5 != Block.rewindRedstoneBlock.blockID && this.isBlockNormalCube(var1, var2, var3)) {
  			return this.isBlockGettingPowered(var1, var2, var3);
- 		} else {
+-		} else {
+-			int var5 = this.getBlockId(var1, var2, var3);
+-			return var5 == 0 ? false : Block.blocksList[var5].isPoweringTo(this, var1, var2, var3, var4);
+ 		}
++		return var5 != 0 && Block.blocksList[var5].isPoweringTo(this, var1, var2, var3, var4);
+ 	}
+ 
+ 	public boolean isBlockIndirectlyGettingPowered(int var1, int var2, int var3) {

@@ -9,7 +9,10 @@ public final class ItemRewindRottenFlesh extends ItemFood {
 
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        player.applyRewindPoison();
-        return super.onItemRightClick(stack, world, player);
+        if(stack.stackSize > 0) {
+            super.onItemRightClick(stack, world, player);
+            player.applyRewindPoison();
+        }
+        return stack;
     }
 }

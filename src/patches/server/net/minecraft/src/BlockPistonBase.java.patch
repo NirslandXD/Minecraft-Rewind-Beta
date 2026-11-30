@@ -1,6 +1,41 @@
 --- a/net/minecraft/src/BlockPistonBase.java
 +++ b/net/minecraft/src/BlockPistonBase.java
-@@ -112,6 +112,13 @@
+@@ -1,6 +1,7 @@
+ package net.minecraft.src;
+ 
+ import java.util.ArrayList;
++import java.util.Random;
+ 
+ public class BlockPistonBase extends Block {
+ 	private boolean isSticky;
+@@ -35,11 +36,22 @@
+ 
+ 	}
+ 
+-	public void onNeighborBlockChange(World var1, int var2, int var3, int var4, int var5) {
+-		if(!var1.singleplayerWorld && !this.ignoreUpdates) {
+-			this.updatePistonState(var1, var2, var3, var4);
+-		}
++	public void onNeighborBlockChange(World world, int x, int y, int z, int changedBlock) {
++		if(world.singleplayerWorld) {
++			return;
++		}
++		if(!this.ignoreUpdates) {
++			this.updatePistonState(world, x, y, z);
++		} else if(changedBlock == Block.rewindRedstoneBlock.blockID) {
++			// Another piston can move a redstone block while piston updates are suppressed.
++			world.scheduleUpdateTick(x, y, z, this.blockID, 1);
++		}
++	}
+ 
++	public void updateTick(World world, int x, int y, int z, Random random) {
++		if(!world.singleplayerWorld && !this.ignoreUpdates) {
++			this.updatePistonState(world, x, y, z);
++		}
+ 	}
+ 
+ 	public void onBlockAdded(World var1, int var2, int var3, int var4) {
+@@ -112,6 +124,13 @@
  						var1.setBlockWithNotify(var2 + PistonBlockTextures.field_31051_b[var6], var3 + PistonBlockTextures.field_31054_c[var6], var4 + PistonBlockTextures.field_31053_d[var6], 0);
  						this.ignoreUpdates = true;
  					}
@@ -14,7 +49,7 @@
  				} else {
  					this.ignoreUpdates = false;
  					var1.setBlockWithNotify(var9, var10, var11, 0);
-@@ -196,7 +203,7 @@
+@@ -196,7 +215,7 @@
  	}
  
  	private static boolean canPushBlock(int var0, World var1, int var2, int var3, int var4, boolean var5) {
@@ -23,7 +58,7 @@
  			return false;
  		} else {
  			if(var0 != Block.pistonBase.blockID && var0 != Block.pistonStickyBase.blockID) {
-@@ -233,6 +240,9 @@
+@@ -233,6 +252,9 @@
  				}
  
  				int var9 = var0.getBlockId(var5, var6, var7);
@@ -33,7 +68,7 @@
  				if(var9 != 0) {
  					if(!canPushBlock(var9, var0, var5, var6, var7, true)) {
  						return false;
-@@ -270,6 +280,14 @@
+@@ -270,6 +292,14 @@
  				}
  
  				var10 = var1.getBlockId(var6, var7, var8);

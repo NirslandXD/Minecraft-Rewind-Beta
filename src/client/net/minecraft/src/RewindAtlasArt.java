@@ -52,6 +52,8 @@ final class RewindAtlasArt {
         "0000004000000000"
     };
 
+    static final int POISON_HEART_OFFSET = 36;
+
     private RewindAtlasArt() {
     }
 
@@ -59,7 +61,7 @@ final class RewindAtlasArt {
         if(atlas == null || atlas.getWidth() != 256 || atlas.getHeight() != 256) {
             return atlas;
         }
-        if(!"/gui/items.png".equals(texture) && !"/terrain.png".equals(texture)) {
+        if(!"/gui/items.png".equals(texture) && !"/terrain.png".equals(texture) && !"/gui/icons.png".equals(texture)) {
             return atlas;
         }
         if(atlas.getType() != BufferedImage.TYPE_INT_ARGB) {
@@ -74,6 +76,8 @@ final class RewindAtlasArt {
             drawLapisTool(atlas, 2, 7, "axe");
             drawLapisTool(atlas, 3, 5, "shovel");
             drawLapisTool(atlas, 4, 8, "hoe");
+        } else if("/gui/icons.png".equals(texture)) {
+            drawPoisonHearts(atlas);
         } else {
             drawTile(atlas, 4, 11, "cyan_rose", ROSE_COLORS, ROSE_PIXELS);
             drawBlock(atlas, 181, "coal_block", 0x282627, 0x151314);
@@ -82,6 +86,20 @@ final class RewindAtlasArt {
             drawBlock(atlas, 191, "crying_obsidian", 0x20152b, 0x632092);
         }
         return atlas;
+    }
+
+    private static void drawPoisonHearts(BufferedImage atlas) {
+        // The four filled-heart sprites are followed by unused space on Beta's icon sheet.
+        for(int y = 0; y < 9; ++y) {
+            for(int x = 52; x < 88; ++x) {
+                int pixel = atlas.getRGB(x, y);
+                int red = pixel >> 16 & 255;
+                int green = pixel >> 8 & 255;
+                int blue = pixel & 255;
+                int colored = (pixel & 0xff000000) | green << 16 | red * 3 / 4 << 8 | blue;
+                atlas.setRGB(x + POISON_HEART_OFFSET, y, colored);
+            }
+        }
     }
 
     private static void drawTile(BufferedImage atlas, int column, int row, String name, int[] colors, String[] pixels) {

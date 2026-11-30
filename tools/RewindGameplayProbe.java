@@ -10,6 +10,8 @@ public final class RewindGameplayProbe {
         checkRose(world);
         checkRottenFlesh(world);
         checkStorageBlocks(world);
+        checkRedstoneBlock(world);
+        checkBlockSounds();
         checkLapis(world);
         checkSlimeBlock(world);
         System.out.println("Rewind gameplay probe passed");
@@ -98,9 +100,16 @@ public final class RewindGameplayProbe {
         food.onItemRightClick(stack, world, player);
         require(stack.stackSize == 0 && player.health == 14, "eating consumes food and heals two hearts");
 
+        require(player.isRewindPoisoned(), "consuming flesh activates poison immediately");
+        ProbePlayer emptyStackPlayer = new ProbePlayer(world);
+        food.onItemRightClick(stack, world, emptyStackPlayer);
+        require(stack.stackSize == 0 && !emptyStackPlayer.isRewindPoisoned(), "an empty stack cannot apply poison");
+
+        world.difficultySetting = 0;
         for(int tick = 0; tick < 25; ++tick) {
-            player.tickRewindPoison();
+            player.onUpdate();
         }
+        world.difficultySetting = 2;
         require(player.health == 13, "poison deals half a heart on its first interval");
 
         NBTTagCompound save = new NBTTagCompound();
@@ -108,6 +117,7 @@ public final class RewindGameplayProbe {
         require(save.getInteger("RewindPoisonTicks") == 275, "save retains remaining poison");
         ProbePlayer reloaded = new ProbePlayer(world);
         reloaded.readEntityFromNBT(save);
+        require(reloaded.isRewindPoisoned(), "loading restores the active poison status");
         reloaded.health = 2;
         for(int tick = 0; tick < 275; ++tick) {
             reloaded.tickRewindPoison();
@@ -115,7 +125,7 @@ public final class RewindGameplayProbe {
         require(reloaded.health == 1, "poison stops dealing damage at half a heart");
         reloaded.health = 15;
         reloaded.tickRewindPoison();
-        require(reloaded.health == 15, "poison expires after 300 total ticks");
+        require(reloaded.health == 15 && !reloaded.isRewindPoisoned(), "poison expires after 300 total ticks");
     }
 
     private static InventoryCrafting newGrid(World world, int size) {
@@ -153,12 +163,55 @@ public final class RewindGameplayProbe {
         require(Item.pickaxeDiamond.canHarvestBlock(Block.rewindCryingObsidian)
                 && !Item.pickaxeSteel.canHarvestBlock(Block.rewindCryingObsidian), "crying obsidian requires a diamond pickaxe");
 
+    }
+
+    private static void checkRedstoneBlock(World world) {
+        int source = Block.rewindRedstoneBlock.blockID;
         world.setBlockWithNotify(8, 108, 8, Block.stone.blockID);
         world.setBlockWithNotify(8, 109, 8, Block.redstoneWire.blockID);
-        world.setBlockWithNotify(7, 109, 8, Block.rewindRedstoneBlock.blockID);
+        world.setBlockWithNotify(7, 109, 8, source);
+        for(int side = 0; side < 6; ++side) {
+            require(world.isBlockIndirectlyProvidingPowerTo(7, 109, 8, side), "source outputs on side " + side);
+            require(!world.isBlockProvidingPowerTo(7, 109, 8, side), "source does not energize another solid block");
+        }
         require(world.getBlockMetadata(8, 109, 8) == 15, "redstone block powers adjacent wire");
         world.setBlockWithNotify(7, 109, 8, 0);
         require(world.getBlockMetadata(8, 109, 8) == 0, "removing source unpowers wire");
+
+        int piston = Block.pistonBase.blockID;
+        world.setBlockAndMetadata(8, 110, 8, piston, 3);
+        world.setBlockWithNotify(8, 112, 8, source);
+        require((world.getBlockMetadata(8, 110, 8) & 8) != 0, "source two blocks above extends piston");
+        finishPiston(world, 8, 110, 9);
+        world.setBlockWithNotify(8, 112, 8, 0);
+        finishPiston(world, 8, 110, 8);
+        require(world.getBlockId(8, 110, 8) == piston && world.getBlockMetadata(8, 110, 8) == 3,
+                "removing source two blocks above retracts piston");
+
+        int y = 122;
+        world.setBlockAndMetadata(8, y - 1, 8, piston, 3);
+        world.setBlockAndMetadata(8, y, 8, piston, 5);
+        world.setBlockWithNotify(9, y, 8, source);
+        require((world.getBlockMetadata(8, y - 1, 8) & 8) != 0, "diagonal source extends piston");
+        finishPiston(world, 8, y - 1, 9);
+
+        world.setBlockWithNotify(10, y - 1, 9, Block.stone.blockID);
+        world.setBlockWithNotify(10, y, 9, Block.redstoneWire.blockID);
+        Block.pistonBase.playBlock(world, 8, y, 8, 0, 5);
+        finishPiston(world, 10, y, 8);
+        world.TickUpdates(true);
+        finishPiston(world, 8, y - 1, 8);
+        require(world.getBlockId(8, y - 1, 8) == piston && world.getBlockMetadata(8, y - 1, 8) == 3,
+                "moving the source away updates an already extended piston");
+        require(world.getBlockMetadata(10, y, 9) == 15, "moving the source into range turns on dust");
+    }
+
+    private static void checkBlockSounds() {
+        require(Block.rewindCyanRose.stepSound == Block.soundGrassFootstep, "cyan rose uses grass sounds");
+        require(Block.rewindCoalBlock.stepSound == Block.soundStoneFootstep, "coal block uses stone sounds");
+        require(Block.rewindRedstoneBlock.stepSound == Block.soundMetalFootstep, "redstone block uses metal sounds");
+        require(Block.rewindCryingObsidian.stepSound == Block.obsidian.stepSound, "crying obsidian uses obsidian sounds");
+        require(Block.rewindSlimeBlock.stepSound != Block.soundClothFootstep, "slime block uses its own sound");
     }
 
     private static void checkPackedRecipe(World world, Item ingredient, Block expected) {

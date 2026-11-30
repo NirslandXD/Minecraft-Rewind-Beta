@@ -1,10 +1,11 @@
 --- a/net/minecraft/src/GuiIngame.java
 +++ b/net/minecraft/src/GuiIngame.java
-@@ -71,21 +71,24 @@
+@@ -71,21 +71,25 @@
  		if(this.mc.playerController.shouldDrawHUD()) {
  			var15 = this.mc.thePlayer.getPlayerArmorValue();
  
 +			int statusLeft = (var6 - 81) / 2;
++			int poisonHeartOffset = this.mc.thePlayer.isRewindPoisoned() ? RewindAtlasArt.POISON_HEART_OFFSET : 0;
 +			int airY = var7 - (var15 > 0 ? 52 : 42);
  			int var18;
  			for(var16 = 0; var16 < 10; ++var16) {
@@ -29,7 +30,7 @@
  					}
  				}
  
-@@ -94,7 +97,7 @@
+@@ -94,7 +98,7 @@
  					var28 = 1;
  				}
  
@@ -38,7 +39,32 @@
  				if(var13 <= 4) {
  					var17 += this.rand.nextInt(2);
  				}
-@@ -125,9 +128,9 @@
+@@ -102,20 +106,20 @@
+ 				this.drawTexturedModalRect(var19, var17, 16 + var28 * 9, 0, 9, 9);
+ 				if(var12) {
+ 					if(var16 * 2 + 1 < var14) {
+-						this.drawTexturedModalRect(var19, var17, 70, 0, 9, 9);
++						this.drawTexturedModalRect(var19, var17, 70 + poisonHeartOffset, 0, 9, 9);
+ 					}
+ 
+ 					if(var16 * 2 + 1 == var14) {
+-						this.drawTexturedModalRect(var19, var17, 79, 0, 9, 9);
++						this.drawTexturedModalRect(var19, var17, 79 + poisonHeartOffset, 0, 9, 9);
+ 					}
+ 				}
+ 
+ 				if(var16 * 2 + 1 < var13) {
+-					this.drawTexturedModalRect(var19, var17, 52, 0, 9, 9);
++					this.drawTexturedModalRect(var19, var17, 52 + poisonHeartOffset, 0, 9, 9);
+ 				}
+ 
+ 				if(var16 * 2 + 1 == var13) {
+-					this.drawTexturedModalRect(var19, var17, 61, 0, 9, 9);
++					this.drawTexturedModalRect(var19, var17, 61 + poisonHeartOffset, 0, 9, 9);
+ 				}
+ 			}
+ 
+@@ -125,9 +129,9 @@
  
  				for(var18 = 0; var18 < var16 + var17; ++var18) {
  					if(var18 < var16) {
@@ -50,7 +76,7 @@
  					}
  				}
  			}
-@@ -199,7 +202,7 @@
+@@ -199,7 +203,7 @@
  
  			if(var16 > 0) {
  				GL11.glPushMatrix();
