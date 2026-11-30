@@ -29,35 +29,50 @@ public final class RewindGameplayProbe {
     }
 
     private static void checkSlimes(World world) {
-        for(int x = 6; x <= 10; ++x) {
-            for(int z = 6; z <= 10; ++z) {
-                world.setBlock(x, 95, z, Block.stone.blockID);
-                world.setBlock(x, 96, z, 0);
-                world.setBlock(x, 97, z, 0);
-                world.setBlock(x, 98, z, 0);
-                world.setBlock(x, 99, z, Block.stone.blockID);
-            }
-        }
+        int caveY = 39;
+        prepareSlimeChamber(world, caveY);
+        prepareSlimeChamber(world, 96);
 
-        EntitySlime large = newSlime(world, 96);
-        require(large.getCanSpawnHere() && sizeOf(large) == 4, "large slime fits in a tall chamber");
+        require(!world.canBlockSeeTheSky(8, 96, 8), "surface fixture has a roof");
+        require(!newSlime(world, 96).getCanSpawnHere(), "a roofed surface spot rejects slimes");
+        require(!newSlime(world, caveY + 1).getCanSpawnHere(), "Y=40 rejects slimes");
 
-        world.setBlock(8, 98, 8, Block.stone.blockID);
-        EntitySlime medium = newSlime(world, 96);
+        EntitySlime large = newSlime(world, caveY);
+        require(large.getCanSpawnHere() && sizeOf(large) == 4, "large slime fits in a tall chamber below Y=40");
+
+        world.setBlock(8, caveY + 2, 8, Block.stone.blockID);
+        EntitySlime medium = newSlime(world, caveY);
         require(medium.getCanSpawnHere() && sizeOf(medium) == 2, "large slime falls back to medium");
 
-        world.setBlock(8, 97, 8, Block.stone.blockID);
-        EntitySlime small = newSlime(world, 96);
+        world.setBlock(8, caveY + 1, 8, Block.stone.blockID);
+        EntitySlime small = newSlime(world, caveY);
         require(small.getCanSpawnHere() && sizeOf(small) == 1, "medium slime falls back to small");
 
-        world.setBlock(8, 96, 8, Block.stone.blockID);
-        require(!newSlime(world, 96).getCanSpawnHere(), "solid block rejects every size");
-        require(!newSlime(world, 110).getCanSpawnHere(), "open sky rejects a slime");
+        world.setBlock(8, caveY, 8, Block.stone.blockID);
+        require(!newSlime(world, caveY).getCanSpawnHere(), "solid block rejects every size");
 
-        world.setBlock(8, 96, 8, 0);
+        world.setBlock(8, caveY, 8, 0);
         world.difficultySetting = 0;
-        require(!newSlime(world, 96).getCanSpawnHere(), "Peaceful rejects cave slimes");
+        require(!newSlime(world, caveY).getCanSpawnHere(), "Peaceful rejects cave slimes");
         world.difficultySetting = 2;
+
+        for(int y = caveY + 1; y < 128; ++y) {
+            world.setBlock(8, y, 8, 0);
+        }
+        require(world.canBlockSeeTheSky(8, caveY, 8), "low spawn fixture is open to the sky");
+        require(!newSlime(world, caveY).getCanSpawnHere(), "open sky rejects a slime below Y=40");
+    }
+
+    private static void prepareSlimeChamber(World world, int floorAirY) {
+        for(int x = 6; x <= 10; ++x) {
+            for(int z = 6; z <= 10; ++z) {
+                world.setBlock(x, floorAirY - 1, z, Block.stone.blockID);
+                world.setBlock(x, floorAirY, z, 0);
+                world.setBlock(x, floorAirY + 1, z, 0);
+                world.setBlock(x, floorAirY + 2, z, 0);
+                world.setBlock(x, floorAirY + 3, z, Block.stone.blockID);
+            }
+        }
     }
 
     private static EntitySlime newSlime(World world, int y) {

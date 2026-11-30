@@ -18,7 +18,7 @@
 +		int x = MathHelper.floor_double(this.posX);
 +		int y = MathHelper.floor_double(this.posY);
 +		int z = MathHelper.floor_double(this.posZ);
-+		if(this.worldObj.difficultySetting == 0 || this.worldObj.canBlockSeeTheSky(x, y, z)
++		if(y >= 40 || this.worldObj.difficultySetting == 0 || this.worldObj.canBlockSeeTheSky(x, y, z)
 +				|| this.worldObj.getSavedLightValue(EnumSkyBlock.Block, x, y, z) > 7) {
 +			return false;
 +		}
