@@ -9,15 +9,34 @@
  	}
  
  	public void processReadPackets() {
-@@ -32,7 +32,6 @@
+@@ -32,10 +32,25 @@
  			this.netManager.processReadPackets();
  		}
  
 -		this.netManager.wakeThreads();
++	}
++
++	private boolean rewindModesSupported;
++
++	private void sendLogin() {
++		Packet1Login login = new Packet1Login(this.mc.session.username, 14);
++		login.mapSeed = PacketRewindMode.LOGIN_MAGIC;
++		this.addToSendQueue(login);
++	}
++
++	@Override
++	public void handleRewindMode(PacketRewindMode packet) {
++		if(this.rewindModesSupported && this.mc.thePlayer != null) {
++			this.mc.rewindModes.receive(packet);
++		}
  	}
  
  	public void handleLogin(Packet1Login var1) {
-@@ -205,7 +204,7 @@
++		this.rewindModesSupported = PacketRewindMode.LOGIN_REPLY.equals(var1.username);
+ 		this.mc.playerController = new PlayerControllerMP(this.mc, this);
+ 		this.mc.statFileWriter.readStat(StatList.joinMultiplayerStat, 1);
+ 		this.worldClient = new WorldClient(this, var1.mapSeed, var1.dimension);
+@@ -205,7 +220,7 @@
  			var2.serverPosY = var1.yPosition;
  			var2.serverPosZ = var1.zPosition;
  			double var3 = (double)var2.serverPosX / 32.0D;
@@ -26,7 +45,7 @@
  			double var7 = (double)var2.serverPosZ / 32.0D;
  			float var9 = (float)(var1.yaw * 360) / 256.0F;
  			float var10 = (float)(var1.pitch * 360) / 256.0F;
-@@ -222,8 +221,8 @@
+@@ -222,8 +237,8 @@
  			double var3 = (double)var2.serverPosX / 32.0D;
  			double var5 = (double)var2.serverPosY / 32.0D;
  			double var7 = (double)var2.serverPosZ / 32.0D;
@@ -37,3 +56,21 @@
  			var2.setPositionAndRotation2(var3, var5, var7, var9, var10, 3);
  		}
  	}
+@@ -380,7 +395,7 @@
+ 
+ 	public void handleHandshake(Packet2Handshake var1) {
+ 		if(var1.username.equals("-")) {
+-			this.addToSendQueue(new Packet1Login(this.mc.session.username, 14));
++			this.sendLogin();
+ 		} else {
+ 			try {
+ 				URL var2 = new URL("http://www.minecraft.net/game/joinserver.jsp?user=" + this.mc.session.username + "&sessionId=" + this.mc.session.sessionId + "&serverId=" + var1.username);
+@@ -388,7 +403,7 @@
+ 				String var4 = var3.readLine();
+ 				var3.close();
+ 				if(var4.equalsIgnoreCase("ok")) {
+-					this.addToSendQueue(new Packet1Login(this.mc.session.username, 14));
++					this.sendLogin();
+ 				} else {
+ 					this.netManager.networkShutdown("disconnect.loginFailedInfo", new Object[]{var4});
+ 				}

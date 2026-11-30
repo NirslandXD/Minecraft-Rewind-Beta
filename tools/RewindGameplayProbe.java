@@ -7,6 +7,7 @@ public final class RewindGameplayProbe {
         World world = new World(newSaveHandler(new File(args[0])), "RewindProbe", 173L, null);
         world.difficultySetting = 2;
         checkSlimes(world);
+        checkGameModes(world);
         checkRose(world);
         checkRottenFlesh(world);
         checkStorageBlocks(world);
@@ -86,6 +87,51 @@ public final class RewindGameplayProbe {
         NBTTagCompound data = new NBTTagCompound();
         slime.writeEntityToNBT(data);
         return data.getInteger("Size") + 1;
+    }
+
+    private static void checkGameModes(World world) {
+        ProbePlayer player = new ProbePlayer(world);
+        player.health = 16;
+        require(player.rewindMode() == RewindGameMode.SURVIVAL, "new players start in Survival");
+        require(!RewindCreativeItems.give(player, Block.stone.blockID, 0, 0, false), "Survival cannot grant items");
+        player.rewindSetFlying(true);
+        require(!player.rewindIsFlying(), "Survival cannot enable flight");
+
+        player.rewindSetMode(RewindGameMode.CREATIVE);
+        player.rewindSetFlying(true);
+        require(player.rewindIsFlying() && !player.noClip, "Creative flight preserves collisions");
+        require(!player.attackEntityFrom(null, 8) && player.health == 16, "Creative is invulnerable");
+        ItemStack pickaxe = new ItemStack(Item.pickaxeSteel);
+        pickaxe.damageItem(20, player);
+        require(pickaxe.getItemDamage() == 0, "Creative tools keep their durability");
+        require(RewindCreativeItems.give(player, Block.cloth.blockID, 15, 0, false), "Creative grants valid variants");
+        ItemStack wool = player.inventory.getStackInSlot(0);
+        require(wool.stackSize == 64 && wool.getItemDamage() == 15, "Creative grants an intact stack");
+        require(!RewindCreativeItems.give(player, Block.cloth.blockID, 16, 0, false), "Creative rejects invalid metadata");
+        require(!RewindCreativeItems.give(player, Block.stone.blockID, 0, 9, false), "Creative rejects invalid hotbar slots");
+
+        player.rewindSetMode(RewindGameMode.SPECTATOR);
+        require(player.rewindIsFlying() && player.noClip && !player.canBePushed(), "Spectator can fly through blocks");
+        require(!RewindCreativeItems.give(player, Block.stone.blockID, 0, 0, false), "Spectator cannot grant items");
+        world.setBlock(13, 108, 8, Block.stone.blockID);
+        player.setPosition(12.5D, 108.0D + player.yOffset, 8.5D);
+        player.moveEntity(1.0D, 0.0D, 0.0D);
+        require(player.posX == 13.5D, "Spectator moves into solid terrain");
+        world.playerEntities.add(player);
+        require(world.getClosestPlayer(13.5D, 108.0D, 8.5D, 10.0D) == null, "Mobs ignore spectators");
+        world.playerEntities.remove(player);
+
+        NBTTagCompound record = new NBTTagCompound();
+        player.writeEntityToNBT(record);
+        ProbePlayer restored = new ProbePlayer(world);
+        restored.readEntityFromNBT(record);
+        require(restored.rewindMode() == RewindGameMode.SPECTATOR && restored.noClip, "Saved modes reload with their traits");
+
+        player.rewindSetMode(RewindGameMode.SURVIVAL);
+        require(!player.rewindIsFlying() && !player.noClip, "Returning to Survival clears flight and noclip");
+        require(world.getCollidingBoundingBoxes(player, player.boundingBox).isEmpty(), "Leaving Spectator inside a wall finds clear space");
+        pickaxe.damageItem(1, player);
+        require(pickaxe.getItemDamage() == 1, "Survival uses normal durability");
     }
 
     private static void checkRose(World world) {

@@ -1,0 +1,11 @@
+--- a/net/minecraft/src/EntityCreature.java
++++ b/net/minecraft/src/EntityCreature.java
+@@ -21,7 +21,7 @@
+ 			if(this.playerToAttack != null) {
+ 				this.pathToEntity = this.worldObj.getPathToEntity(this, this.playerToAttack, var1);
+ 			}
+-		} else if(!this.playerToAttack.isEntityAlive()) {
++		} else if(!this.playerToAttack.isEntityAlive() || RewindGameMode.isSpectator(this.playerToAttack)) {
+ 			this.playerToAttack = null;
+ 		} else {
+ 			float var2 = this.playerToAttack.getDistanceToEntity(this);

@@ -8,7 +8,15 @@
  
  	protected static ChunkPosition getRandomSpawningPointInChunk(World var0, int var1, int var2) {
  		int var3 = var1 + var0.rand.nextInt(16);
-@@ -164,85 +163,5 @@
+@@ -26,6 +25,7 @@
+ 			int var6;
+ 			for(var3 = 0; var3 < var0.playerEntities.size(); ++var3) {
+ 				EntityPlayer var4 = (EntityPlayer)var0.playerEntities.get(var3);
++				if(RewindGameMode.isSpectator(var4)) continue;
+ 				int var5 = MathHelper.floor_double(var4.posX / 16.0D);
+ 				var6 = MathHelper.floor_double(var4.posZ / 16.0D);
+ 				byte var7 = 8;
+@@ -164,85 +164,5 @@
  			((EntitySheep)var0).setFleeceColor(EntitySheep.getRandomFleeceColor(var1.rand));
  		}
  

@@ -34,3 +34,12 @@
  			var3 = 5;
  		}
  
+@@ -68,7 +68,7 @@
+ 
+ 		this.jump = this.movementKeyStates[4];
+ 		this.sneak = this.movementKeyStates[5];
+-		if(this.sneak) {
++		if(this.sneak && !var1.rewindIsFlying()) {
+ 			this.moveStrafe = (float)((double)this.moveStrafe * 0.3D);
+ 			this.moveForward = (float)((double)this.moveForward * 0.3D);
+ 		}

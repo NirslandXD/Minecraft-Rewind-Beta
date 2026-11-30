@@ -90,6 +90,12 @@ In Beta 1.7.3, packet IDs are unsigned bytes (`0..255`) registered via `Packet.a
 | `250..254` | **Agent 6** | 5 packet IDs |
 | `132..199` | **Reserve** | Unassigned overflow pool (requires coordinator PR) |
 
+### Rewind game modes
+
+- Packet `201` is bidirectional. Its payload is one unsigned action byte followed by two signed 32-bit integers.
+- The normal Beta login exchange advertises support using the client login seed field and the server login name field. Unmodified Beta peers continue using the standard Survival protocol.
+- Player NBT stores `RewindGameMode` as `0` (Survival), `1` (Creative), or `3` (Spectator). Omitted and unknown values load as Survival.
+
 ---
 
 ## 4. Entity, TileEntity, Window, and Dimension IDs

@@ -38,6 +38,17 @@ Use JDK 17 or 21 to build and Python 3.8 or newer to stage the checksum-pinned i
 
 ---
 
+## Game modes
+
+New players start in Survival. The mode is saved with each player. In single-player, hold **F3** and tap **F4** to open the switcher, tap **F4** again to cycle, then release **F3** to apply. **Esc** cancels. You can also use `/gamemode survival`, `/gamemode creative`, or `/gamemode spectator` in chat.
+
+| Mode | Controls |
+| --- | --- |
+| Creative | Double-tap Jump to toggle flight. Use Jump and Sneak to ascend and descend. Open Inventory to search items, then click for a stack or right-click for one item. Click a hotbar slot to choose where the result goes. Sneak + Inventory opens your regular inventory. |
+| Spectator | Use Jump and Sneak to ascend and descend. Scroll to adjust flight speed. Look at an entity and left-click to follow its view. Press Sneak to detach. |
+
+On a matching dedicated server, operators can use the switcher or run `/gamemode <mode> [player]`. The server console can assign modes by supplying a player name. A player using a standard Beta client can join in Survival.
+
 ## Custom artwork
 
 The replacement client includes the supplied artwork for the Cyan Rose, four Lapis tools, Rotten Flesh, Coal Block, Redstone Block, Slime Block, Crying Obsidian, Orange Wool, and Light Blue Wool. To use the older pack artwork instead, run the optional importer after building with JDK 17 or 21.

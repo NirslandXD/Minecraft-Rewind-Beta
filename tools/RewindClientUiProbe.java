@@ -12,8 +12,18 @@ public final class RewindClientUiProbe {
 		require(!new KeyBinding("unbound", 0).matches(0) && new KeyBinding("jump", 57).matches(57),
 			"unbound keys ignore character-only events and assigned keys still match");
 		checkPickBlock();
+		checkCreativeSearch();
 		checkArmorIcons();
 		System.out.println("Rewind client UI probe passed");
+	}
+
+	private static void checkCreativeSearch() {
+		require(GuiRewindCreative.searchItems("CYAN WOOL").stream().anyMatch(
+			stack -> stack.itemID == Block.cloth.blockID && stack.getItemDamage() == 9),
+			"Creative search matches translated names and variants case-insensitively");
+		require(GuiRewindCreative.searchItems("lapis pickaxe").stream().anyMatch(
+			stack -> stack.itemID == Item.rewindLapisPickaxe.shiftedIndex), "Creative search includes Rewind items");
+		require(GuiRewindCreative.searchItems("no-such-item-12345").isEmpty(), "Creative search handles no matches");
 	}
 
 	private static void checkSettings(File directory) {
