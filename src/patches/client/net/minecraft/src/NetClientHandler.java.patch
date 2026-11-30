@@ -1,0 +1,39 @@
+--- a/net/minecraft/src/NetClientHandler.java
++++ b/net/minecraft/src/NetClientHandler.java
+@@ -24,7 +24,7 @@
+ 	public NetClientHandler(Minecraft var1, String var2, int var3) throws IOException, UnknownHostException {
+ 		this.mc = var1;
+ 		Socket var4 = new Socket(InetAddress.getByName(var2), var3);
+-		this.netManager = new NetworkManager(var4, "Client", this);
++		this.netManager = new NetworkManager(var4, "Client", this, var1.gameSettings.rewindTcpNoDelay);
+ 	}
+ 
+ 	public void processReadPackets() {
+@@ -32,7 +32,6 @@
+ 			this.netManager.processReadPackets();
+ 		}
+ 
+-		this.netManager.wakeThreads();
+ 	}
+ 
+ 	public void handleLogin(Packet1Login var1) {
+@@ -205,7 +204,7 @@
+ 			var2.serverPosY = var1.yPosition;
+ 			var2.serverPosZ = var1.zPosition;
+ 			double var3 = (double)var2.serverPosX / 32.0D;
+-			double var5 = (double)var2.serverPosY / 32.0D + 1.0D / 64.0D;
++			double var5 = (double)var2.serverPosY / 32.0D;
+ 			double var7 = (double)var2.serverPosZ / 32.0D;
+ 			float var9 = (float)(var1.yaw * 360) / 256.0F;
+ 			float var10 = (float)(var1.pitch * 360) / 256.0F;
+@@ -222,8 +221,8 @@
+ 			double var3 = (double)var2.serverPosX / 32.0D;
+ 			double var5 = (double)var2.serverPosY / 32.0D;
+ 			double var7 = (double)var2.serverPosZ / 32.0D;
+-			float var9 = var1.rotating ? (float)(var1.yaw * 360) / 256.0F : var2.rotationYaw;
+-			float var10 = var1.rotating ? (float)(var1.pitch * 360) / 256.0F : var2.rotationPitch;
++			float var9 = var1.rotating ? (float)(var1.yaw * 360) / 256.0F : var2.rewindTargetYaw();
++			float var10 = var1.rotating ? (float)(var1.pitch * 360) / 256.0F : var2.rewindTargetPitch();
+ 			var2.setPositionAndRotation2(var3, var5, var7, var9, var10, 3);
+ 		}
+ 	}

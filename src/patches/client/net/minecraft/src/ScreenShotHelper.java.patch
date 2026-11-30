@@ -1,27 +1,59 @@
 --- a/net/minecraft/src/ScreenShotHelper.java
 +++ b/net/minecraft/src/ScreenShotHelper.java
-@@ -20,13 +20,15 @@
+@@ -8,6 +8,7 @@
+ import java.util.Date;
+ import javax.imageio.ImageIO;
+ import org.lwjgl.BufferUtils;
++import org.lwjgl.opengl.Display;
+ import org.lwjgl.opengl.GL11;
+ 
+ public class ScreenShotHelper {
+@@ -18,29 +19,38 @@
+ 
+ 	public static String saveScreenshot(File var0, int var1, int var2) {
  		try {
++			float pixelScale = Display.getPixelScaleFactor();
++			var1 = Math.round(var1 * pixelScale);
++			var2 = Math.round(var2 * pixelScale);
  			File var3 = new File(var0, "screenshots");
  			var3.mkdir();
 -			if(buffer == null || buffer.capacity() < var1 * var2) {
 -				buffer = BufferUtils.createByteBuffer(var1 * var2 * 3);
+-			}
+-
+-			if(imageData == null || imageData.length < var1 * var2 * 3) {
+-				pixelData = new byte[var1 * var2 * 3];
+-				imageData = new int[var1 * var2];
+-			}
+-
+-			GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 1);
+-			GL11.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, 1);
+-			buffer.clear();
+-			GL11.glReadPixels(0, 0, var1, var2, GL11.GL_RGB, GL11.GL_UNSIGNED_BYTE, (ByteBuffer)buffer);
+-			buffer.clear();
 +			int pixelCount = var1 * var2;
 +			int byteCount = pixelCount * 3;
 +			if(buffer == null || buffer.capacity() < byteCount) {
 +				buffer = BufferUtils.createByteBuffer(byteCount);
- 			}
- 
--			if(imageData == null || imageData.length < var1 * var2 * 3) {
--				pixelData = new byte[var1 * var2 * 3];
--				imageData = new int[var1 * var2];
++			}
++
 +			if(imageData == null || imageData.length < pixelCount) {
 +				pixelData = new byte[byteCount];
 +				imageData = new int[pixelCount];
- 			}
++			}
++
++			GL11.glPushClientAttrib(GL11.GL_CLIENT_PIXEL_STORE_BIT);
++			try {
++				GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 1);
++				buffer.clear();
++				GL11.glReadPixels(0, 0, var1, var2, GL11.GL_RGB, GL11.GL_UNSIGNED_BYTE, buffer);
++				buffer.clear();
++			} finally {
++				GL11.glPopClientAttrib();
++			}
+ 			String var4 = "" + dateFormat.format(new Date());
+ 			int var6 = 1;
  
- 			GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 1);
-@@ -40,7 +42,7 @@
  			while(true) {
  				File var5 = new File(var3, var4 + (var6 == 1 ? "" : "_" + var6) + ".png");
  				if(!var5.exists()) {

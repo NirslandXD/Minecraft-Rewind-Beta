@@ -1,6 +1,15 @@
 --- a/net/minecraft/src/GuiIngame.java
 +++ b/net/minecraft/src/GuiIngame.java
-@@ -71,21 +71,24 @@
+@@ -46,6 +46,8 @@
+ 			this.renderPortalOverlay(var10, var6, var7);
+ 		}
+ 
++		GL11.glEnable(GL11.GL_TEXTURE_2D);
++		GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+ 		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+ 		GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.mc.renderEngine.getTexture("/gui/gui.png"));
+ 		InventoryPlayer var11 = this.mc.thePlayer.inventory;
+@@ -71,21 +73,24 @@
  		if(this.mc.playerController.shouldDrawHUD()) {
  			var15 = this.mc.thePlayer.getPlayerArmorValue();
  
@@ -29,7 +38,7 @@
  					}
  				}
  
-@@ -94,7 +97,7 @@
+@@ -94,7 +99,7 @@
  					var28 = 1;
  				}
  
@@ -38,7 +47,7 @@
  				if(var13 <= 4) {
  					var17 += this.rand.nextInt(2);
  				}
-@@ -125,9 +128,9 @@
+@@ -125,9 +130,9 @@
  
  				for(var18 = 0; var18 < var16 + var17; ++var18) {
  					if(var18 < var16) {
@@ -50,7 +59,7 @@
  					}
  				}
  			}
-@@ -199,7 +202,7 @@
+@@ -199,7 +204,7 @@
  
  			if(var16 > 0) {
  				GL11.glPushMatrix();

@@ -1,0 +1,104 @@
+--- a/net/minecraft/src/ChunkLoader.java
++++ b/net/minecraft/src/ChunkLoader.java
+@@ -5,8 +5,11 @@
+ import java.io.FileOutputStream;
+ import java.io.IOException;
+ import java.util.Iterator;
++import java.util.HashSet;
++import java.util.Set;
+ 
+ public class ChunkLoader implements IChunkLoader {
++	private final Set<ChunkCoordIntPair> rewindUnreadable = new HashSet<ChunkCoordIntPair>();
+ 	private File saveDir;
+ 	private boolean createIfNecessary;
+ 
+@@ -41,41 +44,31 @@
+ 		return !var6.exists() && !this.createIfNecessary ? null : var6;
+ 	}
+ 
+-	public Chunk loadChunk(World var1, int var2, int var3) throws IOException {
+-		File var4 = this.chunkFileForXZ(var2, var3);
+-		if(var4 != null && var4.exists()) {
+-			try {
+-				FileInputStream var5 = new FileInputStream(var4);
+-				NBTTagCompound var6 = CompressedStreamTools.func_1138_a(var5);
+-				if(!var6.hasKey("Level")) {
+-					System.out.println("Chunk file at " + var2 + "," + var3 + " is missing level data, skipping");
+-					return null;
+-				}
+-
+-				if(!var6.getCompoundTag("Level").hasKey("Blocks")) {
+-					System.out.println("Chunk file at " + var2 + "," + var3 + " is missing block data, skipping");
+-					return null;
+-				}
+-
+-				Chunk var7 = loadChunkIntoWorldFromCompound(var1, var6.getCompoundTag("Level"));
+-				if(!var7.isAtLocation(var2, var3)) {
+-					System.out.println("Chunk file at " + var2 + "," + var3 + " is in the wrong location; relocating. (Expected " + var2 + ", " + var3 + ", got " + var7.xPosition + ", " + var7.zPosition + ")");
+-					var6.setInteger("xPos", var2);
+-					var6.setInteger("zPos", var3);
+-					var7 = loadChunkIntoWorldFromCompound(var1, var6.getCompoundTag("Level"));
+-				}
+-
+-				var7.func_25124_i();
+-				return var7;
+-			} catch (Exception var8) {
+-				var8.printStackTrace();
+-			}
+-		}
+-
+-		return null;
++	public Chunk loadChunk(World world, int x, int z) throws IOException {
++		ChunkCoordIntPair location = new ChunkCoordIntPair(x, z);
++		if (this.rewindUnreadable.contains(location)) {
++			return null;
++		}
++		File file = this.chunkFileForXZ(x, z);
++		if (file == null || !file.exists()) {
++			return null;
++		}
++		try (FileInputStream input = new FileInputStream(file)) {
++			NBTTagCompound root = CompressedStreamTools.func_1138_a(input);
++			Chunk chunk = RewindChunkTiles.loadTerrain(world, root, x, z);
++			chunk.func_25124_i();
++			return chunk;
++		} catch (IOException | RuntimeException failure) {
++			this.rewindUnreadable.add(location);
++			RewindChunkTiles.unreadable(world, x, z, failure);
++			return null;
++		}
+ 	}
+ 
+ 	public void saveChunk(World var1, Chunk var2) throws IOException {
++		if (this.rewindUnreadable.contains(new ChunkCoordIntPair(var2.xPosition, var2.zPosition))) {
++			return;
++		}
+ 		var1.checkSessionLock();
+ 		File var3 = this.chunkFileForXZ(var2.xPosition, var2.zPosition);
+ 		if(var3.exists()) {
+@@ -146,6 +139,7 @@
+ 		}
+ 
+ 		var2.setTag("TileEntities", var8);
++		RewindChunkTiles.store(var0, var2);
+ 	}
+ 
+ 	public static Chunk loadChunkIntoWorldFromCompound(World var0, NBTTagCompound var1) {
+@@ -185,16 +179,7 @@
+ 			}
+ 		}
+ 
+-		NBTTagList var10 = var1.getTagList("TileEntities");
+-		if(var10 != null) {
+-			for(int var11 = 0; var11 < var10.tagCount(); ++var11) {
+-				NBTTagCompound var12 = (NBTTagCompound)var10.tagAt(var11);
+-				TileEntity var9 = TileEntity.createAndLoadEntity(var12);
+-				if(var9 != null) {
+-					var4.addTileEntity(var9);
+-				}
+-			}
+-		}
++		RewindChunkTiles.load(var4, var0, var1);
+ 
+ 		return var4;
+ 	}

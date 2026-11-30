@@ -12,3 +12,32 @@
  	public static final Block trapdoor = (new BlockTrapDoor(96, Material.wood)).setHardness(3.0F).setStepSound(soundWoodFootstep).setBlockName("trapdoor").disableStats().disableNeighborNotifyOnMetadataChange();
  	public int blockIndexInTexture;
  	public final int blockID;
+@@ -310,8 +315,26 @@
+ 		return this.blockID;
+ 	}
+ 
+-	public float blockStrength(EntityPlayer var1) {
+-		return this.blockHardness < 0.0F ? 0.0F : (!var1.canHarvestBlock(this) ? 1.0F / this.blockHardness / 100.0F : var1.getCurrentPlayerStrVsBlock(this) / this.blockHardness / 30.0F);
++	public float blockStrength(EntityPlayer player) {
++		return this.blockStrength(player, 0);
++	}
++
++	public float blockStrength(EntityPlayer player, int metadata) {
++		if(this.blockHardness < 0.0F) {
++			return 0.0F;
++		}
++
++		return this.canHarvestWith(player, metadata)
++			? player.getCurrentPlayerStrVsBlock(this.getMiningEquivalent(metadata)) / this.blockHardness / 30.0F
++			: 1.0F / this.blockHardness / 100.0F;
++	}
++
++	public boolean canHarvestWith(EntityPlayer player, int metadata) {
++		return player.canHarvestBlock(this.getMiningEquivalent(metadata));
++	}
++
++	protected Block getMiningEquivalent(int metadata) {
++		return this;
+ 	}
+ 
+ 	public final void dropBlockAsItem(World var1, int var2, int var3, int var4, int var5) {

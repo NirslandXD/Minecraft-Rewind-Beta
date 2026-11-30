@@ -1,0 +1,10 @@
+--- a/net/minecraft/src/NBTTagString.java
++++ b/net/minecraft/src/NBTTagString.java
+@@ -23,6 +23,7 @@
+ 
+ 	void readTagContents(DataInput var1) throws IOException {
+ 		this.stringValue = var1.readUTF();
++		NBTBase.rewindReserve(2L * this.stringValue.length());
+ 	}
+ 
+ 	public byte getType() {

@@ -1,0 +1,117 @@
+--- a/net/minecraft/src/PlayerControllerMP.java
++++ b/net/minecraft/src/PlayerControllerMP.java
+@@ -3,6 +3,7 @@
+ import net.minecraft.client.Minecraft;
+ 
+ public class PlayerControllerMP extends PlayerController {
++	private static final int BLOCK_BREAK_COOLDOWN_TICKS = 5;
+ 	private int currentBlockX = -1;
+ 	private int currentBlockY = -1;
+ 	private int currentblockZ = -1;
+@@ -39,15 +40,21 @@
+ 	}
+ 
+ 	public void clickBlock(int var1, int var2, int var3, int var4) {
++		if (this.blockHitDelay > 0 || this.mc.theWorld.getBlockId(var1, var2, var3) == 0) {
++			return;
++		}
+ 		if(!this.isHittingBlock || var1 != this.currentBlockX || var2 != this.currentBlockY || var3 != this.currentblockZ) {
++			this.resetBlockRemoving();
++			this.syncCurrentPlayItem();
+ 			this.netClientHandler.addToSendQueue(new Packet14BlockDig(0, var1, var2, var3, var4));
+ 			int var5 = this.mc.theWorld.getBlockId(var1, var2, var3);
+ 			if(var5 > 0 && this.curBlockDamageMP == 0.0F) {
+ 				Block.blocksList[var5].onBlockClicked(this.mc.theWorld, var1, var2, var3, this.mc.thePlayer);
+ 			}
+ 
+-			if(var5 > 0 && Block.blocksList[var5].blockStrength(this.mc.thePlayer) >= 1.0F) {
++			if(var5 > 0 && Block.blocksList[var5].blockStrength(this.mc.thePlayer, this.mc.theWorld.getBlockMetadata(var1, var2, var3)) >= 1.0F) {
+ 				this.sendBlockRemoved(var1, var2, var3, var4);
++				this.blockHitDelay = BLOCK_BREAK_COOLDOWN_TICKS;
+ 			} else {
+ 				this.isHittingBlock = true;
+ 				this.currentBlockX = var1;
+@@ -63,43 +70,40 @@
+ 
+ 	public void resetBlockRemoving() {
+ 		this.curBlockDamageMP = 0.0F;
++		this.prevBlockDamageMP = 0.0F;
++		this.field_9441_h = 0.0F;
+ 		this.isHittingBlock = false;
+ 	}
+ 
+ 	public void sendBlockRemoving(int var1, int var2, int var3, int var4) {
+-		if(this.isHittingBlock) {
+-			this.syncCurrentPlayItem();
+-			if(this.blockHitDelay > 0) {
+-				--this.blockHitDelay;
+-			} else {
+-				if(var1 == this.currentBlockX && var2 == this.currentBlockY && var3 == this.currentblockZ) {
+-					int var5 = this.mc.theWorld.getBlockId(var1, var2, var3);
+-					if(var5 == 0) {
+-						this.isHittingBlock = false;
+-						return;
+-					}
+-
+-					Block var6 = Block.blocksList[var5];
+-					this.curBlockDamageMP += var6.blockStrength(this.mc.thePlayer);
+-					if(this.field_9441_h % 4.0F == 0.0F && var6 != null) {
+-						this.mc.sndManager.playSound(var6.stepSound.func_1145_d(), (float)var1 + 0.5F, (float)var2 + 0.5F, (float)var3 + 0.5F, (var6.stepSound.getVolume() + 1.0F) / 8.0F, var6.stepSound.getPitch() * 0.5F);
+-					}
+-
+-					++this.field_9441_h;
+-					if(this.curBlockDamageMP >= 1.0F) {
+-						this.isHittingBlock = false;
+-						this.netClientHandler.addToSendQueue(new Packet14BlockDig(2, var1, var2, var3, var4));
+-						this.sendBlockRemoved(var1, var2, var3, var4);
+-						this.curBlockDamageMP = 0.0F;
+-						this.prevBlockDamageMP = 0.0F;
+-						this.field_9441_h = 0.0F;
+-						this.blockHitDelay = 5;
+-					}
+-				} else {
+-					this.clickBlock(var1, var2, var3, var4);
+-				}
+-
+-			}
++		if (this.blockHitDelay > 0) {
++			return;
++		}
++		if (!this.isHittingBlock || var1 != this.currentBlockX || var2 != this.currentBlockY || var3 != this.currentblockZ) {
++			this.clickBlock(var1, var2, var3, var4);
++			return;
++		}
++		this.syncCurrentPlayItem();
++		int var5 = this.mc.theWorld.getBlockId(var1, var2, var3);
++		if (var5 == 0) {
++			this.resetBlockRemoving();
++			return;
++		}
++		Block var6 = Block.blocksList[var5];
++		this.curBlockDamageMP += var6.blockStrength(this.mc.thePlayer, this.mc.theWorld.getBlockMetadata(var1, var2, var3));
++		if(this.field_9441_h % 4.0F == 0.0F && var6 != null) {
++			this.mc.sndManager.playSound(var6.stepSound.func_1145_d(), (float)var1 + 0.5F, (float)var2 + 0.5F, (float)var3 + 0.5F, (var6.stepSound.getVolume() + 1.0F) / 8.0F, var6.stepSound.getPitch() * 0.5F);
++		}
++
++		++this.field_9441_h;
++		if(this.curBlockDamageMP >= 1.0F) {
++			this.isHittingBlock = false;
++			this.netClientHandler.addToSendQueue(new Packet14BlockDig(2, var1, var2, var3, var4));
++			this.sendBlockRemoved(var1, var2, var3, var4);
++			this.curBlockDamageMP = 0.0F;
++			this.prevBlockDamageMP = 0.0F;
++			this.field_9441_h = 0.0F;
++			this.blockHitDelay = BLOCK_BREAK_COOLDOWN_TICKS;
+ 		}
+ 	}
+ 
+@@ -124,6 +128,9 @@
+ 	}
+ 
+ 	public void updateController() {
++		if (this.blockHitDelay > 0) {
++			--this.blockHitDelay;
++		}
+ 		this.syncCurrentPlayItem();
+ 		this.prevBlockDamageMP = this.curBlockDamageMP;
+ 		this.mc.sndManager.playRandomMusicIfReady();

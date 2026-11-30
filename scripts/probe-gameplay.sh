@@ -26,6 +26,15 @@ for side in minecraft minecraft_server; do
     done < <(find libraries -name '*.jar' ! -name '*-sources.jar' | sort)
     output="$probe_dir/$side"
     mkdir -p "$output"
-    "$JAVAC_BIN" -cp "$classpath" -d "$output" tools/RewindGameplayProbe.java
+    "$JAVAC_BIN" -cp "$classpath" -d "$output" tools/RewindGameplayProbe.java tools/RewindMiningProbe.java tools/RewindVanillaFixProbe.java tools/RewindStabilityProbe.java
     "$JAVA_BIN" -Djava.awt.headless=true -cp "$output$separator$classpath" net.minecraft.src.RewindGameplayProbe "$output"
+    "$JAVA_BIN" -Djava.awt.headless=true -Drewind.requireTcpNoDelay=true -cp "$output$separator$classpath" net.minecraft.src.RewindStabilityProbe "$output/stability"
+    if [[ "$side" == minecraft ]]; then
+        "$JAVAC_BIN" -cp "$classpath" -d "$output" tools/RewindClientUiProbe.java tools/RewindClientMiningProbe.java
+        "$JAVA_BIN" -Djava.awt.headless=true -cp "$output$separator$classpath" net.minecraft.src.RewindClientUiProbe "$output"
+        "$JAVA_BIN" -Djava.awt.headless=true -cp "$output$separator$classpath" net.minecraft.src.RewindClientMiningProbe "$output"
+    else
+        "$JAVAC_BIN" -cp "$classpath" -d "$output" tools/RewindServerMiningProbe.java
+        "$JAVA_BIN" -Djava.awt.headless=true -cp "$output$separator$classpath" net.minecraft.src.RewindServerMiningProbe "$output"
+    fi
 done

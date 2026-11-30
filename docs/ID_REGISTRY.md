@@ -154,3 +154,16 @@ Beta 1.7.3 renders blocks from `terrain.png` (256x256, 16x16 grid, indices `0..2
    - Beta 1.7.3 uses Java `.properties` format (`tile.<name>.name=Display Name`, `item.<name>.name=Display Name`), **not** JSON (`en_us.json`).
 5. **Networking & Compatibility**:
    - When modifying multiplayer behavior, keep client and server packet definitions byte-for-byte compatible and avoid breaking vanilla Beta 1.7.3 `server.properties` / `options.txt` parsing.
+
+| Client key | Default | When applied |
+| --- | --- | --- |
+| `rewind.rawMouseInput` | `false` | In-game camera input on a supported JInput backend |
+| `rewind.depthPrecision` | `true` | Next client startup |
+| `rewind.windowsMmcss` | `true` | Next Windows client startup |
+| `rewind.tcpNoDelay` | `true` | Next multiplayer connection |
+| `rewind.autosaveSeconds` | `30` | Local-world autosave scheduling |
+
+| Dedicated server key | Default | When applied |
+| --- | --- | --- |
+| `rewind-tcp-no-delay` | `true` | Gameplay connections after server startup |
+| `rewind-autosave-seconds` | `30` | World autosave scheduling after server startup |

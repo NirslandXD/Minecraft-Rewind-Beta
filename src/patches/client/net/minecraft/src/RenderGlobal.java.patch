@@ -1,0 +1,134 @@
+--- a/net/minecraft/src/RenderGlobal.java
++++ b/net/minecraft/src/RenderGlobal.java
+@@ -1066,82 +1066,55 @@
+ 		}
+ 	}
+ 
+-	public void drawBlockBreaking(EntityPlayer var1, MovingObjectPosition var2, int var3, ItemStack var4, float var5) {
+-		Tessellator var6 = Tessellator.instance;
+-		GL11.glEnable(GL11.GL_BLEND);
+-		GL11.glEnable(GL11.GL_ALPHA_TEST);
+-		GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+-		GL11.glColor4f(1.0F, 1.0F, 1.0F, (MathHelper.sin((float)System.currentTimeMillis() / 100.0F) * 0.2F + 0.4F) * 0.5F);
+-		int var8;
+-		if(var3 == 0) {
+-			if(this.damagePartialTime > 0.0F) {
+-				GL11.glBlendFunc(GL11.GL_DST_COLOR, GL11.GL_SRC_COLOR);
+-				int var7 = this.renderEngine.getTexture("/terrain.png");
+-				GL11.glBindTexture(GL11.GL_TEXTURE_2D, var7);
+-				GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.5F);
+-				GL11.glPushMatrix();
+-				var8 = this.worldObj.getBlockId(var2.blockX, var2.blockY, var2.blockZ);
+-				Block var9 = var8 > 0 ? Block.blocksList[var8] : null;
+-				GL11.glDisable(GL11.GL_ALPHA_TEST);
+-				GL11.glPolygonOffset(-3.0F, -3.0F);
+-				GL11.glEnable(GL11.GL_POLYGON_OFFSET_FILL);
+-				double var10 = var1.lastTickPosX + (var1.posX - var1.lastTickPosX) * (double)var5;
+-				double var12 = var1.lastTickPosY + (var1.posY - var1.lastTickPosY) * (double)var5;
+-				double var14 = var1.lastTickPosZ + (var1.posZ - var1.lastTickPosZ) * (double)var5;
+-				if(var9 == null) {
+-					var9 = Block.stone;
+-				}
+-
+-				GL11.glEnable(GL11.GL_ALPHA_TEST);
+-				var6.startDrawingQuads();
+-				var6.setTranslationD(-var10, -var12, -var14);
+-				var6.disableColor();
+-				this.globalRenderBlocks.renderBlockUsingTexture(var9, var2.blockX, var2.blockY, var2.blockZ, 240 + (int)(this.damagePartialTime * 10.0F));
+-				var6.draw();
+-				var6.setTranslationD(0.0D, 0.0D, 0.0D);
+-				GL11.glDisable(GL11.GL_ALPHA_TEST);
+-				GL11.glPolygonOffset(0.0F, 0.0F);
+-				GL11.glDisable(GL11.GL_POLYGON_OFFSET_FILL);
+-				GL11.glEnable(GL11.GL_ALPHA_TEST);
+-				GL11.glDepthMask(true);
+-				GL11.glPopMatrix();
+-			}
+-		} else if(var4 != null) {
+-			GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+-			float var16 = MathHelper.sin((float)System.currentTimeMillis() / 100.0F) * 0.2F + 0.8F;
+-			GL11.glColor4f(var16, var16, var16, MathHelper.sin((float)System.currentTimeMillis() / 200.0F) * 0.2F + 0.5F);
+-			var8 = this.renderEngine.getTexture("/terrain.png");
+-			GL11.glBindTexture(GL11.GL_TEXTURE_2D, var8);
+-			int var17 = var2.blockX;
+-			int var18 = var2.blockY;
+-			int var11 = var2.blockZ;
+-			if(var2.sideHit == 0) {
+-				--var18;
+-			}
+-
+-			if(var2.sideHit == 1) {
+-				++var18;
+-			}
+-
+-			if(var2.sideHit == 2) {
+-				--var11;
+-			}
+-
+-			if(var2.sideHit == 3) {
+-				++var11;
+-			}
+-
+-			if(var2.sideHit == 4) {
+-				--var17;
+-			}
+-
+-			if(var2.sideHit == 5) {
+-				++var17;
+-			}
+-		}
+-
+-		GL11.glDisable(GL11.GL_BLEND);
+-		GL11.glDisable(GL11.GL_ALPHA_TEST);
++	public void drawBlockBreaking(EntityPlayer player, MovingObjectPosition hit, int mode, ItemStack heldItem, float partialTicks) {
++		if(mode != 0 || hit.typeOfHit != EnumMovingObjectType.TILE || this.damagePartialTime <= 0.0F) {
++			return;
++		}
++
++		int blockId = this.worldObj.getBlockId(hit.blockX, hit.blockY, hit.blockZ);
++		Block block = blockId > 0 ? Block.blocksList[blockId] : null;
++		if(block == null) {
++			return;
++		}
++
++		int terrainTexture = this.renderEngine.getTexture("/terrain.png");
++		double cameraX = player.lastTickPosX + (player.posX - player.lastTickPosX) * partialTicks;
++		double cameraY = player.lastTickPosY + (player.posY - player.lastTickPosY) * partialTicks;
++		double cameraZ = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * partialTicks;
++		int chunkX = hit.blockX & ~15;
++		int chunkY = hit.blockY & ~15;
++		int chunkZ = hit.blockZ & ~15;
++		Tessellator tessellator = Tessellator.instance;
++
++		GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_COLOR_BUFFER_BIT
++			| GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_POLYGON_BIT | GL11.GL_TEXTURE_BIT);
++		GL11.glPushMatrix();
++		try {
++			GL11.glEnable(GL11.GL_BLEND);
++			GL11.glEnable(GL11.GL_ALPHA_TEST);
++			GL11.glEnable(GL11.GL_TEXTURE_2D);
++			GL11.glBlendFunc(GL11.GL_DST_COLOR, GL11.GL_SRC_COLOR);
++			GL11.glBindTexture(GL11.GL_TEXTURE_2D, terrainTexture);
++			GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.5F);
++			GL11.glPolygonOffset(-3.0F, -3.0F);
++			GL11.glEnable(GL11.GL_POLYGON_OFFSET_FILL);
++			GL11.glDepthMask(false);
++
++			// Match the chunk display list before applying the depth bias.
++			GL11.glTranslatef((float)((chunkX & ~1023) - cameraX), (float)-cameraY,
++				(float)((chunkZ & ~1023) - cameraZ));
++			WorldRenderer.applyChunkModelTransform(chunkX & 1023, chunkY, chunkZ & 1023, 16, 16, 16);
++			tessellator.startDrawingQuads();
++			tessellator.setTranslationD(-chunkX, -chunkY, -chunkZ);
++			tessellator.disableColor();
++			int crackTexture = 240 + Math.min(9, (int)(this.damagePartialTime * 10.0F));
++			this.globalRenderBlocks.renderBlockUsingTexture(block, hit.blockX, hit.blockY, hit.blockZ, crackTexture);
++			tessellator.draw();
++		} finally {
++			tessellator.setTranslationD(0.0D, 0.0D, 0.0D);
++			GL11.glPopMatrix();
++			GL11.glPopAttrib();
++		}
+ 	}
+ 
+ 	public void drawSelectionBox(EntityPlayer var1, MovingObjectPosition var2, int var3, ItemStack var4, float var5) {

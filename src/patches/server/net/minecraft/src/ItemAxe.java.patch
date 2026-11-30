@@ -1,0 +1,14 @@
+--- a/net/minecraft/src/ItemAxe.java
++++ b/net/minecraft/src/ItemAxe.java
+@@ -1,7 +1,10 @@
+ package net.minecraft.src;
+ 
+ public class ItemAxe extends ItemTool {
+-	private static Block[] blocksEffectiveAgainst = new Block[]{Block.planks, Block.bookShelf, Block.wood, Block.chest};
++	private static Block[] blocksEffectiveAgainst = new Block[]{Block.planks, Block.bookShelf, Block.wood, Block.chest,
++		Block.workbench, Block.stairCompactPlanks, Block.fence, Block.doorWood, Block.ladder,
++		Block.signPost, Block.signWall, Block.pumpkin, Block.pumpkinLantern,
++		Block.pressurePlatePlanks, Block.jukebox, Block.musicBlock};
+ 
+ 	protected ItemAxe(int var1, EnumToolMaterial var2) {
+ 		super(var1, 3, var2, blocksEffectiveAgainst);

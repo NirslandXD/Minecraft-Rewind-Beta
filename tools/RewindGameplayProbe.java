@@ -11,7 +11,9 @@ public final class RewindGameplayProbe {
         checkRottenFlesh(world);
         checkStorageBlocks(world);
         checkLapis(world);
+        RewindMiningProbe.run(world, new ProbePlayer(world));
         checkSlimeBlock(world);
+        RewindVanillaFixProbe.run(world);
         System.out.println("Rewind gameplay probe passed");
     }
 

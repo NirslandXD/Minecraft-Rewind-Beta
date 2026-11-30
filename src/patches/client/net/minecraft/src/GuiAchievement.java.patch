@@ -1,0 +1,11 @@
+--- a/net/minecraft/src/GuiAchievement.java
++++ b/net/minecraft/src/GuiAchievement.java
+@@ -37,7 +37,7 @@
+ 	}
+ 
+ 	private void updateAchievementWindowScale() {
+-		GL11.glViewport(0, 0, this.theGame.displayWidth, this.theGame.displayHeight);
++		EntityRenderer.setDisplayViewport(this.theGame.displayWidth, this.theGame.displayHeight);
+ 		GL11.glMatrixMode(GL11.GL_PROJECTION);
+ 		GL11.glLoadIdentity();
+ 		GL11.glMatrixMode(GL11.GL_MODELVIEW);

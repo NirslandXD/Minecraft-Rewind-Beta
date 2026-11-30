@@ -1,0 +1,70 @@
+--- a/net/minecraft/src/McRegionChunkLoader.java
++++ b/net/minecraft/src/McRegionChunkLoader.java
+@@ -4,42 +4,45 @@
+ import java.io.DataOutputStream;
+ import java.io.File;
+ import java.io.IOException;
++import java.util.HashSet;
++import java.util.Set;
+ 
+ public class McRegionChunkLoader implements IChunkLoader {
++	private final Set<ChunkCoordIntPair> rewindUnreadable = new HashSet<ChunkCoordIntPair>();
+ 	private final File worldFolder;
+ 
+ 	public McRegionChunkLoader(File var1) {
+ 		this.worldFolder = var1;
+ 	}
+ 
+-	public Chunk loadChunk(World var1, int var2, int var3) throws IOException {
+-		DataInputStream var4 = RegionFileCache.func_22124_c(this.worldFolder, var2, var3);
+-		if(var4 != null) {
+-			NBTTagCompound var5 = CompressedStreamTools.func_774_a(var4);
+-			if(!var5.hasKey("Level")) {
+-				System.out.println("Chunk file at " + var2 + "," + var3 + " is missing level data, skipping");
+-				return null;
+-			} else if(!var5.getCompoundTag("Level").hasKey("Blocks")) {
+-				System.out.println("Chunk file at " + var2 + "," + var3 + " is missing block data, skipping");
+-				return null;
+-			} else {
+-				Chunk var6 = ChunkLoader.loadChunkIntoWorldFromCompound(var1, var5.getCompoundTag("Level"));
+-				if(!var6.isAtLocation(var2, var3)) {
+-					System.out.println("Chunk file at " + var2 + "," + var3 + " is in the wrong location; relocating. (Expected " + var2 + ", " + var3 + ", got " + var6.xPosition + ", " + var6.zPosition + ")");
+-					var5.setInteger("xPos", var2);
+-					var5.setInteger("zPos", var3);
+-					var6 = ChunkLoader.loadChunkIntoWorldFromCompound(var1, var5.getCompoundTag("Level"));
+-				}
+-
+-				var6.func_25083_h();
+-				return var6;
++	public Chunk loadChunk(World world, int x, int z) throws IOException {
++		ChunkCoordIntPair location = new ChunkCoordIntPair(x, z);
++		if (this.rewindUnreadable.contains(location)) {
++			return null;
++		}
++		RegionFile region = RegionFileCache.func_22123_a(this.worldFolder, x, z);
++		if (!region.isChunkSaved(x & 31, z & 31)) {
++			return null;
++		}
++		try (DataInputStream input = region.getChunkDataInputStream(x & 31, z & 31)) {
++			if (input == null) {
++				throw new IOException("unreadable region data");
+ 			}
+-		} else {
++			NBTTagCompound root = CompressedStreamTools.func_774_a(input);
++			Chunk chunk = RewindChunkTiles.loadTerrain(world, root, x, z);
++			chunk.func_25083_h();
++			return chunk;
++		} catch (IOException | RuntimeException failure) {
++			this.rewindUnreadable.add(location);
++			RewindChunkTiles.unreadable(world, x, z, failure);
+ 			return null;
+ 		}
+ 	}
+ 
+ 	public void saveChunk(World var1, Chunk var2) throws IOException {
++		if (this.rewindUnreadable.contains(new ChunkCoordIntPair(var2.xPosition, var2.zPosition))) {
++			return;
++		}
+ 		var1.checkSessionLock();
+ 
+ 		try {
