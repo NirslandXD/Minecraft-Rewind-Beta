@@ -2,6 +2,7 @@
 
 ## Bug fixes, stability and performance update
 
+- Bundle 16×16 sprites for all Rewind items and blocks, including the supplied Cyan Rose and Lapis tools.
 - Display the selected item’s localized name above the hotbar and move it above the visible health, armor, and air rows.
 - Correct Beta rendering, interface and input behavior while keeping the original renderer and the existing Photo Mode.
 - Correct mining, drops, slabs, furnace container items, fluid propagation and entity behavior on the applicable game sides.

@@ -38,16 +38,16 @@ Use JDK 17 or 21 to build and Python 3.8 or newer to stage the checksum-pinned i
 
 ---
 
-## Supplied artwork
+## Custom artwork
 
-After a successful build, import the supplied pack's sprites into your own client JAR with JDK 17 or 21.
+The replacement client includes the supplied Cyan Rose and four Lapis tool sprites, plus matching original artwork for the Lapis Sword, Rotten Flesh, and Rewind’s four storage and decorative blocks. To use the older pack artwork instead, run the optional importer after building with JDK 17 or 21.
 
 ```bash
 java tools/ImportPackArt.java /path/to/beta_rewind.mrpack build/minecraft.jar
 ./scripts/verify.sh
 ```
 
-Run the importer again after a full rebuild. The optional input is the original `.mrpack` archive. The client uses built-in fallback artwork when the pack was skipped, and the dedicated server can be built without it.
+Run the importer again after a full rebuild. The optional input is the original `.mrpack` archive. The dedicated server needs no custom sprite files.
 
 [Prism Launcher installation](docs/LAUNCHER_COMPATIBILITY.md)
 
