@@ -2,6 +2,7 @@
 
 ## Bug fixes, stability and performance update
 
+- Display the selected item’s localized name above the hotbar and move it above the visible health, armor, and air rows.
 - Correct Beta rendering, interface and input behavior while keeping the original renderer and the existing Photo Mode.
 - Correct mining, drops, slabs, furnace container items, fluid propagation and entity behavior on the applicable game sides.
 - Improve the existing gameplay socket path and preserve recoverable block-entity data during chunk loads.

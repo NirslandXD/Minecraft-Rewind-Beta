@@ -1,6 +1,6 @@
 --- a/net/minecraft/src/GuiIngame.java
 +++ b/net/minecraft/src/GuiIngame.java
-@@ -46,6 +46,8 @@
+@@ -46,12 +46,15 @@
  			this.renderPortalOverlay(var10, var6, var7);
  		}
  
@@ -9,19 +9,29 @@
  		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
  		GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.mc.renderEngine.getTexture("/gui/gui.png"));
  		InventoryPlayer var11 = this.mc.thePlayer.inventory;
-@@ -71,21 +73,24 @@
+ 		this.zLevel = -90.0F;
++		int hudTop = var7 - 23;
+ 		this.drawTexturedModalRect(var6 / 2 - 91, var7 - 22, 0, 0, 182, 22);
+-		this.drawTexturedModalRect(var6 / 2 - 91 - 1 + var11.currentItem * 20, var7 - 22 - 1, 0, 22, 24, 22);
++		this.drawTexturedModalRect(var6 / 2 - 91 - 1 + var11.currentItem * 20, hudTop, 0, 22, 24, 22);
+ 		GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.mc.renderEngine.getTexture("/gui/icons.png"));
+ 		GL11.glEnable(GL11.GL_BLEND);
+ 		GL11.glBlendFunc(GL11.GL_ONE_MINUS_DST_COLOR, GL11.GL_ONE_MINUS_SRC_COLOR);
+@@ -71,21 +74,25 @@
  		if(this.mc.playerController.shouldDrawHUD()) {
  			var15 = this.mc.thePlayer.getPlayerArmorValue();
  
 +			int statusLeft = (var6 - 81) / 2;
-+			int airY = var7 - (var15 > 0 ? 52 : 42);
++			int healthY = var7 - 32;
++			int armorY = healthY - 10;
++			hudTop = var15 > 0 ? armorY : healthY;
  			int var18;
  			for(var16 = 0; var16 < 10; ++var16) {
- 				var17 = var7 - 32;
+-				var17 = var7 - 32;
++				var17 = healthY;
  				if(var15 > 0) {
 -					var18 = var6 / 2 + 91 - var16 * 8 - 9;
 +					var18 = statusLeft + var16 * 8;
-+					int armorY = var17 - 10;
  					if(var16 * 2 + 1 < var15) {
 -						this.drawTexturedModalRect(var18, var17, 34, 9, 9, 9);
 +						this.drawTexturedModalRect(var18, armorY, 34, 9, 9, 9);
@@ -38,7 +48,7 @@
  					}
  				}
  
-@@ -94,7 +99,7 @@
+@@ -94,7 +101,7 @@
  					var28 = 1;
  				}
  
@@ -47,8 +57,14 @@
  				if(var13 <= 4) {
  					var17 += this.rand.nextInt(2);
  				}
-@@ -125,9 +130,9 @@
+@@ -123,11 +130,15 @@
+ 				var16 = (int)Math.ceil((double)(this.mc.thePlayer.air - 2) * 10.0D / 300.0D);
+ 				var17 = (int)Math.ceil((double)this.mc.thePlayer.air * 10.0D / 300.0D) - var16;
  
++				int airY = hudTop - 10;
++				if(var16 + var17 > 0) {
++					hudTop = airY;
++				}
  				for(var18 = 0; var18 < var16 + var17; ++var18) {
  					if(var18 < var16) {
 -						this.drawTexturedModalRect(var6 / 2 - 91 + var18 * 8, var7 - 32 - 9, 16, 18, 9, 9);
@@ -59,12 +75,30 @@
  					}
  				}
  			}
-@@ -199,7 +204,7 @@
+@@ -163,6 +174,17 @@
+ 			GL11.glEnable(GL11.GL_DEPTH_TEST);
+ 		}
+ 
++		ItemStack heldItem = var11.getCurrentItem();
++		int recordY = var7 - 64;
++		if(heldItem != null && heldItem.stackSize > 0) {
++			String itemName = StringTranslate.getInstance().translateNamedKey(heldItem.getItemName()).trim();
++			if(!itemName.isEmpty()) {
++				int itemNameY = hudTop - 12;
++				this.drawCenteredString(var8, itemName, var6 / 2, itemNameY, 16777215);
++				recordY = Math.min(recordY, itemNameY - 8);
++			}
++		}
++
+ 		String var23;
+ 		if(this.mc.gameSettings.showDebugInfo) {
+ 			GL11.glPushMatrix();
+@@ -199,7 +221,7 @@
  
  			if(var16 > 0) {
  				GL11.glPushMatrix();
 -				GL11.glTranslatef((float)(var6 / 2), (float)(var7 - 48), 0.0F);
-+				GL11.glTranslatef((float)(var6 / 2), (float)(var7 - 64), 0.0F);
++				GL11.glTranslatef((float)(var6 / 2), (float)recordY, 0.0F);
  				GL11.glEnable(GL11.GL_BLEND);
  				GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
  				var17 = 16777215;
