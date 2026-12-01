@@ -5,10 +5,17 @@ import org.lwjgl.input.Keyboard;
 
 public final class RewindClientModes {
    static final float WALK_SPEED = 0.21585903F;
-   static final float CREATIVE_SPRINT_SPEED = 1.08F;
+   private static final float CREATIVE_FLIGHT_SPEED = 0.19F;
+   private static final float CREATIVE_FLIGHT_SPRINT_SPEED = 0.31F;
+   private static final double CREATIVE_FLIGHT_VERTICAL_SPEED = 0.18D;
+   private static final float CREATIVE_WALK_SCALE = 0.90F;
+   private static final float CREATIVE_SPRINT_SCALE = 1.30F;
    static final double VERTICAL_SPEED = 0.36;
    static final double MAX_SPECTATOR_VERTICAL_SPEED = 0.9;
    static final float MAX_SPECTATOR_SPEED = 2.1778F;
+   private static final double FLIGHT_ACCELERATION = 0.55D;
+   private static final double FLIGHT_BRAKING = 0.78D;
+   private static final double CREATIVE_TAKEOFF_ACCELERATION = 0.35D;
    private static final float SPECTATOR_SCROLL_STEP = 0.054445F;
    private final Minecraft mc;
    private RewindGameMode previousMode = RewindGameMode.CREATIVE;
@@ -149,7 +156,9 @@ public final class RewindClientModes {
    void toggleCreativeFlight(EntityPlayerSP entityPlayerSP1) {
       boolean var2 = !entityPlayerSP1.rewindIsFlying();
       entityPlayerSP1.rewindSetFlying(var2);
-      entityPlayerSP1.motionY = 0.0;
+      if (var2) {
+         entityPlayerSP1.motionY = 0.0D;
+      }
       NetClientHandler var3 = this.server();
       if (var3 != null) {
          var3.addToSendQueue(new PacketRewindMode(2, var2 ? 1 : 0, 0));
@@ -171,30 +180,113 @@ public final class RewindClientModes {
       }
    }
 
-   float horizontalFlightSpeed(boolean z1) {
-      if (RewindGameMode.isSpectator(this.mc.thePlayer)) {
-         return this.spectatorSpeed;
-      } else {
-         return z1 ? 1.08F : 0.21585903F;
-      }
+   float spectatorFlightSpeed() {
+      return this.spectatorSpeed;
    }
 
-   boolean creativeSprintDown(boolean z1) {
+   double spectatorVerticalSpeed() {
+      double speedRatio = Math.max(0.0, (double)((this.spectatorSpeed - WALK_SPEED) / 1.9619409F));
+      return VERTICAL_SPEED + speedRatio * 0.54;
+   }
+
+   private boolean creativeSprintDown(EntityPlayerSP player) {
       if (!Keyboard.isCreated()) {
-         return z1;
-      } else {
-         int var2 = this.mc.gameSettings.keyBindCreativeSprint.keyCode;
-         return this.mc.inGameHasFocus && var2 > 0 && var2 < 256 && (Keyboard.isKeyDown(var2) || var2 == 29 && Keyboard.isKeyDown(157));
+         return player.movementInput.rewindSprint;
+      }
+      int key = this.mc.gameSettings.keyBindCreativeSprint.keyCode;
+      return this.mc.inGameHasFocus && key > Keyboard.KEY_NONE && key < Keyboard.KEYBOARD_SIZE
+         && (Keyboard.isKeyDown(key) || key == Keyboard.KEY_LCONTROL && Keyboard.isKeyDown(Keyboard.KEY_RCONTROL));
+   }
+
+   float prepareCreativeTravel(EntityPlayerSP player, float strafe, float forward, float acceleration) {
+      if (player.onGround && !player.isInWater() && !player.handleLavaMovement()) {
+         if (strafe == 0.0F && forward == 0.0F) {
+            player.motionX *= 0.40D;
+            player.motionZ *= 0.40D;
+         } else if (!player.isSneaking() && this.creativeSprintDown(player)) {
+            return acceleration * CREATIVE_SPRINT_SCALE;
+         }
+      }
+      return acceleration * CREATIVE_WALK_SCALE;
+   }
+
+   static float creativeTravelDrag(EntityPlayerSP player) {
+      if (player.isInWater()) {
+         return 0.8F;
+      }
+      if (player.handleLavaMovement()) {
+         return 0.5F;
+      }
+      if (!player.onGround) {
+         return 0.91F;
+      }
+      int blockId = player.worldObj.getBlockId(MathHelper.floor_double(player.posX),
+         MathHelper.floor_double(player.boundingBox.minY) - 1, MathHelper.floor_double(player.posZ));
+      return blockId == 0 ? 0.546F : Block.blocksList[blockId].slipperiness * 0.91F;
+   }
+
+   boolean moveCreativeFlight(EntityPlayerSP player, float strafe, float forward, boolean continuingFlight) {
+      if (!this.canMoveInFlight(player)) {
+         return false;
+      }
+      if (!continuingFlight) {
+         // Ground travel stores velocity after applying drag.
+         float groundDrag = creativeTravelDrag(player);
+         player.motionX /= groundDrag;
+         player.motionZ /= groundDrag;
+         player.motionY = 0.0D;
+      }
+
+      float speed = this.creativeSprintDown(player) ? CREATIVE_FLIGHT_SPRINT_SPEED : CREATIVE_FLIGHT_SPEED;
+      double acceleration = continuingFlight ? FLIGHT_ACCELERATION : CREATIVE_TAKEOFF_ACCELERATION;
+      moveFreeFlight(player, strafe, forward, speed, CREATIVE_FLIGHT_VERTICAL_SPEED, acceleration);
+      if (player.onGround) {
+         this.toggleCreativeFlight(player);
+         return true;
+      }
+      return false;
+   }
+
+   void moveSpectatorFlight(EntityPlayerSP player, float strafe, float forward) {
+      if (this.canMoveInFlight(player)) {
+         moveFreeFlight(player, strafe, forward, this.spectatorFlightSpeed(), this.spectatorVerticalSpeed(), FLIGHT_ACCELERATION);
       }
    }
 
-   double verticalFlightSpeed() {
-      if (!RewindGameMode.isSpectator(this.mc.thePlayer)) {
-         return 0.36;
-      } else {
-         double var1 = Math.max(0.0, (double)((this.spectatorSpeed - 0.21585903F) / 1.9619409F));
-         return 0.36 + var1 * 0.54;
+   private boolean canMoveInFlight(EntityPlayerSP player) {
+      player.fallDistance = 0.0F;
+      if (this.mc.currentScreen != null || player.health <= 0 || this.hasCameraTarget()) {
+         player.motionX = player.motionY = player.motionZ = 0.0D;
+         return false;
       }
+      return true;
+   }
+
+   private static void moveFreeFlight(EntityPlayerSP player, float strafe, float forward, float speed,
+         double verticalSpeed, double acceleration) {
+      double previousX = player.motionX;
+      double previousZ = player.motionZ;
+      player.motionX = player.motionZ = 0.0D;
+      player.moveFlying(strafe / 0.98F, forward / 0.98F, speed);
+      boolean steering = player.motionX != 0.0D || player.motionZ != 0.0D;
+      double horizontalResponse = steering ? acceleration : FLIGHT_BRAKING;
+      player.motionX = easeFlightSpeed(previousX, player.motionX, horizontalResponse);
+      player.motionZ = easeFlightSpeed(previousZ, player.motionZ, horizontalResponse);
+
+      double vertical = ((player.movementInput.jump ? 1 : 0) - (player.movementInput.sneak ? 1 : 0)) * verticalSpeed;
+      player.motionY = easeFlightSpeed(player.motionY, vertical, vertical == 0.0D ? FLIGHT_BRAKING : FLIGHT_ACCELERATION);
+      if (player.motionY > 0.0D) {
+         player.motionY = Math.min(player.motionY, Math.max(0.0D, 256.0D - player.posY));
+      } else if (player.motionY < 0.0D) {
+         player.motionY = Math.max(player.motionY, Math.min(0.0D, -48.0D - player.posY));
+      }
+
+      player.moveEntity(player.motionX, player.motionY, player.motionZ);
+   }
+
+   private static double easeFlightSpeed(double current, double target, double response) {
+      double speed = current + (target - current) * response;
+      return Math.abs(speed) < 0.005D ? 0.0D : speed;
    }
 
    boolean supportsCreativeCursor() {
