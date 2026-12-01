@@ -1,6 +1,17 @@
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -41,6 +41,8 @@
+@@ -8,8 +8,10 @@
+ import java.util.ArrayList;
+ import java.util.Collections;
+ import java.util.HashMap;
++import java.util.HashSet;
+ import java.util.Iterator;
+ import java.util.List;
++import java.util.Set;
+ import java.util.Random;
+ import java.util.logging.Level;
+ import java.util.logging.Logger;
+@@ -41,10 +43,13 @@
  import net.minecraft.src.WorldServerMulti;
  
  public class MinecraftServer implements Runnable, ICommandListener {
@@ -9,7 +20,36 @@
  	public static Logger logger = Logger.getLogger("Minecraft");
  	public static HashMap field_6037_b = new HashMap();
  	public NetworkListenThread networkServer;
-@@ -82,6 +84,7 @@
+ 	public PropertyManager propertyManagerObj;
++	private final Set<Integer> photoDisabledDimensions = new HashSet<Integer>();
+ 	public WorldServer[] worldMngr;
+ 	public ServerConfigurationManager configManager;
+ 	private ConsoleCommandHandler commandHandler;
+@@ -61,6 +66,10 @@
+ 	public boolean pvpOn;
+ 	public boolean allowFlight;
+ 
++	public boolean isPhotoModeDisabled(int dimension) {
++		return this.photoDisabledDimensions.contains(dimension);
++	}
++
+ 	public MinecraftServer() {
+ 		new ThreadSleepForever(this);
+ 	}
+@@ -79,9 +88,20 @@
+ 
+ 		logger.info("Loading properties");
+ 		this.propertyManagerObj = new PropertyManager(new File("server.properties"));
++		for(String entry : this.propertyManagerObj.getStringProperty("rewind-photo-disabled-dimensions", "").split(",")) {
++			String dimension = entry.trim();
++			if(!dimension.isEmpty()) {
++				try {
++					this.photoDisabledDimensions.add(Integer.parseInt(dimension));
++				} catch(NumberFormatException error) {
++					logger.warning("Invalid Photo Mode dimension: " + dimension);
++				}
++			}
++		}
  		String var2 = this.propertyManagerObj.getStringProperty("server-ip", "");
  		this.onlineMode = this.propertyManagerObj.getBooleanProperty("online-mode", true);
  		this.spawnPeacefulMobs = this.propertyManagerObj.getBooleanProperty("spawn-animals", true);
@@ -17,7 +57,7 @@
  		this.pvpOn = this.propertyManagerObj.getBooleanProperty("pvp", true);
  		this.allowFlight = this.propertyManagerObj.getBooleanProperty("allow-flight", false);
  		InetAddress var3 = null;
-@@ -138,6 +141,7 @@
+@@ -138,6 +158,7 @@
  		this.worldMngr = new WorldServer[2];
  		SaveOldDir var5 = new SaveOldDir(new File("."), var2, true);
  
@@ -25,7 +65,7 @@
  		for(int var6 = 0; var6 < this.worldMngr.length; ++var6) {
  			if(var6 == 0) {
  				this.worldMngr[var6] = new WorldServer(this, var5, var2, var6 == 0 ? 0 : -1, var3);
-@@ -145,6 +149,7 @@
+@@ -145,6 +166,7 @@
  				this.worldMngr[var6] = new WorldServerMulti(this, var5, var2, var6 == 0 ? 0 : -1, var3, this.worldMngr[0]);
  			}
  

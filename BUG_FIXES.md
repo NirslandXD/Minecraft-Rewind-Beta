@@ -76,7 +76,7 @@ Water source formation checked the current block's metadata instead of its suppo
 | Optional third-person setting hid the crosshair | Already resolved in the Stage 1 HUD shared across its two camera views. Photo Mode deliberately hides the HUD. |
 | Invalid recipe entries, non-wood slab fuels, double wood slab speed | Implemented in the existing crafting, furnace and mining paths. Included in the mapped gameplay probes. |
 | Resource-URL length and proxy defaults | Not applicable. Stage 1 has no configurable resource URL. |
-| Extended Photo Mode, vanilla controls and keybinds | Implemented guards against unbound key actions and inappropriate actions while an input screen is open. Verify the bound screenshot and HUD-hide keys, conflict indications, clearing bindings, and fullscreen transitions. Optional isometric panning and front-view interactions do not apply. |
+| Extended Photo Mode, vanilla controls and keybinds | Implemented guards against unbound key actions and inappropriate actions while an input screen is open. Verify the bound screenshot and HUD-hide keys, conflict indications, clearing bindings, and fullscreen transitions. The isometric camera supports panning and exits when inventory or pause opens. |
 | StationAPI, Apron, Babric/Fabric mod loading, Mod Menu, third-party mod compatibility, config migrations and optional tweak crashes | Not applicable to the standalone fork. |
 | Optional recipes, block placement changes, alternate drops, terrain and historic mechanics, sounds, and tweaks the changelog later corrected | Not applicable where the associated optional feature is absent. The shared correctness cases for existing furnace, collision and inventory behavior remain in scope. |
 

@@ -88,7 +88,23 @@
  			GL11.glRotatef(var2.prevRotationPitch + (var2.rotationPitch - var2.prevRotationPitch) * var1, 1.0F, 0.0F, 0.0F);
  			GL11.glRotatef(var2.prevRotationYaw + (var2.rotationYaw - var2.prevRotationYaw) * var1 + 180.0F, 0.0F, 1.0F, 0.0F);
  		}
-@@ -310,13 +319,16 @@
+@@ -258,8 +267,14 @@
+ 		this.cloudFog = this.mc.renderGlobal.func_27307_a(var4, var6, var8, var1);
+ 	}
+ 
+-	private void setupCameraTransform(float var1, int var2) {
++	private void setupCameraTransform(float var1, int var2, GuiRewindPhoto photo) {
+ 		this.farPlaneDistance = (float)(256 >> this.mc.gameSettings.renderDistance);
++		if(photo != null) {
++			photo.camera.apply(this.mc.renderViewEntity, photo.frameWidth, photo.frameHeight);
++			this.cloudFog = false;
++			return;
++		}
++
+ 		GL11.glMatrixMode(GL11.GL_PROJECTION);
+ 		GL11.glLoadIdentity();
+ 		float var3 = 0.07F;
+@@ -310,13 +325,16 @@
  			this.setupViewBobbing(var1);
  		}
  
@@ -107,7 +123,16 @@
  			this.hurtCameraEffect(var1);
  		}
  
-@@ -336,22 +348,34 @@
+@@ -328,7 +346,7 @@
+ 
+ 	public void updateCameraAndRender(float var1) {
+ 		if(!Display.isActive()) {
+-			if(System.currentTimeMillis() - this.prevFrameTime > 500L) {
++			if(this.mc.currentScreen == null && System.currentTimeMillis() - this.prevFrameTime > 500L) {
+ 				this.mc.displayInGameMenu();
+ 			}
+ 		} else {
+@@ -336,22 +354,34 @@
  		}
  
  		if(this.mc.inGameHasFocus) {
@@ -149,7 +174,24 @@
  		}
  
  		if(!this.mc.skipRenderWorld) {
-@@ -390,11 +414,11 @@
+@@ -372,10 +402,13 @@
+ 
+ 			long var8;
+ 			if(this.mc.theWorld != null) {
+-				if(this.mc.gameSettings.limitFramerate == 0) {
+-					this.renderWorld(var1, 0L);
++				long deadline = this.mc.gameSettings.limitFramerate == 0 ? 0L : this.field_28133_I + (long)(1000000000 / var7);
++				GuiRewindPhoto photo = this.mc.getPhotoMode();
++				if(photo != null) {
++					photo.renderFrame(this, var1, deadline);
++					this.func_905_b();
+ 				} else {
+-					this.renderWorld(var1, this.field_28133_I + (long)(1000000000 / var7));
++					this.renderWorld(var1, deadline);
+ 				}
+ 
+ 				if(this.mc.gameSettings.limitFramerate == 2) {
+@@ -390,11 +423,11 @@
  				}
  
  				this.field_28133_I = System.nanoTime();
@@ -163,7 +205,7 @@
  				GL11.glMatrixMode(GL11.GL_PROJECTION);
  				GL11.glLoadIdentity();
  				GL11.glMatrixMode(GL11.GL_MODELVIEW);
-@@ -429,6 +453,14 @@
+@@ -429,6 +462,14 @@
  		}
  	}
  
@@ -178,7 +220,19 @@
  	public void renderWorld(float var1, long var2) {
  		GL11.glEnable(GL11.GL_CULL_FACE);
  		GL11.glEnable(GL11.GL_DEPTH_TEST);
-@@ -447,8 +479,8 @@
+@@ -436,7 +477,10 @@
+ 			this.mc.renderViewEntity = this.mc.thePlayer;
+ 		}
+ 
+-		this.getMouseOver(var1);
++		GuiRewindPhoto photo = this.mc.getPhotoMode();
++		if(photo == null) {
++			this.getMouseOver(var1);
++		}
+ 		EntityLiving var4 = this.mc.renderViewEntity;
+ 		RenderGlobal var5 = this.mc.renderGlobal;
+ 		EffectRenderer var6 = this.mc.effectRenderer;
+@@ -447,8 +491,8 @@
  		int var16;
  		if(var13 instanceof ChunkProviderLoadOrGenerate) {
  			ChunkProviderLoadOrGenerate var14 = (ChunkProviderLoadOrGenerate)var13;
@@ -189,25 +243,73 @@
  			var14.setCurrentChunkOver(var15, var16);
  		}
  
-@@ -462,7 +494,7 @@
+@@ -462,19 +506,23 @@
  				}
  			}
  
 -			GL11.glViewport(0, 0, this.mc.displayWidth, this.mc.displayHeight);
-+			setDisplayViewport(this.mc.displayWidth, this.mc.displayHeight);
- 			this.updateFogColor(var1);
+-			this.updateFogColor(var1);
++			if(photo != null) {
++				GL11.glViewport(0, 0, photo.frameWidth, photo.frameHeight);
++			} else {
++				setDisplayViewport(this.mc.displayWidth, this.mc.displayHeight);
++			}
++			this.updateFogColor(var1, photo);
  			GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_COLOR_BUFFER_BIT);
  			GL11.glEnable(GL11.GL_CULL_FACE);
-@@ -504,7 +536,7 @@
- 			this.setupFog(0, var1);
- 			var6.renderParticles(var4, var1);
+-			this.setupCameraTransform(var1, var18);
++			this.setupCameraTransform(var1, var18, photo);
+ 			ClippingHelperImpl.getInstance();
+-			if(this.mc.gameSettings.renderDistance < 2) {
+-				this.setupFog(-1, var1);
++			if(this.mc.gameSettings.renderDistance < 2 || photo != null) {
++				this.setupFog(-1, photo);
+ 				var5.renderSky(var1);
+ 			}
+ 
+ 			GL11.glEnable(GL11.GL_FOG);
+-			this.setupFog(1, var1);
++			this.setupFog(1, photo);
+ 			if(this.mc.gameSettings.ambientOcclusion) {
+ 				GL11.glShadeModel(GL11.GL_SMOOTH);
+ 			}
+@@ -491,7 +539,7 @@
+ 				}
+ 			}
+ 
+-			this.setupFog(0, var1);
++			this.setupFog(0, photo);
+ 			GL11.glEnable(GL11.GL_FOG);
+ 			GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.mc.renderEngine.getTexture("/terrain.png"));
+ 			RenderHelper.disableStandardItemLighting();
+@@ -501,10 +549,14 @@
+ 			var5.renderEntities(var4.getPosition(var1), var19, var1);
+ 			var6.func_1187_b(var4, var1);
+ 			RenderHelper.disableStandardItemLighting();
+-			this.setupFog(0, var1);
+-			var6.renderParticles(var4, var1);
++			this.setupFog(0, photo);
++			if(photo == null) {
++				var6.renderParticles(var4, var1);
++			} else {
++				var6.renderParticles(var4, var1, photo.camera.yaw - 180.0F, photo.camera.tilt);
++			}
  			EntityPlayer var21;
 -			if(this.mc.objectMouseOver != null && var4.isInsideOfMaterial(Material.water) && var4 instanceof EntityPlayer) {
 +			if(!this.mc.isScreenshotMode() && this.mc.objectMouseOver != null && var4.isInsideOfMaterial(Material.water) && var4 instanceof EntityPlayer) {
  				var21 = (EntityPlayer)var4;
  				GL11.glDisable(GL11.GL_ALPHA_TEST);
  				var5.drawBlockBreaking(var21, this.mc.objectMouseOver, 0, var21.inventory.getCurrentItem(), var1);
-@@ -546,7 +578,7 @@
+@@ -513,7 +565,7 @@
+ 			}
+ 
+ 			GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+-			this.setupFog(0, var1);
++			this.setupFog(0, photo);
+ 			GL11.glEnable(GL11.GL_BLEND);
+ 			GL11.glDisable(GL11.GL_CULL_FACE);
+ 			GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.mc.renderEngine.getTexture("/terrain.png"));
+@@ -546,7 +598,7 @@
  			GL11.glDepthMask(true);
  			GL11.glEnable(GL11.GL_CULL_FACE);
  			GL11.glDisable(GL11.GL_BLEND);
@@ -216,7 +318,23 @@
  				var21 = (EntityPlayer)var4;
  				GL11.glDisable(GL11.GL_ALPHA_TEST);
  				var5.drawBlockBreaking(var21, this.mc.objectMouseOver, 0, var21.inventory.getCurrentItem(), var1);
-@@ -698,8 +730,8 @@
+@@ -559,12 +611,12 @@
+ 			if(this.pointedEntity != null) {
+ 			}
+ 
+-			this.setupFog(0, var1);
++			this.setupFog(0, photo);
+ 			GL11.glEnable(GL11.GL_FOG);
+ 			var5.renderClouds(var1);
+ 			GL11.glDisable(GL11.GL_FOG);
+-			this.setupFog(1, var1);
+-			if(this.cameraZoom == 1.0D) {
++			this.setupFog(1, photo);
++			if(photo == null && this.cameraZoom == 1.0D) {
+ 				GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
+ 				this.func_4135_b(var1, var18);
+ 			}
+@@ -698,8 +750,8 @@
  							float var28 = ((float)(this.rendererUpdateCount & 511) + var1) / 512.0F;
  							float var29 = this.random.nextFloat() + var27 * 0.01F * (float)this.random.nextGaussian();
  							float var30 = this.random.nextFloat() + var27 * (float)this.random.nextGaussian() * 0.001F;
@@ -227,7 +345,7 @@
  							float var35 = MathHelper.sqrt_double(var31 * var31 + var33 * var33) / (float)var16;
  							var8.startDrawingQuads();
  							float var36 = var4.getLightBrightness(var19, var23, var20);
-@@ -746,8 +778,8 @@
+@@ -746,8 +798,8 @@
  						if(var23 != var24) {
  							this.random.setSeed((long)(var19 * var19 * 3121 + var19 * 45238971 + var20 * var20 * 418711 + var20 * 13761));
  							var26 = ((float)(this.rendererUpdateCount + var19 * var19 * 3121 + var19 * 45238971 + var20 * var20 * 418711 + var20 * 13761 & 31) + var1) / 32.0F * (3.0F + this.random.nextFloat());
@@ -238,3 +356,78 @@
  							float var40 = MathHelper.sqrt_double(var38 * var38 + var39 * var39) / (float)var16;
  							var8.startDrawingQuads();
  							float var32 = var4.getLightBrightness(var19, 128, var20) * 0.85F + 0.15F;
+@@ -785,7 +837,7 @@
+ 		GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
+ 	}
+ 
+-	private void updateFogColor(float var1) {
++	private void updateFogColor(float var1, GuiRewindPhoto photo) {
+ 		World var2 = this.mc.theWorld;
+ 		EntityLiving var3 = this.mc.renderViewEntity;
+ 		float var4 = 1.0F / (float)(4 - this.mc.gameSettings.renderDistance);
+@@ -820,22 +872,24 @@
+ 			this.fogColorBlue *= var12;
+ 		}
+ 
+-		if(this.cloudFog) {
+-			Vec3D var16 = var2.func_628_d(var1);
+-			this.fogColorRed = (float)var16.xCoord;
+-			this.fogColorGreen = (float)var16.yCoord;
+-			this.fogColorBlue = (float)var16.zCoord;
+-		} else if(var3.isInsideOfMaterial(Material.water)) {
+-			this.fogColorRed = 0.02F;
+-			this.fogColorGreen = 0.02F;
+-			this.fogColorBlue = 0.2F;
+-		} else if(var3.isInsideOfMaterial(Material.lava)) {
+-			this.fogColorRed = 0.6F;
+-			this.fogColorGreen = 0.1F;
+-			this.fogColorBlue = 0.0F;
++		if(photo == null) {
++			if(this.cloudFog) {
++				Vec3D var16 = var2.func_628_d(var1);
++				this.fogColorRed = (float)var16.xCoord;
++				this.fogColorGreen = (float)var16.yCoord;
++				this.fogColorBlue = (float)var16.zCoord;
++			} else if(var3.isInsideOfMaterial(Material.water)) {
++				this.fogColorRed = 0.02F;
++				this.fogColorGreen = 0.02F;
++				this.fogColorBlue = 0.2F;
++			} else if(var3.isInsideOfMaterial(Material.lava)) {
++				this.fogColorRed = 0.6F;
++				this.fogColorGreen = 0.1F;
++				this.fogColorBlue = 0.0F;
++			}
+ 		}
+ 
+-		var12 = this.fogColor2 + (this.fogColor1 - this.fogColor2) * var1;
++		var12 = photo != null ? 1.0F : this.fogColor2 + (this.fogColor1 - this.fogColor2) * var1;
+ 		this.fogColorRed *= var12;
+ 		this.fogColorGreen *= var12;
+ 		this.fogColorBlue *= var12;
+@@ -851,7 +905,7 @@
+ 		GL11.glClearColor(this.fogColorRed, this.fogColorGreen, this.fogColorBlue, 0.0F);
+ 	}
+ 
+-	private void setupFog(int var1, float var2) {
++	private void setupFog(int var1, GuiRewindPhoto photo) {
+ 		EntityLiving var3 = this.mc.renderViewEntity;
+ 		GL11.glFog(GL11.GL_FOG_COLOR, this.func_908_a(this.fogColorRed, this.fogColorGreen, this.fogColorBlue, 1.0F));
+ 		GL11.glNormal3f(0.0F, -1.0F, 0.0F);
+@@ -862,7 +916,16 @@
+ 		float var7;
+ 		float var8;
+ 		float var9;
+-		if(this.cloudFog) {
++		if(photo != null) {
++			float setting = this.mc.theWorld.multiplayerWorld ? 1.0F : photo.camera.fog;
++			float range = Math.max(12.0F, this.farPlaneDistance * (float)Math.pow(2.0D, 5.0D * (setting - 1.0D)));
++			GL11.glFogi(GL11.GL_FOG_MODE, GL11.GL_LINEAR);
++			GL11.glFogf(GL11.GL_FOG_START, RewindPhotoCamera.DISTANCE + range * 0.25F);
++			GL11.glFogf(GL11.GL_FOG_END, RewindPhotoCamera.DISTANCE + range);
++			if(GLContext.getCapabilities().GL_NV_fog_distance) {
++				GL11.glFogi(NVFogDistance.GL_FOG_DISTANCE_MODE_NV, NVFogDistance.GL_EYE_PLANE_ABSOLUTE_NV);
++			}
++		} else if(this.cloudFog) {
+ 			GL11.glFogi(GL11.GL_FOG_MODE, GL11.GL_EXP);
+ 			GL11.glFogf(GL11.GL_FOG_DENSITY, 0.1F);
+ 			var4 = 1.0F;

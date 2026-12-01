@@ -1,6 +1,6 @@
 --- a/net/minecraft/src/NetServerHandler.java
 +++ b/net/minecraft/src/NetServerHandler.java
-@@ -22,6 +22,163 @@
+@@ -22,6 +22,166 @@
  	private boolean hasMoved = true;
  	private Map field_10_k = new HashMap();
  
@@ -52,6 +52,9 @@
 +			int flags = (this.rewindLastOperator ? 1 : 0) | (this.playerEntity.rewindIsFlying() ? 2 : 0)
 +					| PacketRewindMode.EXACT_SLOT_CAPABILITY | PacketRewindMode.CREATIVE_CURSOR_CAPABILITY
 +					| PacketRewindMode.INVENTORY_GESTURES_CAPABILITY;
++			if(this.mcServer.isPhotoModeDisabled(this.playerEntity.dimension)) {
++				flags |= PacketRewindMode.PHOTO_MODE_DISABLED;
++			}
 +			this.sendPacket(new PacketRewindMode(PacketRewindMode.STATE, this.playerEntity.rewindMode().id, flags));
 +			this.rewindSyncPoison(true);
 +		}
@@ -164,7 +167,7 @@
  	public NetServerHandler(MinecraftServer var1, NetworkManager var2, EntityPlayerMP var3) {
  		this.mcServer = var1;
  		this.netManager = var2;
-@@ -33,6 +190,13 @@
+@@ -33,6 +193,13 @@
  	public void handlePackets() {
  		this.field_22003_h = false;
  		this.netManager.processReadPackets();
@@ -178,7 +181,7 @@
  		if(this.field_15_f - this.field_22004_g > 20) {
  			this.sendPacket(new Packet0KeepAlive());
  		}
-@@ -49,10 +213,21 @@
+@@ -49,10 +216,21 @@
  	}
  
  	public void handleMovementTypePacket(Packet27Position var1) {
@@ -200,7 +203,7 @@
  		WorldServer var2 = this.mcServer.getWorldManager(this.playerEntity.dimension);
  		this.field_22003_h = true;
  		double var3;
-@@ -189,13 +364,13 @@
+@@ -189,13 +367,13 @@
  
  			this.playerEntity.setPositionAndRotation(var5, var7, var9, var11, var12);
  			boolean var24 = var2.getCollidingBoundingBoxes(this.playerEntity, this.playerEntity.boundingBox.copy().getInsetBoundingBox((double)var21, (double)var21, (double)var21)).size() == 0;
@@ -216,7 +219,7 @@
  				if(var15 >= -0.03125D) {
  					++this.playerInAirTime;
  					if(this.playerInAirTime > 80) {
-@@ -225,6 +400,7 @@
+@@ -225,6 +403,7 @@
  	}
  
  	public void handleBlockDig(Packet14BlockDig var1) {
@@ -224,7 +227,7 @@
  		WorldServer var2 = this.mcServer.getWorldManager(this.playerEntity.dimension);
  		if(var1.status == 4) {
  			this.playerEntity.dropCurrentItem();
-@@ -285,6 +461,7 @@
+@@ -285,6 +464,7 @@
  	}
  
  	public void handlePlace(Packet15Place var1) {
@@ -232,7 +235,7 @@
  		WorldServer var2 = this.mcServer.getWorldManager(this.playerEntity.dimension);
  		ItemStack var3 = this.playerEntity.inventory.getCurrentItem();
  		boolean var4 = var2.field_819_z = var2.worldProvider.worldType != 0 || this.mcServer.configManager.isOp(this.playerEntity.username);
-@@ -373,6 +550,7 @@
+@@ -373,6 +553,7 @@
  	}
  
  	public void handleBlockItemSwitch(Packet16BlockItemSwitch var1) {
@@ -240,7 +243,7 @@
  		if(var1.id >= 0 && var1.id <= InventoryPlayer.func_25054_e()) {
  			this.playerEntity.inventory.currentItem = var1.id;
  		} else {
-@@ -406,6 +584,11 @@
+@@ -406,6 +587,11 @@
  	}
  
  	private void handleSlashCommand(String var1) {
@@ -252,7 +255,7 @@
  		if(var1.toLowerCase().startsWith("/me ")) {
  			var1 = "* " + this.playerEntity.username + " " + var1.substring(var1.indexOf(" ")).trim();
  			logger.info(var1);
-@@ -438,6 +621,7 @@
+@@ -438,6 +624,7 @@
  	}
  
  	public void handleArmAnimation(Packet18Animation var1) {
@@ -260,7 +263,7 @@
  		if(var1.animate == 1) {
  			this.playerEntity.swingItem();
  		}
-@@ -445,6 +629,7 @@
+@@ -445,6 +632,7 @@
  	}
  
  	public void func_21001_a(Packet19EntityAction var1) {
@@ -268,7 +271,7 @@
  		if(var1.state == 1) {
  			this.playerEntity.setSneaking(true);
  		} else if(var1.state == 2) {
-@@ -473,6 +658,7 @@
+@@ -473,6 +661,7 @@
  	}
  
  	public void func_6006_a(Packet7UseEntity var1) {
@@ -276,7 +279,7 @@
  		WorldServer var2 = this.mcServer.getWorldManager(this.playerEntity.dimension);
  		Entity var3 = var2.func_6158_a(var1.targetEntity);
  		if(var3 != null && this.playerEntity.canEntityBeSeen(var3) && this.playerEntity.getDistanceSqToEntity(var3) < 36.0D) {
-@@ -488,6 +674,7 @@
+@@ -488,6 +677,7 @@
  	public void handleRespawnPacket(Packet9Respawn var1) {
  		if(this.playerEntity.health <= 0) {
  			this.playerEntity = this.mcServer.configManager.recreatePlayerEntity(this.playerEntity, 0);
@@ -284,7 +287,7 @@
  		}
  	}
  
-@@ -496,6 +683,10 @@
+@@ -496,6 +686,10 @@
  	}
  
  	public void func_20007_a(Packet102WindowClick var1) {
@@ -295,7 +298,7 @@
  		if(this.playerEntity.currentCraftingInventory.windowId == var1.window_Id && this.playerEntity.currentCraftingInventory.getCanCraft(this.playerEntity)) {
  			ItemStack var2 = this.playerEntity.currentCraftingInventory.func_27085_a(var1.inventorySlot, var1.mouseClick, var1.field_27039_f, this.playerEntity);
  			if(ItemStack.areItemStacksEqual(var1.itemStack, var2)) {
-@@ -504,6 +695,9 @@
+@@ -504,6 +698,9 @@
  				this.playerEntity.currentCraftingInventory.updateCraftingMatrix();
  				this.playerEntity.updateHeldItem();
  				this.playerEntity.isChangingQuantityOnly = false;
@@ -305,7 +308,7 @@
  			} else {
  				this.field_10_k.put(Integer.valueOf(this.playerEntity.currentCraftingInventory.windowId), Short.valueOf(var1.action));
  				this.playerEntity.playerNetServerHandler.sendPacket(new Packet106Transaction(var1.window_Id, var1.action, false));
-@@ -521,6 +715,7 @@
+@@ -521,6 +718,7 @@
  	}
  
  	public void func_20008_a(Packet106Transaction var1) {
@@ -313,7 +316,7 @@
  		Short var2 = (Short)this.field_10_k.get(Integer.valueOf(this.playerEntity.currentCraftingInventory.windowId));
  		if(var2 != null && var1.shortWindowId == var2.shortValue() && this.playerEntity.currentCraftingInventory.windowId == var1.windowId && !this.playerEntity.currentCraftingInventory.getCanCraft(this.playerEntity)) {
  			this.playerEntity.currentCraftingInventory.setCanCraft(this.playerEntity, true);
-@@ -529,6 +724,7 @@
+@@ -529,6 +727,7 @@
  	}
  
  	public void handleUpdateSign(Packet130UpdateSign var1) {

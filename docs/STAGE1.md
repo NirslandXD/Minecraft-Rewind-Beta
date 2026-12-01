@@ -13,9 +13,16 @@
 | Block of Redstone | Pack or unpack nine redstone dust. The block powers adjacent devices and dust on all six sides. |
 | Crying Obsidian | Craft one from three obsidian and a water bucket in any arrangement. The water is used and the bucket remains in the grid. It uses Beta obsidian hardness and resistance, requires a diamond pickaxe, and resists pistons. |
 | HUD | Hearts, armor, and bubbles share the same horizontal center. The rows stack above the hotbar at the current GUI scale. |
-| Photo Mode | Toggle with F6 or the pause menu. The mode hides the HUD, held item, player name tags, selection outline, debug overlays, and achievement popups. Press F2 to save a PNG. The Controls screen can rebind both keys. Exclamation marks flag conflicts, and Esc clears a selected binding. |
+| Photo Mode | Open with F6 or the pause menu for an orthographic camera. F2 saves the scene without controls or HUD. Inventory and the pause menu return to the gameplay camera. Both shortcuts can be rebound in Controls. |
 
 The optional sprite importer uses the supplied pack's OldFoodTextures Rotten Flesh, KubeJS Cyan Rose and four Lapis tools, and ProgrammerArt storage blocks and Crying Obsidian. The bundled sprites are loaded by the existing atlas hook. Importing the older pack is optional. Previously saved Lapis Swords load as Iron Swords with proportionate wear.
+
+### Photo Mode controls
+
+- Drag to pan, right-drag to rotate, and scroll to zoom. The arrow keys and rotation buttons turn the camera in 90° steps. Center Camera resets panning.
+- Adjust tilt, show or hide your player, and select a filter and its intensity. Single-player also supports previewing different times of day and fog distances. Tab hides the controls. Escape opens the pause menu, and the Photo Mode shortcut returns to gameplay.
+- Press F2 or click **Take photo** to save to `screenshots/`. **Capture settings** offers PNG, JPEG, TGA, and BMP, JPEG quality, a frame delay, fixed width and height, and a resolution multiplier from 0.25× to 8×. Blank dimensions use the current window size. The same panel can remember camera settings and hide the pause-menu shortcut.
+- The Nether disables Photo Mode. Dedicated servers can disable additional dimensions for Rewind clients using `rewind-photo-disabled-dimensions` in `server.properties`. Filters use OpenGL 2.0. Custom capture sizes require framebuffer support.
 
 ## Verification
 

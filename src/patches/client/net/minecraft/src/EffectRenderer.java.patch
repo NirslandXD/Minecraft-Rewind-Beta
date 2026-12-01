@@ -1,6 +1,6 @@
 --- a/net/minecraft/src/EffectRenderer.java
 +++ b/net/minecraft/src/EffectRenderer.java
-@@ -47,11 +47,20 @@
+@@ -47,11 +47,24 @@
  	}
  
  	public void renderParticles(Entity var1, float var2) {
@@ -16,6 +16,10 @@
 +			pitch = 0.0F;
 +		}
 +
++		this.renderParticles(var1, var2, yaw, pitch);
++	}
++
++	void renderParticles(Entity var1, float var2, float yaw, float pitch) {
 +		float yawRadians = yaw * (float)Math.PI / 180.0F;
 +		float pitchRadians = pitch * (float)Math.PI / 180.0F;
 +		float var3 = MathHelper.cos(yawRadians);

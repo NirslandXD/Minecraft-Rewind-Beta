@@ -1,24 +1,26 @@
 --- a/net/minecraft/src/GuiIngameMenu.java
 +++ b/net/minecraft/src/GuiIngameMenu.java
-@@ -15,6 +15,8 @@
+@@ -15,6 +15,11 @@
  
  		this.controlList.add(new GuiButton(4, this.width / 2 - 100, this.height / 4 + 24 + var1, "Back to game"));
  		this.controlList.add(new GuiButton(0, this.width / 2 - 100, this.height / 4 + 96 + var1, "Options..."));
-+		this.controlList.add(new GuiButton(7, this.width / 2 - 100, this.height / 4 + 72 + var1,
-+				this.mc.isScreenshotMode() ? "Exit Photo Mode" : "Photo Mode"));
++		if(this.mc.gameSettings.rewindPhoto.pauseButton) {
++			GuiButton photo = new GuiButton(7, this.width / 2 - 100, this.height / 4 + 72 + var1, "Photo Mode");
++			photo.enabled = this.mc.canOpenPhotoMode();
++			this.controlList.add(photo);
++		}
  		this.controlList.add(new GuiButton(5, this.width / 2 - 100, this.height / 4 + 48 + var1, 98, 20, StatCollector.translateToLocal("gui.achievements")));
  		this.controlList.add(new GuiButton(6, this.width / 2 + 2, this.height / 4 + 48 + var1, 98, 20, StatCollector.translateToLocal("gui.stats")));
  	}
-@@ -34,13 +36,17 @@
+@@ -34,13 +39,17 @@
  			this.mc.displayGuiScreen(new GuiMainMenu());
  		}
  
--		if(var1.id == 4) {
-+		if(var1.id == 7) {
++		if(var1.id == 7 && var1.enabled) {
 +			this.mc.toggleScreenshotMode();
 +		}
 +
-+		if(var1.id == 4 || var1.id == 7) {
+ 		if(var1.id == 4) {
  			this.mc.displayGuiScreen((GuiScreen)null);
  			this.mc.setIngameFocus();
  		}
