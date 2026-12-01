@@ -1,0 +1,12 @@
+--- a/net/minecraft/src/SaveFormatOld.java
++++ b/net/minecraft/src/SaveFormatOld.java
+@@ -28,7 +28,8 @@
+ 			String var3 = "World" + (var2 + 1);
+ 			WorldInfo var4 = this.func_22173_b(var3);
+ 			if(var4 != null) {
+-				var1.add(new SaveFormatComparator(var3, "", var4.getLastTimePlayed(), var4.getSizeOnDisk(), false));
++				var1.add(new SaveFormatComparator(var3, "", var4.getLastTimePlayed(), var4.getSizeOnDisk(), false,
++						RewindGameMode.fromPlayerData(var4.getPlayerNBTTagCompound())));
+ 			}
+ 		}
+ 

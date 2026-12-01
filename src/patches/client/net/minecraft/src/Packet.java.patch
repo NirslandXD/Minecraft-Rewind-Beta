@@ -1,0 +1,10 @@
+--- a/net/minecraft/src/Packet.java
++++ b/net/minecraft/src/Packet.java
+@@ -188,6 +188,7 @@
+ 		addIdClassMapping(106, true, true, Packet106Transaction.class);
+ 		addIdClassMapping(130, true, true, Packet130UpdateSign.class);
+ 		addIdClassMapping(131, true, false, Packet131MapData.class);
++		addIdClassMapping(201, true, true, PacketRewindMode.class);
+ 		addIdClassMapping(200, true, false, Packet200Statistic.class);
+ 		addIdClassMapping(255, true, true, Packet255KickDisconnect.class);
+ 		packetStats = new HashMap();

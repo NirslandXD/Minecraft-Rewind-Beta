@@ -1,285 +1,77 @@
 --- a/net/minecraft/src/RenderBlocks.java
 +++ b/net/minecraft/src/RenderBlocks.java
-@@ -90,6 +90,16 @@
+@@ -78,9 +78,13 @@
  	}
  
- 	public boolean renderBlockByRenderType(Block var1, int var2, int var3, int var4) {
-+		Tessellator tessellator = Tessellator.instance;
-+		boolean previousAtlas = tessellator.useExtendedAtlas(true);
+ 	public void renderBlockUsingTexture(Block var1, int var2, int var3, int var4, int var5) {
++		int previousTexture = this.overrideBlockTexture;
+ 		this.overrideBlockTexture = var5;
+-		this.renderBlockByRenderType(var1, var2, var3, var4);
+-		this.overrideBlockTexture = -1;
 +		try {
-+			return this.renderWorldBlock(var1, var2, var3, var4);
++			this.renderBlockByRenderType(var1, var2, var3, var4);
 +		} finally {
-+			tessellator.useExtendedAtlas(previousAtlas);
++			this.overrideBlockTexture = previousTexture;
 +		}
-+	}
-+
-+	private boolean renderWorldBlock(Block var1, int var2, int var3, int var4) {
- 		int var5 = var1.getRenderType();
- 		var1.setBlockBoundsBasedOnState(this.blockAccess, var2, var3, var4);
- 		return var5 == 0 ? this.renderStandardBlock(var1, var2, var3, var4) : (var5 == 4 ? this.renderBlockFluids(var1, var2, var3, var4) : (var5 == 13 ? this.renderBlockCactus(var1, var2, var3, var4) : (var5 == 1 ? this.renderBlockReed(var1, var2, var3, var4) : (var5 == 6 ? this.renderBlockCrops(var1, var2, var3, var4) : (var5 == 2 ? this.renderBlockTorch(var1, var2, var3, var4) : (var5 == 3 ? this.renderBlockFire(var1, var2, var3, var4) : (var5 == 5 ? this.renderBlockRedstoneWire(var1, var2, var3, var4) : (var5 == 8 ? this.renderBlockLadder(var1, var2, var3, var4) : (var5 == 7 ? this.renderBlockDoor(var1, var2, var3, var4) : (var5 == 9 ? this.renderBlockMinecartTrack((BlockRail)var1, var2, var3, var4) : (var5 == 10 ? this.renderBlockStairs(var1, var2, var3, var4) : (var5 == 11 ? this.renderBlockFence(var1, var2, var3, var4) : (var5 == 12 ? this.renderBlockLever(var1, var2, var3, var4) : (var5 == 14 ? this.renderBlockBed(var1, var2, var3, var4) : (var5 == 15 ? this.renderBlockRepeater(var1, var2, var3, var4) : (var5 == 16 ? this.func_31074_b(var1, var2, var3, var4, false) : (var5 == 17 ? this.func_31080_c(var1, var2, var3, var4, true) : false)))))))))))))))));
-@@ -108,7 +118,7 @@
- 		var5.setColorOpaque_F(var9 * var25, var9 * var25, var9 * var25);
- 		int var26 = var1.getBlockTexture(this.blockAccess, var2, var3, var4, 0);
- 		int var27 = (var26 & 15) << 4;
--		int var28 = var26 & 240;
-+		int var28 = var26 / 16 * 16;
- 		double var29 = (double)((float)var27 / 256.0F);
- 		double var31 = ((double)(var27 + 16) - 0.01D) / 256.0D;
- 		double var33 = (double)((float)var28 / 256.0F);
-@@ -126,7 +136,7 @@
- 		var5.setColorOpaque_F(var10 * var64, var10 * var64, var10 * var64);
- 		var27 = var1.getBlockTexture(this.blockAccess, var2, var3, var4, 1);
- 		var28 = (var27 & 15) << 4;
--		int var67 = var27 & 240;
-+		int var67 = var27 / 16 * 16;
- 		double var30 = (double)((float)var28 / 256.0F);
- 		double var32 = ((double)(var28 + 16) - 0.01D) / 256.0D;
- 		double var34 = (double)((float)var67 / 256.0F);
-@@ -303,7 +313,7 @@
- 		this.renderTorchAtAngle(var1, (double)var2 + var16, (double)var3 + var10, (double)var4 + var18, 0.0D, 0.0D);
- 		int var20 = var1.getBlockTextureFromSide(1);
- 		int var21 = (var20 & 15) << 4;
--		int var22 = var20 & 240;
-+		int var22 = var20 / 16 * 16;
- 		double var23 = (double)((float)var21 / 256.0F);
- 		double var25 = (double)(((float)var21 + 15.99F) / 256.0F);
- 		double var27 = (double)((float)var22 / 256.0F);
-@@ -355,6 +365,16 @@
  	}
  
- 	public void func_31078_d(Block var1, int var2, int var3, int var4) {
-+		Tessellator tessellator = Tessellator.instance;
-+		boolean previousAtlas = tessellator.useExtendedAtlas(true);
-+		try {
-+			this.renderMovingPistonBase(var1, var2, var3, var4);
-+		} finally {
-+			tessellator.useExtendedAtlas(previousAtlas);
-+		}
-+	}
-+
-+	private void renderMovingPistonBase(Block var1, int var2, int var3, int var4) {
- 		this.renderAllFaces = true;
- 		this.func_31074_b(var1, var2, var3, var4, true);
- 		this.renderAllFaces = false;
-@@ -463,7 +483,7 @@
+ 	public void func_31075_a(Block var1, int var2, int var3, int var4) {
+@@ -1361,6 +1365,13 @@
+ 		var12.addVertexWithUV(var2 + var8 * (1.0D - var38) - var36, var4 + var38, var6 + var10 * (1.0D - var38) + var36, var20, var26);
+ 		var12.addVertexWithUV(var2 + var8 * (1.0D - var38) + var36, var4 + var38, var6 + var10 * (1.0D - var38) + var36, var24, var26);
+ 		var12.addVertexWithUV(var2 + var8 * (1.0D - var38) + var36, var4 + var38, var6 + var10 * (1.0D - var38) - var36, var24, var22);
++		double footX = var2 + var8;
++		double footZ = var6 + var10;
++		double footV = (var15 + 14.0D) / 256.0D;
++		var12.addVertexWithUV(footX - var36, var4, footZ - var36, var20, footV);
++		var12.addVertexWithUV(footX + var36, var4, footZ - var36, var24, footV);
++		var12.addVertexWithUV(footX + var36, var4, footZ + var36, var24, var19);
++		var12.addVertexWithUV(footX - var36, var4, footZ + var36, var20, var19);
+ 		var12.addVertexWithUV(var2 - var36, var4 + 1.0D, var32, (double)var16, (double)var18);
+ 		var12.addVertexWithUV(var2 - var36 + var8, var4 + 0.0D, var32 + var10, (double)var16, (double)var19);
+ 		var12.addVertexWithUV(var2 - var36 + var8, var4 + 0.0D, var34 + var10, (double)var17, (double)var19);
+@@ -1769,7 +1780,9 @@
  		}
  
- 		int var17 = (var16 & 15) << 4;
--		int var18 = var16 & 240;
-+		int var18 = var16 / 16 * 16;
- 		Tessellator var19 = Tessellator.instance;
- 		double var20 = (double)((float)(var17 + 0) / 256.0F);
- 		double var22 = (double)((float)(var18 + 0) / 256.0F);
-@@ -483,7 +503,7 @@
- 		}
+ 		if(this.renderAllFaces || var1.shouldSideBeRendered(this.blockAccess, var2, var3 - 1, var4, 0)) {
+-			if(this.field_22352_G <= 0) {
++			if(var1 == Block.fence && var1.minY > 0.0D) {
++				var9 = var10 = var11 = var12 = this.lightValueOwn;
++			} else if(this.field_22352_G <= 0) {
+ 				var12 = this.aoLightValueYNeg;
+ 				var11 = var12;
+ 				var10 = var12;
+@@ -2248,7 +2261,7 @@
+ 		float var26 = var1.getBlockBrightness(this.blockAccess, var2, var3, var4);
+ 		float var27;
+ 		if(this.renderAllFaces || var1.shouldSideBeRendered(this.blockAccess, var2, var3 - 1, var4, 0)) {
+-			var27 = var1.getBlockBrightness(this.blockAccess, var2, var3 - 1, var4);
++			var27 = var1 == Block.fence && var1.minY > 0.0D ? var26 : var1.getBlockBrightness(this.blockAccess, var2, var3 - 1, var4);
+ 			var8.setColorOpaque_F(var17 * var27, var20 * var27, var23 * var27);
+ 			this.renderBottomFace(var1, (double)var2, (double)var3, (double)var4, var1.getBlockTexture(this.blockAccess, var2, var3, var4, 0));
+ 			var9 = true;
+@@ -3340,15 +3353,24 @@
+ 			}
  
- 		int var17 = (var16 & 15) << 4;
--		int var18 = var16 & 240;
-+		int var18 = var16 / 16 * 16;
- 		Tessellator var19 = Tessellator.instance;
- 		double var20 = (double)((float)(var17 + 0) / 256.0F);
- 		double var22 = (double)((float)(var18 + 0) / 256.0F);
-@@ -503,7 +523,7 @@
- 		}
- 
- 		int var17 = (var16 & 15) << 4;
--		int var18 = var16 & 240;
-+		int var18 = var16 / 16 * 16;
- 		Tessellator var19 = Tessellator.instance;
- 		double var20 = (double)((float)(var17 + 0) / 256.0F);
- 		double var22 = (double)((float)(var18 + 0) / 256.0F);
-@@ -517,6 +537,16 @@
- 	}
- 
- 	public void func_31079_a(Block var1, int var2, int var3, int var4, boolean var5) {
-+		Tessellator tessellator = Tessellator.instance;
-+		boolean previousAtlas = tessellator.useExtendedAtlas(true);
-+		try {
-+			this.renderMovingPistonHead(var1, var2, var3, var4, var5);
-+		} finally {
-+			tessellator.useExtendedAtlas(previousAtlas);
-+		}
-+	}
-+
-+	private void renderMovingPistonHead(Block var1, int var2, int var3, int var4, boolean var5) {
- 		this.renderAllFaces = true;
- 		this.func_31080_c(var1, var2, var3, var4, var5);
- 		this.renderAllFaces = false;
-@@ -650,7 +680,7 @@
- 		}
- 
- 		int var15 = (var14 & 15) << 4;
--		int var16 = var14 & 240;
-+		int var16 = var14 / 16 * 16;
- 		float var17 = (float)var15 / 256.0F;
- 		float var18 = ((float)var15 + 15.99F) / 256.0F;
- 		float var19 = (float)var16 / 256.0F;
-@@ -779,7 +809,7 @@
- 		float var7 = var1.getBlockBrightness(this.blockAccess, var2, var3, var4);
- 		var5.setColorOpaque_F(var7, var7, var7);
- 		int var8 = (var6 & 15) << 4;
--		int var9 = var6 & 240;
-+		int var9 = var6 / 16 * 16;
- 		double var10 = (double)((float)var8 / 256.0F);
- 		double var12 = (double)(((float)var8 + 15.99F) / 256.0F);
- 		double var14 = (double)((float)var9 / 256.0F);
-@@ -984,7 +1014,7 @@
- 
- 		var5.setColorOpaque_F(var8 * var10, var8 * var11, var8 * var12);
- 		int var13 = (var7 & 15) << 4;
--		int var14 = var7 & 240;
-+		int var14 = var7 / 16 * 16;
- 		double var15 = (double)((float)var13 / 256.0F);
- 		double var17 = (double)(((float)var13 + 15.99F) / 256.0F);
- 		double var19 = (double)((float)var14 / 256.0F);
-@@ -1173,7 +1203,7 @@
- 		float var8 = var1.getBlockBrightness(this.blockAccess, var2, var3, var4);
- 		var5.setColorOpaque_F(var8, var8, var8);
- 		int var9 = (var7 & 15) << 4;
--		int var10 = var7 & 240;
-+		int var10 = var7 / 16 * 16;
- 		double var11 = (double)((float)var9 / 256.0F);
- 		double var13 = (double)(((float)var9 + 15.99F) / 256.0F);
- 		double var15 = (double)((float)var10 / 256.0F);
-@@ -1253,7 +1283,7 @@
- 		float var7 = var1.getBlockBrightness(this.blockAccess, var2, var3, var4);
- 		var5.setColorOpaque_F(var7, var7, var7);
- 		int var8 = (var6 & 15) << 4;
--		int var9 = var6 & 240;
-+		int var9 = var6 / 16 * 16;
- 		double var10 = (double)((float)var8 / 256.0F);
- 		double var12 = (double)(((float)var8 + 15.99F) / 256.0F);
- 		double var14 = (double)((float)var9 / 256.0F);
-@@ -1340,7 +1370,7 @@
- 		}
- 
- 		int var14 = (var13 & 15) << 4;
--		int var15 = var13 & 240;
-+		int var15 = var13 / 16 * 16;
- 		float var16 = (float)var14 / 256.0F;
- 		float var17 = ((float)var14 + 15.99F) / 256.0F;
- 		float var18 = (float)var15 / 256.0F;
-@@ -1387,7 +1417,7 @@
- 		}
- 
- 		int var11 = (var10 & 15) << 4;
--		int var12 = var10 & 240;
-+		int var12 = var10 / 16 * 16;
- 		double var13 = (double)((float)var11 / 256.0F);
- 		double var15 = (double)(((float)var11 + 15.99F) / 256.0F);
- 		double var17 = (double)((float)var12 / 256.0F);
-@@ -1422,7 +1452,7 @@
- 		}
- 
- 		int var11 = (var10 & 15) << 4;
--		int var12 = var10 & 240;
-+		int var12 = var10 / 16 * 16;
- 		double var13 = (double)((float)var11 / 256.0F);
- 		double var15 = (double)(((float)var11 + 15.99F) / 256.0F);
- 		double var17 = (double)((float)var12 / 256.0F);
-@@ -1508,7 +1538,7 @@
- 				}
- 
- 				int var30 = (var28 & 15) << 4;
--				var31 = var28 & 240;
-+				var31 = var28 / 16 * 16;
- 				double var32 = ((double)var30 + 8.0D) / 256.0D;
- 				double var34 = ((double)var31 + 8.0D) / 256.0D;
- 				if(var29 < -999.0F) {
-@@ -1556,7 +1586,7 @@
- 
- 				int var54 = var1.getBlockTextureFromSideAndMetadata(var28 + 2, var23);
- 				int var33 = (var54 & 15) << 4;
--				int var55 = var54 & 240;
-+				int var55 = var54 / 16 * 16;
- 				if(this.renderAllFaces || var12[var28]) {
- 					float var35;
- 					float var39;
-@@ -1651,6 +1681,16 @@
- 	}
- 
- 	public void renderBlockFallingSand(Block var1, World var2, int var3, int var4, int var5) {
-+		Tessellator tessellator = Tessellator.instance;
-+		boolean previousAtlas = tessellator.useExtendedAtlas(true);
-+		try {
-+			this.renderFallingBlock(var1, var2, var3, var4, var5);
-+		} finally {
-+			tessellator.useExtendedAtlas(previousAtlas);
-+		}
-+	}
-+
-+	private void renderFallingBlock(Block var1, World var2, int var3, int var4, int var5) {
- 		float var6 = 0.5F;
- 		float var7 = 1.0F;
- 		float var8 = 0.8F;
-@@ -2664,7 +2704,7 @@
- 		}
- 
- 		int var10 = (var8 & 15) << 4;
--		int var11 = var8 & 240;
-+		int var11 = var8 / 16 * 16;
- 		double var12 = ((double)var10 + var1.minX * 16.0D) / 256.0D;
- 		double var14 = ((double)var10 + var1.maxX * 16.0D - 0.01D) / 256.0D;
- 		double var16 = ((double)var11 + var1.minZ * 16.0D) / 256.0D;
-@@ -2746,7 +2786,7 @@
- 		}
- 
- 		int var10 = (var8 & 15) << 4;
--		int var11 = var8 & 240;
-+		int var11 = var8 / 16 * 16;
- 		double var12 = ((double)var10 + var1.minX * 16.0D) / 256.0D;
- 		double var14 = ((double)var10 + var1.maxX * 16.0D - 0.01D) / 256.0D;
- 		double var16 = ((double)var11 + var1.minZ * 16.0D) / 256.0D;
-@@ -2828,7 +2868,7 @@
- 		}
- 
- 		int var10 = (var8 & 15) << 4;
--		int var11 = var8 & 240;
-+		int var11 = var8 / 16 * 16;
- 		double var12 = ((double)var10 + var1.minX * 16.0D) / 256.0D;
- 		double var14 = ((double)var10 + var1.maxX * 16.0D - 0.01D) / 256.0D;
- 		double var16 = ((double)(var11 + 16) - var1.maxY * 16.0D) / 256.0D;
-@@ -2917,7 +2957,7 @@
- 		}
- 
- 		int var10 = (var8 & 15) << 4;
--		int var11 = var8 & 240;
-+		int var11 = var8 / 16 * 16;
- 		double var12 = ((double)var10 + var1.minX * 16.0D) / 256.0D;
- 		double var14 = ((double)var10 + var1.maxX * 16.0D - 0.01D) / 256.0D;
- 		double var16 = ((double)(var11 + 16) - var1.maxY * 16.0D) / 256.0D;
-@@ -3006,7 +3046,7 @@
- 		}
- 
- 		int var10 = (var8 & 15) << 4;
--		int var11 = var8 & 240;
-+		int var11 = var8 / 16 * 16;
- 		double var12 = ((double)var10 + var1.minZ * 16.0D) / 256.0D;
- 		double var14 = ((double)var10 + var1.maxZ * 16.0D - 0.01D) / 256.0D;
- 		double var16 = ((double)(var11 + 16) - var1.maxY * 16.0D) / 256.0D;
-@@ -3095,7 +3135,7 @@
- 		}
- 
- 		int var10 = (var8 & 15) << 4;
--		int var11 = var8 & 240;
-+		int var11 = var8 / 16 * 16;
- 		double var12 = ((double)var10 + var1.minZ * 16.0D) / 256.0D;
- 		double var14 = ((double)var10 + var1.maxZ * 16.0D - 0.01D) / 256.0D;
- 		double var16 = ((double)(var11 + 16) - var1.maxY * 16.0D) / 256.0D;
-@@ -3178,6 +3218,16 @@
- 	}
- 
- 	public void renderBlockOnInventory(Block var1, int var2, float var3) {
-+		Tessellator tessellator = Tessellator.instance;
-+		boolean previousAtlas = tessellator.useExtendedAtlas(true);
-+		try {
-+			this.renderInventoryBlock(var1, var2, var3);
-+		} finally {
-+			tessellator.useExtendedAtlas(previousAtlas);
-+		}
-+	}
-+
-+	private void renderInventoryBlock(Block var1, int var2, float var3) {
- 		Tessellator var4 = Tessellator.instance;
- 		int var5;
- 		float var6;
+ 			var1.setBlockBoundsForItemRender();
++			boolean tintedGrass = var1 == Block.grass && this.field_31088_b;
+ 			GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
+ 			var4.startDrawingQuads();
+ 			var4.setNormal(0.0F, -1.0F, 0.0F);
+ 			this.renderBottomFace(var1, 0.0D, 0.0D, 0.0D, var1.getBlockTextureFromSideAndMetadata(0, var2));
+ 			var4.draw();
++			if(tintedGrass) {
++				int tint = ColorizerGrass.getGrassColor(0.8D, 0.4D);
++				GL11.glColor4f(var3 * (tint >> 16 & 255) / 255.0F, var3 * (tint >> 8 & 255) / 255.0F,
++					var3 * (tint & 255) / 255.0F, 1.0F);
++			}
+ 			var4.startDrawingQuads();
+ 			var4.setNormal(0.0F, 1.0F, 0.0F);
+ 			this.renderTopFace(var1, 0.0D, 0.0D, 0.0D, var1.getBlockTextureFromSideAndMetadata(1, var2));
+ 			var4.draw();
++			if(tintedGrass) {
++				GL11.glColor4f(var3, var3, var3, 1.0F);
++			}
+ 			var4.startDrawingQuads();
+ 			var4.setNormal(0.0F, 0.0F, -1.0F);
+ 			this.renderEastFace(var1, 0.0D, 0.0D, 0.0D, var1.getBlockTextureFromSideAndMetadata(2, var2));

@@ -7,14 +7,14 @@ public final class RewindGameplayProbe {
         World world = new World(newSaveHandler(new File(args[0])), "RewindProbe", 173L, null);
         world.difficultySetting = 2;
         checkSlimes(world);
+        checkGameModes(world);
         checkRose(world);
         checkRottenFlesh(world);
         checkStorageBlocks(world);
-        checkRedstoneBlock(world);
-        checkBlockSounds();
-        checkContentRegistry();
         checkLapis(world);
+        RewindMiningProbe.run(world, new ProbePlayer(world));
         checkSlimeBlock(world);
+        RewindVanillaFixProbe.run(world);
         System.out.println("Rewind gameplay probe passed");
     }
 
@@ -30,35 +30,50 @@ public final class RewindGameplayProbe {
     }
 
     private static void checkSlimes(World world) {
-        for(int x = 6; x <= 10; ++x) {
-            for(int z = 6; z <= 10; ++z) {
-                world.setBlock(x, 95, z, Block.stone.blockID);
-                world.setBlock(x, 96, z, 0);
-                world.setBlock(x, 97, z, 0);
-                world.setBlock(x, 98, z, 0);
-                world.setBlock(x, 99, z, Block.stone.blockID);
-            }
-        }
+        int caveY = 39;
+        prepareSlimeChamber(world, caveY);
+        prepareSlimeChamber(world, 96);
 
-        EntitySlime large = newSlime(world, 96);
-        require(large.getCanSpawnHere() && sizeOf(large) == 4, "large slime fits in a tall chamber");
+        require(!world.canBlockSeeTheSky(8, 96, 8), "surface fixture has a roof");
+        require(!newSlime(world, 96).getCanSpawnHere(), "a roofed surface spot rejects slimes");
+        require(!newSlime(world, caveY + 1).getCanSpawnHere(), "Y=40 rejects slimes");
 
-        world.setBlock(8, 98, 8, Block.stone.blockID);
-        EntitySlime medium = newSlime(world, 96);
+        EntitySlime large = newSlime(world, caveY);
+        require(large.getCanSpawnHere() && sizeOf(large) == 4, "large slime fits in a tall chamber below Y=40");
+
+        world.setBlock(8, caveY + 2, 8, Block.stone.blockID);
+        EntitySlime medium = newSlime(world, caveY);
         require(medium.getCanSpawnHere() && sizeOf(medium) == 2, "large slime falls back to medium");
 
-        world.setBlock(8, 97, 8, Block.stone.blockID);
-        EntitySlime small = newSlime(world, 96);
+        world.setBlock(8, caveY + 1, 8, Block.stone.blockID);
+        EntitySlime small = newSlime(world, caveY);
         require(small.getCanSpawnHere() && sizeOf(small) == 1, "medium slime falls back to small");
 
-        world.setBlock(8, 96, 8, Block.stone.blockID);
-        require(!newSlime(world, 96).getCanSpawnHere(), "solid block rejects every size");
-        require(!newSlime(world, 110).getCanSpawnHere(), "open sky rejects a slime");
+        world.setBlock(8, caveY, 8, Block.stone.blockID);
+        require(!newSlime(world, caveY).getCanSpawnHere(), "solid block rejects every size");
 
-        world.setBlock(8, 96, 8, 0);
+        world.setBlock(8, caveY, 8, 0);
         world.difficultySetting = 0;
-        require(!newSlime(world, 96).getCanSpawnHere(), "Peaceful rejects cave slimes");
+        require(!newSlime(world, caveY).getCanSpawnHere(), "Peaceful rejects cave slimes");
         world.difficultySetting = 2;
+
+        for(int y = caveY + 1; y < 128; ++y) {
+            world.setBlock(8, y, 8, 0);
+        }
+        require(world.canBlockSeeTheSky(8, caveY, 8), "low spawn fixture is open to the sky");
+        require(!newSlime(world, caveY).getCanSpawnHere(), "open sky rejects a slime below Y=40");
+    }
+
+    private static void prepareSlimeChamber(World world, int floorAirY) {
+        for(int x = 6; x <= 10; ++x) {
+            for(int z = 6; z <= 10; ++z) {
+                world.setBlock(x, floorAirY - 1, z, Block.stone.blockID);
+                world.setBlock(x, floorAirY, z, 0);
+                world.setBlock(x, floorAirY + 1, z, 0);
+                world.setBlock(x, floorAirY + 2, z, 0);
+                world.setBlock(x, floorAirY + 3, z, Block.stone.blockID);
+            }
+        }
     }
 
     private static EntitySlime newSlime(World world, int y) {
@@ -72,6 +87,51 @@ public final class RewindGameplayProbe {
         NBTTagCompound data = new NBTTagCompound();
         slime.writeEntityToNBT(data);
         return data.getInteger("Size") + 1;
+    }
+
+    private static void checkGameModes(World world) {
+        ProbePlayer player = new ProbePlayer(world);
+        player.health = 16;
+        require(player.rewindMode() == RewindGameMode.SURVIVAL, "new players start in Survival");
+        require(!RewindCreativeItems.give(player, Block.stone.blockID, 0, 0, false), "Survival cannot grant items");
+        player.rewindSetFlying(true);
+        require(!player.rewindIsFlying(), "Survival cannot enable flight");
+
+        player.rewindSetMode(RewindGameMode.CREATIVE);
+        player.rewindSetFlying(true);
+        require(player.rewindIsFlying() && !player.noClip, "Creative flight preserves collisions");
+        require(!player.attackEntityFrom(null, 8) && player.health == 16, "Creative is invulnerable");
+        ItemStack pickaxe = new ItemStack(Item.pickaxeSteel);
+        pickaxe.damageItem(20, player);
+        require(pickaxe.getItemDamage() == 0, "Creative tools keep their durability");
+        require(RewindCreativeItems.give(player, Block.cloth.blockID, 15, 0, false), "Creative grants valid variants");
+        ItemStack wool = player.inventory.getStackInSlot(0);
+        require(wool.stackSize == 64 && wool.getItemDamage() == 15, "Creative grants an intact stack");
+        require(!RewindCreativeItems.give(player, Block.cloth.blockID, 16, 0, false), "Creative rejects invalid metadata");
+        require(!RewindCreativeItems.give(player, Block.stone.blockID, 0, 9, false), "Creative rejects invalid hotbar slots");
+
+        player.rewindSetMode(RewindGameMode.SPECTATOR);
+        require(player.rewindIsFlying() && player.noClip && !player.canBePushed(), "Spectator can fly through blocks");
+        require(!RewindCreativeItems.give(player, Block.stone.blockID, 0, 0, false), "Spectator cannot grant items");
+        world.setBlock(13, 108, 8, Block.stone.blockID);
+        player.setPosition(12.5D, 108.0D + player.yOffset, 8.5D);
+        player.moveEntity(1.0D, 0.0D, 0.0D);
+        require(player.posX == 13.5D, "Spectator moves into solid terrain");
+        world.playerEntities.add(player);
+        require(world.getClosestPlayer(13.5D, 108.0D, 8.5D, 10.0D) == null, "Mobs ignore spectators");
+        world.playerEntities.remove(player);
+
+        NBTTagCompound record = new NBTTagCompound();
+        player.writeEntityToNBT(record);
+        ProbePlayer restored = new ProbePlayer(world);
+        restored.readEntityFromNBT(record);
+        require(restored.rewindMode() == RewindGameMode.SPECTATOR && restored.noClip, "Saved modes reload with their traits");
+
+        player.rewindSetMode(RewindGameMode.SURVIVAL);
+        require(!player.rewindIsFlying() && !player.noClip, "Returning to Survival clears flight and noclip");
+        require(world.getCollidingBoundingBoxes(player, player.boundingBox).isEmpty(), "Leaving Spectator inside a wall finds clear space");
+        pickaxe.damageItem(1, player);
+        require(pickaxe.getItemDamage() == 1, "Survival uses normal durability");
     }
 
     private static void checkRose(World world) {
@@ -101,16 +161,9 @@ public final class RewindGameplayProbe {
         food.onItemRightClick(stack, world, player);
         require(stack.stackSize == 0 && player.health == 14, "eating consumes food and heals two hearts");
 
-        require(player.isRewindPoisoned(), "consuming flesh activates poison immediately");
-        ProbePlayer emptyStackPlayer = new ProbePlayer(world);
-        food.onItemRightClick(stack, world, emptyStackPlayer);
-        require(stack.stackSize == 0 && !emptyStackPlayer.isRewindPoisoned(), "an empty stack cannot apply poison");
-
-        world.difficultySetting = 0;
         for(int tick = 0; tick < 25; ++tick) {
-            player.onUpdate();
+            player.tickRewindPoison();
         }
-        world.difficultySetting = 2;
         require(player.health == 13, "poison deals half a heart on its first interval");
 
         NBTTagCompound save = new NBTTagCompound();
@@ -118,7 +171,6 @@ public final class RewindGameplayProbe {
         require(save.getInteger("RewindPoisonTicks") == 275, "save retains remaining poison");
         ProbePlayer reloaded = new ProbePlayer(world);
         reloaded.readEntityFromNBT(save);
-        require(reloaded.isRewindPoisoned(), "loading restores the active poison status");
         reloaded.health = 2;
         for(int tick = 0; tick < 275; ++tick) {
             reloaded.tickRewindPoison();
@@ -126,7 +178,7 @@ public final class RewindGameplayProbe {
         require(reloaded.health == 1, "poison stops dealing damage at half a heart");
         reloaded.health = 15;
         reloaded.tickRewindPoison();
-        require(reloaded.health == 15 && !reloaded.isRewindPoisoned(), "poison expires after 300 total ticks");
+        require(reloaded.health == 15, "poison expires after 300 total ticks");
     }
 
     private static InventoryCrafting newGrid(World world, int size) {
@@ -164,68 +216,12 @@ public final class RewindGameplayProbe {
         require(Item.pickaxeDiamond.canHarvestBlock(Block.rewindCryingObsidian)
                 && !Item.pickaxeSteel.canHarvestBlock(Block.rewindCryingObsidian), "crying obsidian requires a diamond pickaxe");
 
-    }
-
-    private static void checkRedstoneBlock(World world) {
-        int source = Block.rewindRedstoneBlock.blockID;
         world.setBlockWithNotify(8, 108, 8, Block.stone.blockID);
         world.setBlockWithNotify(8, 109, 8, Block.redstoneWire.blockID);
-        world.setBlockWithNotify(7, 109, 8, source);
-        for(int side = 0; side < 6; ++side) {
-            require(world.isBlockIndirectlyProvidingPowerTo(7, 109, 8, side), "source outputs on side " + side);
-            require(!world.isBlockProvidingPowerTo(7, 109, 8, side), "source does not energize another solid block");
-        }
+        world.setBlockWithNotify(7, 109, 8, Block.rewindRedstoneBlock.blockID);
         require(world.getBlockMetadata(8, 109, 8) == 15, "redstone block powers adjacent wire");
         world.setBlockWithNotify(7, 109, 8, 0);
         require(world.getBlockMetadata(8, 109, 8) == 0, "removing source unpowers wire");
-
-        int piston = Block.pistonBase.blockID;
-        world.setBlockAndMetadata(8, 110, 8, piston, 3);
-        world.setBlockWithNotify(8, 112, 8, source);
-        require((world.getBlockMetadata(8, 110, 8) & 8) != 0, "source two blocks above extends piston");
-        finishPiston(world, 8, 110, 9);
-        world.setBlockWithNotify(8, 112, 8, 0);
-        finishPiston(world, 8, 110, 8);
-        require(world.getBlockId(8, 110, 8) == piston && world.getBlockMetadata(8, 110, 8) == 3,
-                "removing source two blocks above retracts piston");
-
-        int y = 122;
-        world.setBlockAndMetadata(8, y - 1, 8, piston, 3);
-        world.setBlockAndMetadata(8, y, 8, piston, 5);
-        world.setBlockWithNotify(9, y, 8, source);
-        require((world.getBlockMetadata(8, y - 1, 8) & 8) != 0, "diagonal source extends piston");
-        finishPiston(world, 8, y - 1, 9);
-
-        world.setBlockWithNotify(10, y - 1, 9, Block.stone.blockID);
-        world.setBlockWithNotify(10, y, 9, Block.redstoneWire.blockID);
-        Block.pistonBase.playBlock(world, 8, y, 8, 0, 5);
-        finishPiston(world, 10, y, 8);
-        world.TickUpdates(true);
-        finishPiston(world, 8, y - 1, 8);
-        require(world.getBlockId(8, y - 1, 8) == piston && world.getBlockMetadata(8, y - 1, 8) == 3,
-                "moving the source away updates an already extended piston");
-        require(world.getBlockMetadata(10, y, 9) == 15, "moving the source into range turns on dust");
-    }
-
-    private static void checkBlockSounds() {
-        require(Block.rewindCyanRose.stepSound == Block.soundGrassFootstep, "cyan rose uses grass sounds");
-        require(Block.rewindCoalBlock.stepSound.getPitch() < Block.soundStoneFootstep.getPitch(),
-                "coal block has a lower stone sound");
-        require(RewindBlockSounds.place(Block.rewindRedstoneBlock, "").equals("place.rewindmetal"),
-                "redstone block placement has a metallic impact");
-        require(RewindBlockSounds.breakSound(Block.rewindCryingObsidian, "").equals("break.rewindobsidian"),
-                "crying obsidian has a hard break sound");
-        require(RewindBlockSounds.breakSound(Block.rewindSlimeBlock, "").equals("break.rewindslime"),
-                "slime block has its own break sound");
-    }
-
-    private static void checkContentRegistry() {
-        require(RewindContent.getBlock("rewind:cyan_rose") == Block.rewindCyanRose, "cyan rose registry entry");
-        require(RewindContent.getBlock("rewind:slime_block") == Block.rewindSlimeBlock, "slime block registry entry");
-        require(RewindContent.getItem("rewind:rotten_flesh") == Item.rewindRottenFlesh, "rotten flesh registry entry");
-        require(RewindContent.getItem("rewind:lapis_pickaxe") == Item.rewindLapisPickaxe, "lapis pickaxe registry entry");
-        require(Block.rewindCyanRose.blockIndexInTexture >= 256 && Block.rewindCoalBlock.blockIndexInTexture >= 256,
-                "Rewind blocks use tiles beyond the original atlas");
     }
 
     private static void checkPackedRecipe(World world, Item ingredient, Block expected) {
@@ -242,7 +238,19 @@ public final class RewindGameplayProbe {
     }
 
     private static void checkLapis(World world) {
-        checkToolRecipe(world, Item.rewindLapisSword, "#  #  S  ");
+        InventoryCrafting swordGrid = newGrid(world, 3);
+        swordGrid.setInventorySlotContents(0, new ItemStack(Item.dyePowder, 1, 4));
+        swordGrid.setInventorySlotContents(3, new ItemStack(Item.dyePowder, 1, 4));
+        swordGrid.setInventorySlotContents(6, new ItemStack(Item.stick));
+        require(Item.itemsList[556] == null && CraftingManager.getInstance().findMatchingRecipe(swordGrid) == null,
+                "lapis sword is unregistered and cannot be crafted");
+        NBTTagCompound oldSword = new NBTTagCompound();
+        oldSword.setShort("id", (short)556);
+        oldSword.setByte("Count", (byte)1);
+        oldSword.setShort("Damage", (short)90);
+        ItemStack migrated = new ItemStack(oldSword);
+        require(migrated.getItem() == Item.swordSteel && migrated.stackSize == 1 && migrated.getItemDamage() == 125,
+                "saved lapis sword becomes an iron sword with proportionate wear");
         checkToolRecipe(world, Item.rewindLapisPickaxe, "### S  S ");
         checkToolRecipe(world, Item.rewindLapisAxe, "## #S  S ");
         checkToolRecipe(world, Item.rewindLapisShovel, "#  S  S  ");

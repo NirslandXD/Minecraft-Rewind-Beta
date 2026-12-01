@@ -1,0 +1,11 @@
+--- a/net/minecraft/src/EntityGhast.java
++++ b/net/minecraft/src/EntityGhast.java
+@@ -58,7 +58,7 @@
+ 			}
+ 		}
+ 
+-		if(this.targetedEntity != null && this.targetedEntity.isDead) {
++		if(this.targetedEntity != null && (this.targetedEntity.isDead || RewindGameMode.isSpectator(this.targetedEntity))) {
+ 			this.targetedEntity = null;
+ 		}
+ 

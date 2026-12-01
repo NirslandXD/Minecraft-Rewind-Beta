@@ -1,11 +1,60 @@
 --- a/net/minecraft/src/TileEntityFurnace.java
 +++ b/net/minecraft/src/TileEntityFurnace.java
-@@ -165,6 +165,9 @@
+@@ -101,12 +101,10 @@
+ 			if(this.furnaceBurnTime == 0 && this.canSmelt()) {
+ 				this.currentItemBurnTime = this.furnaceBurnTime = this.getItemBurnTime(this.furnaceItemStacks[1]);
+ 				if(this.furnaceBurnTime > 0) {
+-					var2 = true;
+-					if(this.furnaceItemStacks[1] != null) {
+-						--this.furnaceItemStacks[1].stackSize;
+-						if(this.furnaceItemStacks[1].stackSize == 0) {
+-							this.furnaceItemStacks[1] = null;
+-						}
++					if(this.consumeFuel()) {
++						var2 = true;
++					} else {
++						this.currentItemBurnTime = this.furnaceBurnTime = 0;
+ 					}
+ 				}
+ 			}
+@@ -160,11 +158,40 @@
+ 		}
+ 	}
+ 
++	private boolean consumeFuel() {
++		ItemStack fuel = this.furnaceItemStacks[1];
++		Item container = fuel.getItem().getContainerItem();
++		if(fuel.stackSize == 1) {
++			this.furnaceItemStacks[1] = container == null ? null : new ItemStack(container);
++			return true;
++		}
++
++		if(container != null) {
++			// Old saves can contain stacked fuel containers even when the item limit is one.
++			EntityItem remainder = new EntityItem(this.worldObj, this.xCoord + 0.5D,
++				this.yCoord + 0.5D, this.zCoord + 0.5D, new ItemStack(container));
++			remainder.delayBeforeCanPickup = 10;
++			if(!this.worldObj.entityJoinedWorld(remainder)) {
++				return false;
++			}
++		}
++
++		--fuel.stackSize;
++		return true;
++	}
++
+ 	private int getItemBurnTime(ItemStack var1) {
+-		if(var1 == null) {
++		if(var1 == null || var1.stackSize <= 0) {
  			return 0;
  		} else {
  			int var2 = var1.getItem().shiftedIndex;
 +			if(var2 == Block.rewindCoalBlock.blockID) {
 +				return 16000;
++			}
++			if(var2 == Block.stairSingle.blockID || var2 == Block.stairDouble.blockID) {
++				return BlockStep.isWoodenSlab(var1.getItemDamage())
++					? (var2 == Block.stairDouble.blockID ? 300 : 150) : 0;
 +			}
  			return var2 < 256 && Block.blocksList[var2].blockMaterial == Material.wood ? 300 : (var2 == Item.stick.shiftedIndex ? 100 : (var2 == Item.coal.shiftedIndex ? 1600 : (var2 == Item.bucketLava.shiftedIndex ? 20000 : (var2 == Block.sapling.blockID ? 100 : 0))));
  		}

@@ -1,0 +1,13 @@
+--- a/net/minecraft/src/NBTTagCompound.java
++++ b/net/minecraft/src/NBTTagCompound.java
+@@ -35,6 +35,10 @@
+ 		}
+ 	}
+ 
++	NBTBase rewindGetTag(String key) {
++		return (NBTBase)this.tagMap.get(key);
++	}
++
+ 	public Collection func_28107_c() {
+ 		return this.tagMap.values();
+ 	}

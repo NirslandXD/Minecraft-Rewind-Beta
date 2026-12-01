@@ -1,0 +1,28 @@
+--- a/net/minecraft/src/EffectRenderer.java
++++ b/net/minecraft/src/EffectRenderer.java
+@@ -47,11 +47,20 @@
+ 	}
+ 
+ 	public void renderParticles(Entity var1, float var2) {
+-		float var3 = MathHelper.cos(var1.rotationYaw * (float)Math.PI / 180.0F);
+-		float var4 = MathHelper.sin(var1.rotationYaw * (float)Math.PI / 180.0F);
+-		float var5 = -var4 * MathHelper.sin(var1.rotationPitch * (float)Math.PI / 180.0F);
+-		float var6 = var3 * MathHelper.sin(var1.rotationPitch * (float)Math.PI / 180.0F);
+-		float var7 = MathHelper.cos(var1.rotationPitch * (float)Math.PI / 180.0F);
++		float yaw = var1.rotationYaw;
++		float pitch = var1.rotationPitch;
++		if(var1 instanceof EntityPlayer && ((EntityPlayer)var1).isPlayerSleeping()) {
++			yaw = EntityRenderer.sleepingCameraYaw((EntityPlayer)var1);
++			pitch = 0.0F;
++		}
++
++		float yawRadians = yaw * (float)Math.PI / 180.0F;
++		float pitchRadians = pitch * (float)Math.PI / 180.0F;
++		float var3 = MathHelper.cos(yawRadians);
++		float var4 = MathHelper.sin(yawRadians);
++		float var5 = -var4 * MathHelper.sin(pitchRadians);
++		float var6 = var3 * MathHelper.sin(pitchRadians);
++		float var7 = MathHelper.cos(pitchRadians);
+ 		EntityFX.interpPosX = var1.lastTickPosX + (var1.posX - var1.lastTickPosX) * (double)var2;
+ 		EntityFX.interpPosY = var1.lastTickPosY + (var1.posY - var1.lastTickPosY) * (double)var2;
+ 		EntityFX.interpPosZ = var1.lastTickPosZ + (var1.posZ - var1.lastTickPosZ) * (double)var2;

@@ -23,11 +23,11 @@ In Beta 1.7.3, chunk block arrays are 8-bit (`0..255`). Vanilla occupies `0..96`
 ### Allocated Block IDs
 | ID | Constant / Class | Owner | Notes |
 | --- | --- | --- | --- |
-| 112 | `Block.rewindCyanRose` | Blocks | Terrain atlas slot 256 |
-| 113 | `Block.rewindCoalBlock` | Blocks | Terrain atlas slot 257 |
-| 114 | `Block.rewindRedstoneBlock` | Blocks | Terrain atlas slot 258 |
-| 115 | `Block.rewindCryingObsidian` | Blocks | Terrain atlas slot 259 |
-| 116 | `Block.rewindSlimeBlock` | Blocks | Terrain atlas slot 260 |
+| 112 | `Block.rewindCyanRose` | Blocks | Terrain atlas slot 180 |
+| 113 | `Block.rewindCoalBlock` | Blocks | Terrain atlas slot 181 |
+| 114 | `Block.rewindRedstoneBlock` | Blocks | Terrain atlas slot 190 |
+| 115 | `Block.rewindCryingObsidian` | Blocks | Terrain atlas slot 191 |
+| 116 | `Block.rewindSlimeBlock` | Blocks | Terrain atlas slot 189 |
 
 ---
 
@@ -52,16 +52,12 @@ In Beta 1.7.3, `new Item(rawId)` sets `shiftedIndex = 256 + rawId`. Slots `0..25
 ### Allocated Item IDs
 | Raw ID | `shiftedIndex` | Constant / Class | Owner | Notes |
 | --- | --- | --- | --- | --- |
-| 300 | 556 | `Item.rewindLapisSword` | Tools | Item atlas slot 257 |
-| 301 | 557 | `Item.rewindLapisPickaxe` | Tools | Item atlas slot 258 |
-| 302 | 558 | `Item.rewindLapisAxe` | Tools | Item atlas slot 259 |
-| 303 | 559 | `Item.rewindLapisShovel` | Tools | Item atlas slot 260 |
-| 304 | 560 | `Item.rewindLapisHoe` | Tools | Item atlas slot 261 |
-| 500 | 756 | `Item.rewindRottenFlesh` | Food | Item atlas slot 256 |
-
-### Rewind content and resources
-
-Register new blocks and items through the shared `RewindContent` registry during Beta's block or item initialization. Each entry has a `rewind:<name>` key, an explicit legacy ID for saves and packets, and a `RewindSprite` slot. Add block art at `/rewind/textures/block/<name>.png` and item art at `/rewind/textures/item/<name>.png`. The client appends those sprites below the base atlas. Slots 0–255 belong to the base game or selected texture pack.
+| 300 | 556 | Retired Lapis Sword ID | Reserved | Old saved stacks convert to Iron Swords |
+| 301 | 557 | `Item.rewindLapisPickaxe` | Tools | Item atlas slot 225 |
+| 302 | 558 | `Item.rewindLapisAxe` | Tools | Item atlas slot 226 |
+| 303 | 559 | `Item.rewindLapisShovel` | Tools | Item atlas slot 227 |
+| 304 | 560 | `Item.rewindLapisHoe` | Tools | Item atlas slot 228 |
+| 500 | 756 | `Item.rewindRottenFlesh` | Food | Item atlas slot 239 |
 
 ---
 
@@ -93,6 +89,12 @@ In Beta 1.7.3, packet IDs are unsigned bytes (`0..255`) registered via `Packet.a
 | `242..249` | **Agent 5** | 8 packet IDs |
 | `250..254` | **Agent 6** | 5 packet IDs |
 | `132..199` | **Reserve** | Unassigned overflow pool (requires coordinator PR) |
+
+### Rewind game modes
+
+- Packet `201` is bidirectional. Its payload is one unsigned action byte followed by two signed 32-bit integers.
+- The normal Beta login exchange advertises support using the client login seed field and the server login name field. Unmodified Beta peers continue using the standard Survival protocol.
+- Player NBT stores `RewindGameMode` as `0` (Survival), `1` (Creative), or `3` (Spectator). Omitted and unknown values load as Survival.
 
 ---
 
@@ -158,3 +160,16 @@ Beta 1.7.3 renders blocks from `terrain.png` (256x256, 16x16 grid, indices `0..2
    - Beta 1.7.3 uses Java `.properties` format (`tile.<name>.name=Display Name`, `item.<name>.name=Display Name`), **not** JSON (`en_us.json`).
 5. **Networking & Compatibility**:
    - When modifying multiplayer behavior, keep client and server packet definitions byte-for-byte compatible and avoid breaking vanilla Beta 1.7.3 `server.properties` / `options.txt` parsing.
+
+| Client key | Default | When applied |
+| --- | --- | --- |
+| `rewind.rawMouseInput` | `false` | In-game camera input on a supported JInput backend |
+| `rewind.depthPrecision` | `true` | Next client startup |
+| `rewind.windowsMmcss` | `true` | Next Windows client startup |
+| `rewind.tcpNoDelay` | `true` | Next multiplayer connection |
+| `rewind.autosaveSeconds` | `30` | Local-world autosave scheduling |
+
+| Dedicated server key | Default | When applied |
+| --- | --- | --- |
+| `rewind-tcp-no-delay` | `true` | Gameplay connections after server startup |
+| `rewind-autosave-seconds` | `30` | World autosave scheduling after server startup |

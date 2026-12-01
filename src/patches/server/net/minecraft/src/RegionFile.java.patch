@@ -1,0 +1,26 @@
+--- a/net/minecraft/src/RegionFile.java
++++ b/net/minecraft/src/RegionFile.java
+@@ -127,7 +127,7 @@
+ 					} else {
+ 						this.dataFile.seek((long)(var4 * 4096));
+ 						int var6 = this.dataFile.readInt();
+-						if(var6 > 4096 * var5) {
++						if(var6 <= 0 || var6 > 4096 * var5 - 4) {
+ 							this.debugln("READ", var1, var2, "invalid length: " + var6 + " > 4096 * " + var5);
+ 							return null;
+ 						} else {
+@@ -136,12 +136,12 @@
+ 							DataInputStream var9;
+ 							if(var7 == 1) {
+ 								var8 = new byte[var6 - 1];
+-								this.dataFile.read(var8);
++								this.dataFile.readFully(var8);
+ 								var9 = new DataInputStream(new GZIPInputStream(new ByteArrayInputStream(var8)));
+ 								return var9;
+ 							} else if(var7 == 2) {
+ 								var8 = new byte[var6 - 1];
+-								this.dataFile.read(var8);
++								this.dataFile.readFully(var8);
+ 								var9 = new DataInputStream(new InflaterInputStream(new ByteArrayInputStream(var8)));
+ 								return var9;
+ 							} else {

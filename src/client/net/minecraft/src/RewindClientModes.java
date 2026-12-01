@@ -1,0 +1,332 @@
+package net.minecraft.src;
+
+import net.minecraft.client.Minecraft;
+import org.lwjgl.input.Keyboard;
+
+public final class RewindClientModes {
+   static final float WALK_SPEED = 0.21585903F;
+   static final float CREATIVE_SPRINT_SPEED = 1.08F;
+   static final double VERTICAL_SPEED = 0.36;
+   static final double MAX_SPECTATOR_VERTICAL_SPEED = 0.9;
+   static final float MAX_SPECTATOR_SPEED = 2.1778F;
+   private static final float SPECTATOR_SCROLL_STEP = 0.054445F;
+   private final Minecraft mc;
+   private RewindGameMode previousMode = RewindGameMode.CREATIVE;
+   private int cameraId = -1;
+   private Entity localCamera;
+   private Entity camera;
+   private boolean previousThirdPerson;
+   private boolean f3Pressed;
+   private boolean usedDebugChord;
+   private boolean canSwitchOnServer;
+   private boolean exactCreativeSlots;
+   private boolean creativeCursor;
+   private float spectatorSpeed = 0.21585903F;
+
+   public RewindClientModes(Minecraft minecraft1) {
+      this.mc = minecraft1;
+   }
+
+   private NetClientHandler server() {
+      return this.mc.thePlayer instanceof EntityClientPlayerMP ? ((EntityClientPlayerMP)this.mc.thePlayer).sendQueue : null;
+   }
+
+   public boolean handleDebugKey(int i1, boolean z2) {
+      if (i1 == 61) {
+         if (z2) {
+            if (!this.f3Pressed) {
+               this.f3Pressed = true;
+               this.usedDebugChord = false;
+            }
+         } else {
+            if (this.f3Pressed && !this.usedDebugChord) {
+               this.mc.gameSettings.showDebugInfo = !this.mc.gameSettings.showDebugInfo;
+            }
+
+            this.f3Pressed = false;
+         }
+
+         return true;
+      } else {
+         if (z2 && i1 == 31 && (this.f3Pressed || Keyboard.isKeyDown(61))) {
+            this.usedDebugChord = true;
+         }
+
+         if (z2 && i1 == 62 && (this.f3Pressed || Keyboard.isKeyDown(61))) {
+            this.usedDebugChord = true;
+            this.f3Pressed = false;
+            if (this.mc.thePlayer.health > 0 && (this.server() == null || this.canSwitchOnServer)) {
+               RewindGameMode var3 = this.mc.thePlayer.rewindMode();
+               RewindGameMode var4 = this.previousMode != var3
+                  ? this.previousMode
+                  : (var3 == RewindGameMode.SURVIVAL ? RewindGameMode.CREATIVE : RewindGameMode.SURVIVAL);
+               this.mc.displayGuiScreen(new GuiRewindModeSwitcher(var4));
+            } else {
+               this.mc.thePlayer.addChatMessage("Game mode switching requires server operator permission.");
+            }
+
+            return true;
+         } else {
+            return false;
+         }
+      }
+   }
+
+   void requestMode(RewindGameMode rewindGameMode1) {
+      NetClientHandler var2 = this.server();
+      if (var2 == null) {
+         if (this.mc.thePlayer.health > 0) {
+            this.applyMode(rewindGameMode1, false);
+         }
+      } else if (this.canSwitchOnServer) {
+         var2.addToSendQueue(new PacketRewindMode(1, rewindGameMode1.id, 0));
+      }
+   }
+
+   void handleLocalCommand(String string1) {
+      String[] var2 = string1.trim().split("\\s+");
+      if (var2[0].equalsIgnoreCase("/gamemode")) {
+         RewindGameMode var3 = var2.length == 2 ? RewindGameMode.parse(var2[1]) : null;
+         if (var3 == null) {
+            this.mc.thePlayer.addChatMessage("Usage: /gamemode <survival|creative|spectator>");
+         } else {
+            this.requestMode(var3);
+         }
+      }
+   }
+
+   private void applyMode(RewindGameMode rewindGameMode1, boolean z2) {
+      EntityPlayerSP var3 = this.mc.thePlayer;
+      if (var3.rewindMode() != rewindGameMode1) {
+         this.previousMode = var3.rewindMode();
+         this.clearCamera();
+         if (var3.isPlayerSleeping()) {
+            var3.wakeUpPlayer(false, true, true);
+         }
+
+         this.mc.playerController.resetBlockRemoving();
+         var3.rewindSetMode(rewindGameMode1);
+         this.mc.theWorld.updateAllPlayersSleepingFlag();
+         if (this.mc.currentScreen instanceof GuiContainer || this.mc.currentScreen instanceof GuiRewindCreative) {
+            this.mc.displayGuiScreen(null);
+         }
+      }
+
+      if (var3.rewindIsFlying() != z2 && rewindGameMode1 == RewindGameMode.CREATIVE) {
+         var3.rewindSetFlying(z2);
+      }
+   }
+
+   void receive(PacketRewindMode packetRewindMode1) {
+      if (packetRewindMode1.action == 0) {
+         RewindGameMode var2 = RewindGameMode.byId(packetRewindMode1.value);
+         if (var2 != null) {
+            this.canSwitchOnServer = (packetRewindMode1.detail & 1) != 0;
+            this.exactCreativeSlots = (packetRewindMode1.detail & 4) != 0;
+            this.creativeCursor = (packetRewindMode1.detail & 8) != 0;
+            this.applyMode(var2, (packetRewindMode1.detail & 2) != 0);
+         }
+      } else if (packetRewindMode1.action == 5 && RewindGameMode.isSpectator(this.mc.thePlayer)) {
+         if (packetRewindMode1.value == -1) {
+            this.clearCamera();
+         } else {
+            this.cameraId = packetRewindMode1.value;
+         }
+      }
+   }
+
+   public void onWorldChange() {
+      this.clearCamera();
+      this.canSwitchOnServer = false;
+      this.exactCreativeSlots = false;
+      this.creativeCursor = false;
+      this.f3Pressed = false;
+      this.usedDebugChord = false;
+      this.spectatorSpeed = 0.21585903F;
+      this.previousMode = RewindGameMode.CREATIVE;
+   }
+
+   void toggleCreativeFlight(EntityPlayerSP entityPlayerSP1) {
+      boolean var2 = !entityPlayerSP1.rewindIsFlying();
+      entityPlayerSP1.rewindSetFlying(var2);
+      entityPlayerSP1.motionY = 0.0;
+      NetClientHandler var3 = this.server();
+      if (var3 != null) {
+         var3.addToSendQueue(new PacketRewindMode(2, var2 ? 1 : 0, 0));
+      }
+   }
+
+   public boolean sneakKeyDown() {
+      int var1 = this.mc.gameSettings.keyBindSneak.keyCode;
+      return var1 > 0 && var1 < 256 && Keyboard.isKeyDown(var1);
+   }
+
+   public boolean handleScroll(int i1) {
+      if (!RewindGameMode.isSpectator(this.mc.thePlayer)) {
+         return false;
+      } else {
+         float var2 = Integer.signum(i1) * 0.054445F;
+         this.spectatorSpeed = Math.max(0.054445F, Math.min(2.1778F, this.spectatorSpeed + var2));
+         return true;
+      }
+   }
+
+   float horizontalFlightSpeed(boolean z1) {
+      if (RewindGameMode.isSpectator(this.mc.thePlayer)) {
+         return this.spectatorSpeed;
+      } else {
+         return z1 ? 1.08F : 0.21585903F;
+      }
+   }
+
+   boolean creativeSprintDown(boolean z1) {
+      if (!Keyboard.isCreated()) {
+         return z1;
+      } else {
+         int var2 = this.mc.gameSettings.keyBindCreativeSprint.keyCode;
+         return this.mc.inGameHasFocus && var2 > 0 && var2 < 256 && (Keyboard.isKeyDown(var2) || var2 == 29 && Keyboard.isKeyDown(157));
+      }
+   }
+
+   double verticalFlightSpeed() {
+      if (!RewindGameMode.isSpectator(this.mc.thePlayer)) {
+         return 0.36;
+      } else {
+         double var1 = Math.max(0.0, (double)((this.spectatorSpeed - 0.21585903F) / 1.9619409F));
+         return 0.36 + var1 * 0.54;
+      }
+   }
+
+   boolean supportsCreativeCursor() {
+      return this.server() == null || this.creativeCursor;
+   }
+
+   void setCreativeCursor(ItemStack itemStack1) {
+      EntityPlayerSP var2 = this.mc.thePlayer;
+      int var3 = itemStack1 == null ? 0 : itemStack1.itemID << 8 | itemStack1.getItemDamage();
+      int var4 = itemStack1 == null ? 0 : itemStack1.stackSize;
+      if (RewindCreativeItems.setCursor(var2, var3 >>> 8, var3 & 0xFF, var4)) {
+         NetClientHandler var5 = this.server();
+         if (var5 != null) {
+            var5.addToSendQueue(new PacketRewindMode(6, var3, var4));
+         }
+      }
+   }
+
+   boolean setCreativeSlot(int i1, ItemStack itemStack2, int i3) {
+      EntityPlayerSP var4 = this.mc.thePlayer;
+      int var5 = itemStack2 == null ? 0 : itemStack2.itemID;
+      int var6 = itemStack2 == null ? 0 : itemStack2.getItemDamage();
+      NetClientHandler var7 = this.server();
+      if (var7 == null) {
+         return RewindCreativeItems.setSlot(var4, var5, var6, i1, i3);
+      } else {
+         int var8;
+         if (this.exactCreativeSlots) {
+            var8 = 4096 | i3 << 4 | i1;
+         } else {
+            if (itemStack2 == null || i3 != 1 && i3 != itemStack2.getMaxStackSize()) {
+               return false;
+            }
+
+            var8 = i1 | (i3 == 1 ? 16 : 0);
+         }
+
+         var7.addToSendQueue(new PacketRewindMode(3, var5 << 8 | var6, var8));
+         return true;
+      }
+   }
+
+   public void pickCreativeBlock(MovingObjectPosition movingObjectPosition1) {
+      if (movingObjectPosition1 != null && movingObjectPosition1.typeOfHit == EnumMovingObjectType.TILE) {
+         int var2 = this.mc.theWorld.getBlockId(movingObjectPosition1.blockX, movingObjectPosition1.blockY, movingObjectPosition1.blockZ);
+         int var3 = this.mc.theWorld.getBlockMetadata(movingObjectPosition1.blockX, movingObjectPosition1.blockY, movingObjectPosition1.blockZ);
+         if (var2 == 44) {
+            var3 &= 7;
+         } else if (var2 == 17 || var2 == 18 || var2 == 6) {
+            var3 &= 3;
+         }
+
+         if (RewindCreativeItems.variantCount(var2) == 1) {
+            var3 = 0;
+         }
+
+         ItemStack var4 = RewindCreativeItems.create(var2, var3, false);
+         if (var4 != null) {
+            this.setCreativeSlot(this.mc.thePlayer.inventory.currentItem, var4, var4.stackSize);
+         }
+      }
+   }
+
+   public void selectCamera(MovingObjectPosition movingObjectPosition1) {
+      if (this.camera == null && this.cameraId == -1 && movingObjectPosition1 != null && movingObjectPosition1.typeOfHit == EnumMovingObjectType.ENTITY) {
+         Entity var2 = movingObjectPosition1.entityHit;
+         if (var2 != this.mc.thePlayer && !var2.isDead && !RewindGameMode.isSpectator(var2)) {
+            NetClientHandler var3 = this.server();
+            if (var3 == null) {
+               this.localCamera = var2;
+            } else {
+               var3.addToSendQueue(new PacketRewindMode(4, var2.entityId, 0));
+            }
+         }
+      }
+   }
+
+   boolean tickCamera(EntityPlayerSP entityPlayerSP1, boolean z2) {
+      if (!RewindGameMode.isSpectator(entityPlayerSP1)) {
+         return false;
+      } else {
+         Entity var3 = this.cameraId != -1 && entityPlayerSP1.worldObj instanceof WorldClient
+            ? ((WorldClient)entityPlayerSP1.worldObj).func_709_b(this.cameraId)
+            : this.localCamera;
+         if (!z2 || this.cameraId == -1 && var3 == null) {
+            if (var3 != null && !var3.isDead && var3.worldObj == entityPlayerSP1.worldObj && !RewindGameMode.isSpectator(var3)) {
+               if (this.camera == null) {
+                  this.previousThirdPerson = this.mc.gameSettings.thirdPersonView;
+                  this.mc.gameSettings.thirdPersonView = false;
+               }
+
+               this.camera = var3;
+               this.mc.renderViewEntity = (EntityLiving)(var3 instanceof EntityLiving ? (EntityLiving)var3 : entityPlayerSP1);
+               entityPlayerSP1.setPosition(var3.posX, var3.boundingBox.minY + entityPlayerSP1.yOffset, var3.posZ);
+               entityPlayerSP1.rotationYaw = var3.rotationYaw;
+               entityPlayerSP1.rotationPitch = var3.rotationPitch;
+               return true;
+            } else {
+               if (this.localCamera != null || this.camera != null) {
+                  this.clearCamera();
+               }
+
+               return false;
+            }
+         } else {
+            NetClientHandler var4 = this.server();
+            if (var4 != null) {
+               var4.addToSendQueue(new PacketRewindMode(4, -1, 0));
+            }
+
+            this.clearCamera();
+            return true;
+         }
+      }
+   }
+
+   public boolean isCameraTarget(Entity entity1) {
+      return this.camera == entity1;
+   }
+
+   public boolean hasCameraTarget() {
+      return this.camera != null;
+   }
+
+   private void clearCamera() {
+      if (this.camera != null) {
+         this.mc.gameSettings.thirdPersonView = this.previousThirdPerson;
+      }
+
+      this.cameraId = -1;
+      this.localCamera = null;
+      this.camera = null;
+      this.mc.renderViewEntity = this.mc.thePlayer;
+   }
+}

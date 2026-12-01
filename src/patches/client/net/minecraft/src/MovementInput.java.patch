@@ -1,0 +1,10 @@
+--- a/net/minecraft/src/MovementInput.java
++++ b/net/minecraft/src/MovementInput.java
+@@ -6,6 +6,7 @@
+ 	public boolean field_1177_c = false;
+ 	public boolean jump = false;
+ 	public boolean sneak = false;
++	public boolean rewindSprint = false;
+ 
+ 	public void updatePlayerMoveState(EntityPlayer var1) {
+ 	}

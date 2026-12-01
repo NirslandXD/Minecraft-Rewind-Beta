@@ -1,0 +1,14 @@
+--- a/net/minecraft/src/GuiWorldSlot.java
++++ b/net/minecraft/src/GuiWorldSlot.java
+@@ -49,9 +49,9 @@
+ 		var8 = var8 + " (" + GuiSelectWorld.getDateFormatter(this.parentWorldGui).format(new Date(var6.func_22163_e()));
+ 		long var9 = var6.func_22159_c();
+ 		var8 = var8 + ", " + (float)(var9 / 1024L * 100L / 1024L) / 100.0F + " MB)";
+-		String var11 = "";
++		String var11 = var6.getRewindMode().label;
+ 		if(var6.func_22161_d()) {
+-			var11 = GuiSelectWorld.func_22088_h(this.parentWorldGui) + " " + var11;
++			var11 = var11 + " - " + GuiSelectWorld.func_22088_h(this.parentWorldGui);
+ 		}
+ 
+ 		this.parentWorldGui.drawString(this.parentWorldGui.fontRenderer, var7, var2 + 2, var3 + 1, 16777215);

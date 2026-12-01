@@ -1,17 +1,30 @@
 --- a/net/minecraft/src/GameSettings.java
 +++ b/net/minecraft/src/GameSettings.java
-@@ -35,7 +35,9 @@
+@@ -35,7 +35,10 @@
  	public KeyBinding keyBindChat = new KeyBinding("key.chat", 20);
  	public KeyBinding keyBindToggleFog = new KeyBinding("key.fog", 33);
  	public KeyBinding keyBindSneak = new KeyBinding("key.sneak", 42);
 -	public KeyBinding[] keyBindings = new KeyBinding[]{this.keyBindForward, this.keyBindLeft, this.keyBindBack, this.keyBindRight, this.keyBindJump, this.keyBindSneak, this.keyBindDrop, this.keyBindInventory, this.keyBindChat, this.keyBindToggleFog};
 +	public KeyBinding keyBindScreenshot = new KeyBinding("Screenshot", Keyboard.KEY_F2);
 +	public KeyBinding keyBindScreenshotMode = new KeyBinding("Photo Mode", Keyboard.KEY_F6);
-+	public KeyBinding[] keyBindings = new KeyBinding[]{this.keyBindForward, this.keyBindLeft, this.keyBindBack, this.keyBindRight, this.keyBindJump, this.keyBindSneak, this.keyBindDrop, this.keyBindInventory, this.keyBindChat, this.keyBindToggleFog, this.keyBindScreenshot, this.keyBindScreenshotMode};
++	public KeyBinding keyBindCreativeSprint = new KeyBinding("Creative Sprint", Keyboard.KEY_LCONTROL);
++	public KeyBinding[] keyBindings = new KeyBinding[]{this.keyBindForward, this.keyBindLeft, this.keyBindBack, this.keyBindRight, this.keyBindJump, this.keyBindSneak, this.keyBindDrop, this.keyBindInventory, this.keyBindChat, this.keyBindToggleFog, this.keyBindScreenshot, this.keyBindScreenshotMode, this.keyBindCreativeSprint};
  	protected Minecraft mc;
  	private File optionsFile;
  	public int difficulty = 2;
-@@ -65,7 +67,39 @@
+@@ -49,6 +52,11 @@
+ 	public float field_22272_F = 1.0F;
+ 	public float field_22271_G = 1.0F;
+ 	public int guiScale = 0;
++	public boolean rewindRawMouseInput = false;
++	public boolean rewindDepthPrecision = true;
++	public boolean rewindWindowsMmcss = true;
++	public boolean rewindTcpNoDelay = true;
++	public int rewindAutosaveSeconds = 30;
+ 
+ 	public GameSettings(Minecraft var1, File var2) {
+ 		this.mc = var1;
+@@ -65,7 +73,39 @@
  	}
  
  	public String getOptionDisplayString(int var1) {
@@ -52,3 +65,54 @@
  	}
  
  	public void setKeyBinding(int var1, int var2) {
+@@ -190,7 +230,10 @@
+ 				}
+ 
+ 				try {
+-					String[] var3 = var2.split(":");
++					String[] var3 = var2.split(":", 2);
++					if(var3.length != 2) {
++						continue;
++					}
+ 					if(var3[0].equals("music")) {
+ 						this.musicVolume = this.parseFloat(var3[1]);
+ 					}
+@@ -251,6 +294,26 @@
+ 						this.lastServer = var3[1];
+ 					}
+ 
++					switch(var3[0]) {
++					case "rewind.rawMouseInput":
++						this.rewindRawMouseInput = Boolean.parseBoolean(var3[1]);
++						break;
++					case "rewind.depthPrecision":
++						this.rewindDepthPrecision = Boolean.parseBoolean(var3[1]);
++						break;
++					case "rewind.windowsMmcss":
++						this.rewindWindowsMmcss = Boolean.parseBoolean(var3[1]);
++						break;
++					case "rewind.tcpNoDelay":
++						this.rewindTcpNoDelay = Boolean.parseBoolean(var3[1]);
++						break;
++					case "rewind.autosaveSeconds":
++						this.rewindAutosaveSeconds = Math.max(1, Math.min(3600, Integer.parseInt(var3[1])));
++						break;
++					default:
++						break;
++					}
++
+ 					for(int var4 = 0; var4 < this.keyBindings.length; ++var4) {
+ 						if(var3[0].equals("key_" + this.keyBindings[var4].keyDescription)) {
+ 							this.keyBindings[var4].keyCode = Integer.parseInt(var3[1]);
+@@ -289,6 +352,11 @@
+ 			var1.println("ao:" + this.ambientOcclusion);
+ 			var1.println("skin:" + this.skin);
+ 			var1.println("lastServer:" + this.lastServer);
++			var1.println("rewind.rawMouseInput:" + this.rewindRawMouseInput);
++			var1.println("rewind.depthPrecision:" + this.rewindDepthPrecision);
++			var1.println("rewind.windowsMmcss:" + this.rewindWindowsMmcss);
++			var1.println("rewind.tcpNoDelay:" + this.rewindTcpNoDelay);
++			var1.println("rewind.autosaveSeconds:" + this.rewindAutosaveSeconds);
+ 
+ 			for(int var2 = 0; var2 < this.keyBindings.length; ++var2) {
+ 				var1.println("key_" + this.keyBindings[var2].keyDescription + ":" + this.keyBindings[var2].keyCode);

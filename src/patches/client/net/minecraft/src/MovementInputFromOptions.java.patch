@@ -1,0 +1,53 @@
+--- a/net/minecraft/src/MovementInputFromOptions.java
++++ b/net/minecraft/src/MovementInputFromOptions.java
+@@ -10,30 +10,34 @@
+ 
+ 	public void checkKeyForMovementInput(int var1, boolean var2) {
+ 		byte var3 = -1;
+-		if(var1 == this.gameSettings.keyBindForward.keyCode) {
++		if(this.gameSettings.keyBindForward.matches(var1)) {
+ 			var3 = 0;
+ 		}
+ 
+-		if(var1 == this.gameSettings.keyBindBack.keyCode) {
++		if(this.gameSettings.keyBindBack.matches(var1)) {
+ 			var3 = 1;
+ 		}
+ 
+-		if(var1 == this.gameSettings.keyBindLeft.keyCode) {
++		if(this.gameSettings.keyBindLeft.matches(var1)) {
+ 			var3 = 2;
+ 		}
+ 
+-		if(var1 == this.gameSettings.keyBindRight.keyCode) {
++		if(this.gameSettings.keyBindRight.matches(var1)) {
+ 			var3 = 3;
+ 		}
+ 
+-		if(var1 == this.gameSettings.keyBindJump.keyCode) {
++		if(this.gameSettings.keyBindJump.matches(var1)) {
+ 			var3 = 4;
+ 		}
+ 
+-		if(var1 == this.gameSettings.keyBindSneak.keyCode) {
++		if(this.gameSettings.keyBindSneak.matches(var1)) {
+ 			var3 = 5;
+ 		}
+ 
++		if(this.gameSettings.keyBindCreativeSprint.matches(var1)) {
++			this.movementKeyStates[6] = var2;
++		}
++
+ 		if(var3 >= 0) {
+ 			this.movementKeyStates[var3] = var2;
+ 		}
+@@ -68,7 +72,8 @@
+ 
+ 		this.jump = this.movementKeyStates[4];
+ 		this.sneak = this.movementKeyStates[5];
+-		if(this.sneak) {
++		this.rewindSprint = this.movementKeyStates[6];
++		if(this.sneak && !var1.rewindIsFlying()) {
+ 			this.moveStrafe = (float)((double)this.moveStrafe * 0.3D);
+ 			this.moveForward = (float)((double)this.moveForward * 0.3D);
+ 		}

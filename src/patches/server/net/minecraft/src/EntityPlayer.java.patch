@@ -8,43 +8,83 @@
  	public float field_22066_z;
  	public float field_22067_A;
  	private ChunkCoordinates spawnChunk;
-@@ -51,9 +52,43 @@
+@@ -48,12 +49,83 @@
+ 		this.texture = "/mob/char.png";
+ 	}
+ 
++
++	private RewindGameMode rewindGameMode = RewindGameMode.SURVIVAL;
++	private boolean rewindFlying;
++
++	public final RewindGameMode rewindMode() {
++		return this.rewindGameMode;
++	}
++
++	public final boolean rewindIsFlying() {
++		return this.rewindGameMode == RewindGameMode.SPECTATOR || this.rewindFlying;
++	}
++
++	public final void rewindSetFlying(boolean flying) {
++		this.rewindFlying = flying && this.rewindGameMode == RewindGameMode.CREATIVE;
++		this.fallDistance = 0.0F;
++	}
++
++	public final void rewindSetMode(RewindGameMode mode) {
++		if(this.rewindGameMode == mode) {
++			return;
++		}
++		boolean wasSpectator = this.noClip;
++		this.rewindGameMode = mode;
++		this.noClip = mode == RewindGameMode.SPECTATOR;
++		this.rewindSetFlying(false);
++		this.motionX = this.motionY = this.motionZ = 0.0D;
++		if(mode != RewindGameMode.SURVIVAL) {
++			this.fire = 0;
++			this.rewindPoisonTicks = 0;
++		}
++		if(this.noClip && this.ridingEntity != null) {
++			this.mountEntity(null);
++		}
++		if(wasSpectator && !this.noClip && !this.worldObj.getCollidingBoundingBoxes(this, this.boundingBox).isEmpty()) {
++			double y = this.posY;
++			while(y < 130.0D && !this.worldObj.getCollidingBoundingBoxes(this, this.boundingBox).isEmpty()) {
++				this.setPosition(this.posX, ++y, this.posZ);
++			}
++		}
++	}
++
++	public boolean canBeCollidedWith() {
++		return !this.noClip && super.canBeCollidedWith();
++	}
++
++	public boolean canBePushed() {
++		return !this.noClip && super.canBePushed();
++	}
++
++	public void applyEntityCollision(Entity other) {
++		if(!this.noClip) {
++			super.applyEntityCollision(other);
++		}
++	}
++
  	protected void entityInit() {
  		super.entityInit();
  		this.dataWatcher.addObject(16, Byte.valueOf((byte)0));
-+		this.dataWatcher.addObject(17, Byte.valueOf((byte)0));
-+	}
-+
+ 	}
+ 
 +	public void applyRewindPoison() {
-+		this.setRewindPoisonTicks(300);
-+	}
-+
-+	public boolean isRewindPoisoned() {
-+		return this.dataWatcher.getWatchableObjectByte(17) != 0;
-+	}
-+
-+	private void setRewindPoisonTicks(int ticks) {
-+		this.rewindPoisonTicks = ticks;
-+		this.dataWatcher.updateObject(17, Byte.valueOf((byte)(ticks > 0 ? 1 : 0)));
++		if(this.rewindMode() != RewindGameMode.SURVIVAL) return;
++		this.rewindPoisonTicks = 300;
 +	}
 +
 +	protected void tickRewindPoison() {
-+		if(this.rewindPoisonTicks <= 0) {
-+			return;
-+		}
-+		if(this.health <= 0) {
-+			this.setRewindPoisonTicks(0);
-+			return;
-+		}
-+
-+		if(--this.rewindPoisonTicks % 25 == 0 && this.health > 1) {
++		if(this.health <= 0 || this.rewindMode() != RewindGameMode.SURVIVAL) {
++			this.rewindPoisonTicks = 0;
++		} else if(this.rewindPoisonTicks > 0 && --this.rewindPoisonTicks % 25 == 0 && this.health > 1) {
 +			--this.health;
 +		}
-+		if(this.rewindPoisonTicks == 0) {
-+			this.setRewindPoisonTicks(0);
-+		}
- 	}
- 
++	}
++
  	public void onUpdate() {
 +		if(!(this instanceof EntityPlayerMP)) {
 +			this.tickRewindPoison();
@@ -52,30 +92,136 @@
  		if(this.func_22057_E()) {
  			++this.sleepTimer;
  			if(this.sleepTimer > 100) {
-@@ -154,7 +189,7 @@
+@@ -192,6 +264,7 @@
  	}
  
- 	public void onLivingUpdate() {
--		if(this.worldObj.difficultySetting == 0 && this.health < 20 && this.ticksExisted % 20 * 12 == 0) {
-+		if(this.worldObj.difficultySetting == 0 && !this.isRewindPoisoned() && this.health < 20 && this.ticksExisted % 20 * 12 == 0) {
- 			this.heal(1);
- 		}
+ 	private void func_171_h(Entity var1) {
++		if(this.noClip) return;
+ 		var1.onCollideWithPlayer(this);
+ 	}
  
-@@ -287,6 +322,7 @@
+@@ -227,6 +300,7 @@
+ 	}
+ 
+ 	public void dropCurrentItem() {
++		if(this.noClip) return;
+ 		this.dropPlayerItemWithRandomChoice(this.inventory.decrStackSize(this.inventory.currentItem, 1), false);
+ 	}
+ 
+@@ -287,6 +361,9 @@
  
  	public void readEntityFromNBT(NBTTagCompound var1) {
  		super.readEntityFromNBT(var1);
-+		this.setRewindPoisonTicks(this.health > 0 ? Math.max(0, Math.min(300, var1.getInteger("RewindPoisonTicks"))) : 0);
++		RewindGameMode mode = RewindGameMode.byId(var1.getInteger("RewindGameMode"));
++		this.rewindSetMode(mode == null ? RewindGameMode.SURVIVAL : mode);
++		this.rewindPoisonTicks = Math.max(0, Math.min(300, var1.getInteger("RewindPoisonTicks")));
  		NBTTagList var2 = var1.getTagList("Inventory");
  		this.inventory.readFromNBT(var2);
  		this.dimension = var1.getInteger("Dimension");
-@@ -305,6 +341,9 @@
+@@ -305,6 +382,10 @@
  
  	public void writeEntityToNBT(NBTTagCompound var1) {
  		super.writeEntityToNBT(var1);
++		var1.setInteger("RewindGameMode", this.rewindMode().id);
 +		if(this.rewindPoisonTicks > 0 && this.health > 0) {
 +			var1.setInteger("RewindPoisonTicks", this.rewindPoisonTicks);
 +		}
  		var1.setTag("Inventory", this.inventory.writeToNBT(new NBTTagList()));
  		var1.setInteger("Dimension", this.dimension);
  		var1.setBoolean("Sleeping", this.sleeping);
+@@ -335,6 +416,7 @@
+ 	}
+ 
+ 	public boolean attackEntityFrom(Entity var1, int var2) {
++		if(this.rewindMode() != RewindGameMode.SURVIVAL) return false;
+ 		this.age = 0;
+ 		if(this.health <= 0) {
+ 			return false;
+@@ -417,6 +499,7 @@
+ 	}
+ 
+ 	protected void damageEntity(int var1) {
++		if(this.rewindMode() != RewindGameMode.SURVIVAL) return;
+ 		int var2 = 25 - this.inventory.getTotalArmorValue();
+ 		int var3 = var1 * var2 + this.damageRemainder;
+ 		this.inventory.damageArmor(var1);
+@@ -435,16 +518,26 @@
+ 	}
+ 
+ 	public void useCurrentItemOnEntity(Entity var1) {
+-		if(!var1.interact(this)) {
+-			ItemStack var2 = this.getCurrentEquippedItem();
+-			if(var2 != null && var1 instanceof EntityLiving) {
+-				var2.useItemOnEntity((EntityLiving)var1);
+-				if(var2.stackSize <= 0) {
+-					var2.func_577_a(this);
+-					this.destroyCurrentEquippedItem();
++		if(this.noClip || RewindGameMode.isSpectator(var1)) return;
++		ItemStack rewindItem = this.getCurrentEquippedItem();
++		int rewindCount = rewindItem == null ? 0 : rewindItem.stackSize;
++		try {
++			if(!var1.interact(this)) {
++				ItemStack var2 = this.getCurrentEquippedItem();
++				if(var2 != null && var1 instanceof EntityLiving) {
++					var2.useItemOnEntity((EntityLiving)var1);
++					if(var2.stackSize <= 0) {
++						var2.func_577_a(this);
++						this.destroyCurrentEquippedItem();
++					}
+ 				}
+-			}
+ 
++			}
++		} finally {
++			if(this.rewindMode() == RewindGameMode.CREATIVE && rewindItem != null) {
++				rewindItem.stackSize = rewindCount;
++				this.inventory.mainInventory[this.inventory.currentItem] = rewindItem;
++			}
+ 		}
+ 	}
+ 
+@@ -466,6 +559,7 @@
+ 	}
+ 
+ 	public void attackTargetEntityWithCurrentItem(Entity var1) {
++		if(this.noClip || RewindGameMode.isSpectator(var1)) return;
+ 		int var2 = this.inventory.getDamageVsEntity(var1);
+ 		if(var2 > 0) {
+ 			if(this.motionY < 0.0D) {
+@@ -506,7 +600,7 @@
+ 	}
+ 
+ 	public boolean isEntityInsideOpaqueBlock() {
+-		return !this.sleeping && super.isEntityInsideOpaqueBlock();
++		return !this.noClip && !this.sleeping && super.isEntityInsideOpaqueBlock();
+ 	}
+ 
+ 	public EnumStatus goToSleep(int var1, int var2, int var3) {
+@@ -672,6 +766,11 @@
+ 	}
+ 
+ 	public void moveEntityWithHeading(float var1, float var2) {
++		if(this.rewindIsFlying()) {
++			this.motionX = this.motionY = this.motionZ = 0.0D;
++			this.fallDistance = 0.0F;
++			return;
++		}
+ 		double var3 = this.posX;
+ 		double var5 = this.posY;
+ 		double var7 = this.posZ;
+@@ -733,6 +832,7 @@
+ 	}
+ 
+ 	protected void fall(float var1) {
++		if(this.rewindMode() != RewindGameMode.SURVIVAL) return;
+ 		if(var1 >= 2.0F) {
+ 			this.addStat(StatList.field_25111_m, (int)Math.round((double)var1 * 100.0D));
+ 		}
+@@ -748,6 +848,7 @@
+ 	}
+ 
+ 	public void setInPortal() {
++		if(this.noClip) return;
+ 		if(this.timeUntilPortal > 0) {
+ 			this.timeUntilPortal = 10;
+ 		} else {

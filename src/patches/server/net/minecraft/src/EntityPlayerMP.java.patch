@@ -8,3 +8,11 @@
  		this.itemInWorldManager.func_328_a();
  		--this.ticksOfInvuln;
  		this.currentCraftingInventory.updateCraftingMatrix();
+@@ -87,6 +88,7 @@
+ 	}
+ 
+ 	public boolean attackEntityFrom(Entity var1, int var2) {
++		if(this.rewindMode() != RewindGameMode.SURVIVAL) return false;
+ 		if(this.ticksOfInvuln > 0) {
+ 			return false;
+ 		} else {

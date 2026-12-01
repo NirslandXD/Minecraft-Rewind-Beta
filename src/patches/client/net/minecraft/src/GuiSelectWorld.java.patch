@@ -1,0 +1,11 @@
+--- a/net/minecraft/src/GuiSelectWorld.java
++++ b/net/minecraft/src/GuiSelectWorld.java
+@@ -85,7 +85,7 @@
+ 			} else if(var1.id == 1) {
+ 				this.selectWorld(this.selectedWorld);
+ 			} else if(var1.id == 3) {
+-				this.mc.displayGuiScreen(new GuiCreateWorld(this));
++				this.mc.displayGuiScreen(new GuiRewindCreateWorld(this));
+ 			} else if(var1.id == 6) {
+ 				this.mc.displayGuiScreen(new GuiRenameWorld(this, this.getSaveFileName(this.selectedWorld)));
+ 			} else if(var1.id == 0) {

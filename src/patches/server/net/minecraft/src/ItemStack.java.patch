@@ -1,0 +1,24 @@
+--- a/net/minecraft/src/ItemStack.java
++++ b/net/minecraft/src/ItemStack.java
+@@ -79,6 +79,13 @@
+ 		this.itemID = var1.getShort("id");
+ 		this.stackSize = var1.getByte("Count");
+ 		this.itemDamage = var1.getShort("Damage");
++		// Slot 556 was the Lapis Sword in earlier Rewind saves.
++		if(this.itemID == 556) {
++			this.itemID = Item.swordSteel.shiftedIndex;
++			int oldDurability = EnumToolMaterial.LAPIS.getMaxUses();
++			int oldDamage = Math.max(0, Math.min(this.itemDamage, oldDurability));
++			this.itemDamage = oldDamage * Item.swordSteel.getMaxDamage() / oldDurability;
++		}
+ 	}
+ 
+ 	public int getMaxStackSize() {
+@@ -118,6 +125,7 @@
+ 	}
+ 
+ 	public void damageItem(int var1, Entity var2) {
++		if(var2 instanceof EntityPlayer && ((EntityPlayer)var2).rewindMode() != RewindGameMode.SURVIVAL) return;
+ 		if(this.isItemStackDamageable()) {
+ 			this.itemDamage += var1;
+ 			if(this.itemDamage > this.getMaxDamage()) {

@@ -1,53 +1,21 @@
 --- a/net/minecraft/src/RenderEngine.java
 +++ b/net/minecraft/src/RenderEngine.java
-@@ -116,11 +116,12 @@
- 					this.setupTexture(this.readTextureImage(var2.getResourceAsStream(var1.substring(6))), var6);
- 					this.blurTexture = false;
- 				} else {
--					InputStream var7 = var2.getResourceAsStream(var1);
-+					InputStream var7 = var2.getResourceAsStream(RewindAtlasArt.POISON_HEARTS.equals(var1) ? "/gui/icons.png" : var1);
+@@ -120,7 +120,8 @@
  					if(var7 == null) {
  						this.setupTexture(this.missingTextureImage, var6);
  					} else {
 -						this.setupTexture(this.readTextureImage(var7), var6);
 +						BufferedImage image = this.readTextureImage(var7);
-+						this.setupTexture(this.rewindTexture(var1, image, var2), var6);
++						this.setupTexture(RewindAtlasArt.addToAtlas(var1, image), var6);
  					}
  				}
  
-@@ -216,6 +217,9 @@
- 			var6[var7 * 4 + 3] = (byte)var8;
- 		}
- 
-+		if(this.imageData.capacity() < var6.length) {
-+			this.imageData = GLAllocation.createDirectByteBuffer(var6.length);
-+		}
- 		this.imageData.clear();
- 		this.imageData.put(var6);
- 		this.imageData.position(0).limit(var6.length);
-@@ -488,11 +492,11 @@
- 					this.blurTexture = true;
- 					var4 = this.readTextureImage(var1.getResourceAsStream(var9.substring(6)));
- 				} else {
--					var4 = this.readTextureImage(var1.getResourceAsStream(var9));
-+					var4 = this.readTextureImage(var1.getResourceAsStream(RewindAtlasArt.POISON_HEARTS.equals(var9) ? "/gui/icons.png" : var9));
+@@ -492,7 +493,7 @@
  				}
  
  				int var5 = ((Integer)this.textureMap.get(var9)).intValue();
 -				this.setupTexture(var4, var5);
-+				this.setupTexture(this.rewindTexture(var9, var4, var1), var5);
++				this.setupTexture(RewindAtlasArt.addToAtlas(var9, var4), var5);
  				this.blurTexture = false;
  				this.clampTexture = false;
  			} catch (IOException var7) {
-@@ -526,6 +530,11 @@
- 			}
- 		}
- 
-+	}
-+
-+	private BufferedImage rewindTexture(String name, BufferedImage image, TexturePackBase pack) {
-+		return RewindAtlasArt.POISON_HEARTS.equals(name)
-+			? RewindAtlasArt.poisonHearts(image) : RewindAtlasArt.addToAtlas(name, image, pack);
- 	}
- 
- 	private BufferedImage readTextureImage(InputStream var1) throws IOException {

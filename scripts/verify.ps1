@@ -9,6 +9,13 @@ Invoke-PatchTool verify-lock $script:LockFile
 
 Write-Host "[2/5] Verifying built replacement JAR structures & Java 8 bytecode..."
 Invoke-PatchTool verify-jar "client" "build\minecraft.jar" "jars\minecraft.jar"
+Push-Location $script:RepoRoot
+try {
+    & $script:JavaExe tools/NativeBuilder.java verify build/minecraft.jar
+    if ($LASTEXITCODE -ne 0) { throw "Windows native verification failed" }
+} finally {
+    Pop-Location
+}
 Invoke-PatchTool verify-jar "server" "build\minecraft_server.jar" "jars\minecraft_server.jar"
 
 Write-Host "[3/5] Verifying client classloading & Prism Launcher entrypoints..."

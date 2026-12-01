@@ -1,0 +1,89 @@
+--- a/net/minecraft/src/EntityPlayerSP.java
++++ b/net/minecraft/src/EntityPlayerSP.java
+@@ -9,6 +9,9 @@
+ 	private MouseFilter field_21904_bK = new MouseFilter();
+ 	private MouseFilter field_21902_bL = new MouseFilter();
+ 
++	private int rewindJumpTapTicks;
++	private boolean rewindWasJumping;
++
+ 	public EntityPlayerSP(Minecraft var1, World var2, Session var3, int var4) {
+ 		super(var2);
+ 		this.mc = var1;
+@@ -76,7 +79,26 @@
+ 		}
+ 
+ 		this.movementInput.updatePlayerMoveState(this);
+-		if(this.movementInput.sneak && this.ySize < 0.2F) {
++		boolean following = this.mc.rewindModes.tickCamera(this, this.movementInput.sneak);
++		if(this.rewindJumpTapTicks > 0) {
++			--this.rewindJumpTapTicks;
++		}
++		if(this.rewindMode() == RewindGameMode.CREATIVE && this.movementInput.jump && !this.rewindWasJumping
++				&& this.ridingEntity == null && !this.sleeping && this.mc.currentScreen == null) {
++			if(this.rewindJumpTapTicks > 0) {
++				this.rewindJumpTapTicks = 0;
++				this.mc.rewindModes.toggleCreativeFlight(this);
++			} else {
++				this.rewindJumpTapTicks = 7;
++			}
++		}
++		this.rewindWasJumping = this.movementInput.jump;
++		if(following) {
++			this.prevPosX = this.posX;
++			this.prevPosY = this.posY;
++			this.prevPosZ = this.posZ;
++		}
++		if(this.movementInput.sneak && !this.rewindIsFlying() && this.ySize < 0.2F) {
+ 			this.ySize = 0.2F;
+ 		}
+ 
+@@ -87,6 +109,27 @@
+ 		super.onLivingUpdate();
+ 	}
+ 
++	public void moveEntityWithHeading(float strafe, float forward) {
++		if(!this.rewindIsFlying() || this.sleeping || this.ridingEntity != null) {
++			super.moveEntityWithHeading(strafe, forward);
++			return;
++		}
++		this.motionX = this.motionY = this.motionZ = 0.0D;
++		this.fallDistance = 0.0F;
++		if(this.mc.rewindModes.hasCameraTarget() || this.mc.currentScreen != null) {
++			return;
++		}
++		float speed = this.mc.rewindModes.horizontalFlightSpeed(this.mc.rewindModes.creativeSprintDown(this.movementInput.rewindSprint));
++		this.moveFlying(strafe / 0.98F, forward / 0.98F, speed);
++		double verticalSpeed = this.mc.rewindModes.verticalFlightSpeed();
++		double vertical = (this.movementInput.jump ? verticalSpeed : 0.0D) - (this.movementInput.sneak ? verticalSpeed : 0.0D);
++		if((this.posY > 256.0D && vertical > 0.0D) || (this.posY < -48.0D && vertical < 0.0D)) {
++			vertical = 0.0D;
++		}
++		this.moveEntity(this.motionX, vertical, this.motionZ);
++		this.motionX = this.motionY = this.motionZ = 0.0D;
++	}
++
+ 	public void resetPlayerKeyState() {
+ 		this.movementInput.resetKeyState();
+ 	}
+@@ -139,10 +182,11 @@
+ 	}
+ 
+ 	public void sendChatMessage(String var1) {
++		this.mc.rewindModes.handleLocalCommand(var1);
+ 	}
+ 
+ 	public boolean isSneaking() {
+-		return this.movementInput.sneak && !this.sleeping;
++		return this.movementInput.sneak && !this.sleeping && !this.rewindIsFlying();
+ 	}
+ 
+ 	public void setHealth(int var1) {
+@@ -196,6 +240,7 @@
+ 	}
+ 
+ 	protected boolean pushOutOfBlocks(double var1, double var3, double var5) {
++		if(this.noClip) return false;
+ 		int var7 = MathHelper.floor_double(var1);
+ 		int var8 = MathHelper.floor_double(var3);
+ 		int var9 = MathHelper.floor_double(var5);

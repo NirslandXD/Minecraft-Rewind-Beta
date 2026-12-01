@@ -17,7 +17,7 @@
  		}
  
 -		this.controlList.add(new GuiButton(200, this.width / 2 - 100, this.height / 6 + 168, var1.translateKey("gui.done")));
-+		this.controlList.add(new GuiButton(200, this.width / 2 - 100, this.height / 6 + 164, var1.translateKey("gui.done")));
++		this.controlList.add(new GuiButton(200, this.width / 2 - 100, this.height / 6 + 180, var1.translateKey("gui.done")));
  		this.screenTitle = var1.translateKey("controls.title");
  	}
  
@@ -62,7 +62,7 @@
  			this.drawString(this.fontRenderer, this.options.getKeyBindingDescription(var5), var4 + var5 % 2 * 160 + 70 + 6, this.height / 6 + 24 * (var5 >> 1) + 7, -1);
  		}
  
-+		this.drawCenteredString(this.fontRenderer, "! marks a conflict. Esc clears a selected binding.", this.width / 2, this.height / 6 + 149, 10526880);
++		this.drawCenteredString(this.fontRenderer, "! marks a conflict. Esc clears a selected binding.", this.width / 2, this.height / 6 + 166, 10526880);
  		super.drawScreen(var1, var2, var3);
  	}
  }

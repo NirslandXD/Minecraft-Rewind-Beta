@@ -1,0 +1,15 @@
+--- a/net/minecraft/src/EntityTrackerEntry.java
++++ b/net/minecraft/src/EntityTrackerEntry.java
+@@ -159,6 +159,12 @@
+ 	}
+ 
+ 	public void updatePlayerEntity(EntityPlayerMP var1) {
++		if(RewindGameMode.isSpectator(this.trackedEntity)) {
++			if(this.trackedPlayers.remove(var1)) {
++				var1.playerNetServerHandler.sendPacket(new Packet29DestroyEntity(this.trackedEntity.entityId));
++			}
++			return;
++		}
+ 		if(var1 != this.trackedEntity) {
+ 			double var2 = var1.posX - (double)(this.encodedPosX / 32);
+ 			double var4 = var1.posZ - (double)(this.encodedPosZ / 32);

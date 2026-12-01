@@ -46,13 +46,10 @@ class ImportPackArt {
                     || !Files.isRegularFile(jar.getPath("/RewindAtlasArt.class"))) {
                 throw new IOException("Expected a built Rewind client JAR");
             }
-            Path textures = jar.getPath("/rewind/textures");
+            Path art = jar.getPath("/rewind");
+            Files.createDirectories(art);
             for(Map.Entry<String, byte[]> sprite : sprites.entrySet()) {
-                String name = sprite.getKey();
-                boolean item = name.equals("rotten_flesh.png") || name.startsWith("lapis_");
-                Path directory = textures.resolve(item ? "item" : "block");
-                Files.createDirectories(directory);
-                Files.write(directory.resolve(name), sprite.getValue());
+                Files.write(art.resolve(sprite.getKey()), sprite.getValue());
             }
         }
 

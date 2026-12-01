@@ -1,6 +1,39 @@
 --- a/net/minecraft/client/Minecraft.java
 +++ b/net/minecraft/client/Minecraft.java
-@@ -157,6 +157,7 @@
+@@ -64,6 +64,10 @@
+ import net.minecraft.src.RenderBlocks;
+ import net.minecraft.src.RenderEngine;
+ import net.minecraft.src.RenderGlobal;
++import net.minecraft.src.GuiRewindCreative;
++import net.minecraft.src.RewindClientModes;
++import net.minecraft.src.RewindGameMode;
++import net.minecraft.src.RewindPickBlock;
+ import net.minecraft.src.RenderManager;
+ import net.minecraft.src.SaveConverterMcRegion;
+ import net.minecraft.src.ScaledResolution;
+@@ -94,12 +98,12 @@
+ import net.minecraft.src.WorldProvider;
+ import net.minecraft.src.WorldRenderer;
+ import org.lwjgl.LWJGLException;
+-import org.lwjgl.input.Controllers;
+ import org.lwjgl.input.Keyboard;
+ import org.lwjgl.input.Mouse;
+ import org.lwjgl.opengl.Display;
+ import org.lwjgl.opengl.DisplayMode;
+ import org.lwjgl.opengl.GL11;
++import org.lwjgl.opengl.PixelFormat;
+ import org.lwjgl.util.glu.GLU;
+ 
+ public abstract class Minecraft implements Runnable {
+@@ -115,6 +119,7 @@
+ 	public World theWorld;
+ 	public RenderGlobal renderGlobal;
+ 	public EntityPlayerSP thePlayer;
++	public final RewindClientModes rewindModes = new RewindClientModes(this);
+ 	public EntityLiving renderViewEntity;
+ 	public EffectRenderer effectRenderer;
+ 	public Session session = null;
+@@ -157,6 +162,7 @@
  	public volatile boolean running = true;
  	public String debug = "";
  	boolean isTakingScreenshot = false;
@@ -8,7 +41,74 @@
  	long prevFrameTime = -1L;
  	public boolean inGameHasFocus = false;
  	private int mouseTicksRan = 0;
-@@ -565,19 +566,21 @@
+@@ -219,9 +225,15 @@
+ 		}
+ 
+ 		Display.setTitle("Minecraft Minecraft Beta 1.7.3");
++		this.mcDataDir = getMinecraftDir();
++		this.gameSettings = new GameSettings(this, this.mcDataDir);
+ 
+ 		try {
+-			Display.create();
++			if(this.gameSettings.rewindDepthPrecision) {
++				Display.create(new PixelFormat().withDepthBits(24));
++			} else {
++				Display.create();
++			}
+ 		} catch (LWJGLException var6) {
+ 			var6.printStackTrace();
+ 
+@@ -233,9 +245,7 @@
+ 			Display.create();
+ 		}
+ 
+-		this.mcDataDir = getMinecraftDir();
+ 		this.saveLoader = new SaveConverterMcRegion(new File(this.mcDataDir, "saves"));
+-		this.gameSettings = new GameSettings(this, this.mcDataDir);
+ 		this.texturePackList = new TexturePackList(this, this.mcDataDir);
+ 		this.renderEngine = new RenderEngine(this.texturePackList, this.gameSettings);
+ 		this.fontRenderer = new FontRenderer(this.gameSettings, "/font/default.png", this.renderEngine);
+@@ -251,12 +261,6 @@
+ 		Mouse.create();
+ 		this.mouseHelper = new MouseHelper(this.mcCanvas);
+ 
+-		try {
+-			Controllers.create();
+-		} catch (Exception var4) {
+-			var4.printStackTrace();
+-		}
+-
+ 		this.checkGLError("Pre startup");
+ 		GL11.glEnable(GL11.GL_TEXTURE_2D);
+ 		GL11.glShadeModel(GL11.GL_SMOOTH);
+@@ -282,7 +286,7 @@
+ 		this.renderEngine.registerTextureFX(new TextureFlamesFX(0));
+ 		this.renderEngine.registerTextureFX(new TextureFlamesFX(1));
+ 		this.renderGlobal = new RenderGlobal(this, this.renderEngine);
+-		GL11.glViewport(0, 0, this.displayWidth, this.displayHeight);
++		EntityRenderer.setDisplayViewport(this.displayWidth, this.displayHeight);
+ 		this.effectRenderer = new EffectRenderer(this.theWorld, this.renderEngine);
+ 
+ 		try {
+@@ -310,7 +314,7 @@
+ 		GL11.glMatrixMode(GL11.GL_MODELVIEW);
+ 		GL11.glLoadIdentity();
+ 		GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
+-		GL11.glViewport(0, 0, this.displayWidth, this.displayHeight);
++		EntityRenderer.setDisplayViewport(this.displayWidth, this.displayHeight);
+ 		GL11.glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+ 		Tessellator var2 = Tessellator.instance;
+ 		GL11.glDisable(GL11.GL_LIGHTING);
+@@ -494,6 +498,8 @@
+ 			return;
+ 		}
+ 
++		long rewindMmcss = net.minecraft.rewind.nativewin.GameThreadScheduling.register(
++			this.gameSettings.rewindWindowsMmcss, this.mcDataDir.toPath());
+ 		try {
+ 			long var1 = System.currentTimeMillis();
+ 			int var3 = 0;
+@@ -565,19 +571,21 @@
  						Thread.sleep(10L);
  					}
  
@@ -33,7 +133,20 @@
  					if(this.mcCanvas != null && !this.fullscreen && (this.mcCanvas.getWidth() != this.displayWidth || this.mcCanvas.getHeight() != this.displayHeight)) {
  						this.displayWidth = this.mcCanvas.getWidth();
  						this.displayHeight = this.mcCanvas.getHeight();
-@@ -645,10 +648,13 @@
+@@ -616,7 +624,11 @@
+ 			var21.printStackTrace();
+ 			this.onMinecraftCrash(new UnexpectedThrowable("Unexpected error", var21));
+ 		} finally {
+-			this.shutdownMinecraftApplet();
++			try {
++				net.minecraft.rewind.nativewin.GameThreadScheduling.revert(rewindMmcss);
++			} finally {
++				this.shutdownMinecraftApplet();
++			}
+ 		}
+ 
+ 	}
+@@ -645,10 +657,13 @@
  	}
  
  	private void screenshotListener() {
@@ -49,7 +162,7 @@
  			}
  		} else {
  			this.isTakingScreenshot = false;
-@@ -656,6 +662,16 @@
+@@ -656,6 +671,16 @@
  
  	}
  
@@ -66,18 +179,181 @@
  	private void displayDebugInfo(long var1) {
  		long var3 = 16666666L;
  		if(this.prevFrameTime == -1L) {
-@@ -1029,6 +1045,10 @@
+@@ -765,6 +790,7 @@
+ 	}
+ 
+ 	private void func_6254_a(int var1, boolean var2) {
++		if(RewindGameMode.isSpectator(this.thePlayer)) return;
+ 		if(!this.playerController.field_1064_b) {
+ 			if(!var2) {
+ 				this.leftClickCounter = 0;
+@@ -786,6 +812,12 @@
+ 	}
+ 
+ 	private void clickMouse(int var1) {
++		if(RewindGameMode.isSpectator(this.thePlayer)) {
++			if(var1 == 0) {
++				this.rewindModes.selectCamera(this.objectMouseOver);
++			}
++			return;
++		}
+ 		if(var1 != 0 || this.leftClickCounter <= 0) {
+ 			if(var1 == 0) {
+ 				this.thePlayer.swingItem();
+@@ -906,23 +938,18 @@
+ 	}
+ 
+ 	private void clickMiddleMouseButton() {
+-		if(this.objectMouseOver != null) {
+-			int var1 = this.theWorld.getBlockId(this.objectMouseOver.blockX, this.objectMouseOver.blockY, this.objectMouseOver.blockZ);
+-			if(var1 == Block.grass.blockID) {
+-				var1 = Block.dirt.blockID;
+-			}
+-
+-			if(var1 == Block.stairDouble.blockID) {
+-				var1 = Block.stairSingle.blockID;
+-			}
+-
+-			if(var1 == Block.bedrock.blockID) {
+-				var1 = Block.stone.blockID;
+-			}
+-
+-			this.thePlayer.inventory.setCurrentItem(var1, this.playerController instanceof PlayerControllerTest);
++		if(this.objectMouseOver != null && this.objectMouseOver.typeOfHit == EnumMovingObjectType.TILE) {
++			int x = this.objectMouseOver.blockX;
++			int y = this.objectMouseOver.blockY;
++			int z = this.objectMouseOver.blockZ;
++			if(this.thePlayer.rewindMode() == RewindGameMode.CREATIVE) {
++				this.rewindModes.pickCreativeBlock(this.objectMouseOver);
++				return;
++			}
++			if(RewindGameMode.isSpectator(this.thePlayer)) return;
++			RewindPickBlock.select(this.thePlayer.inventory, this.theWorld.getBlockId(x, y, z),
++				this.theWorld.getBlockMetadata(x, y, z));
+ 		}
+-
+ 	}
+ 
+ 	private void func_28001_B() {
+@@ -1013,7 +1040,8 @@
+ 											}
+ 
+ 											this.thePlayer.handleKeyPress(Keyboard.getEventKey(), Keyboard.getEventKeyState());
+-										} while(!Keyboard.getEventKeyState());
++										} while((this.currentScreen == null && this.rewindModes.handleDebugKey(Keyboard.getEventKey(), Keyboard.getEventKeyState()))
++												|| !Keyboard.getEventKeyState());
+ 
+ 										if(Keyboard.getEventKey() == Keyboard.KEY_F11) {
+ 											this.toggleFullscreen();
+@@ -1029,15 +1057,15 @@
  													this.forceReload();
  												}
  
-+												if(Keyboard.getEventKey() != Keyboard.KEY_NONE && Keyboard.getEventKey() == this.gameSettings.keyBindScreenshotMode.keyCode) {
++												if(this.gameSettings.keyBindScreenshotMode.matches(Keyboard.getEventKey())) {
 +													this.toggleScreenshotMode();
 +												}
 +
  												if(Keyboard.getEventKey() == Keyboard.KEY_F1) {
  													this.gameSettings.hideGUI = !this.gameSettings.hideGUI;
  												}
-@@ -1264,6 +1284,9 @@
+ 
+-												if(Keyboard.getEventKey() == Keyboard.KEY_F3) {
+-													this.gameSettings.showDebugInfo = !this.gameSettings.showDebugInfo;
+-												}
+-
+-												if(Keyboard.getEventKey() == Keyboard.KEY_F5) {
++												if(Keyboard.getEventKey() == Keyboard.KEY_F5 && !this.rewindModes.hasCameraTarget()) {
+ 													this.gameSettings.thirdPersonView = !this.gameSettings.thirdPersonView;
+ 												}
+ 
+@@ -1045,27 +1073,31 @@
+ 													this.gameSettings.smoothCamera = !this.gameSettings.smoothCamera;
+ 												}
+ 
+-												if(Keyboard.getEventKey() == this.gameSettings.keyBindInventory.keyCode) {
+-													this.displayGuiScreen(new GuiInventory(this.thePlayer));
++												if(this.gameSettings.keyBindInventory.matches(Keyboard.getEventKey()) && !RewindGameMode.isSpectator(this.thePlayer)) {
++													if(this.thePlayer.rewindMode() == RewindGameMode.CREATIVE && !this.rewindModes.sneakKeyDown()) {
++														this.displayGuiScreen(new GuiRewindCreative(this.thePlayer));
++													} else {
++														this.displayGuiScreen(new GuiInventory(this.thePlayer));
++													}
+ 												}
+ 
+-												if(Keyboard.getEventKey() == this.gameSettings.keyBindDrop.keyCode) {
++												if(this.gameSettings.keyBindDrop.matches(Keyboard.getEventKey())) {
+ 													this.thePlayer.dropCurrentItem();
+ 												}
+ 
+-												if(this.isMultiplayerWorld() && Keyboard.getEventKey() == this.gameSettings.keyBindChat.keyCode) {
++												if(this.gameSettings.keyBindChat.matches(Keyboard.getEventKey())) {
+ 													this.displayGuiScreen(new GuiChat());
+ 												}
+-											}
+-
+-											for(int var6 = 0; var6 < 9; ++var6) {
+-												if(Keyboard.getEventKey() == Keyboard.KEY_1 + var6) {
+-													this.thePlayer.inventory.currentItem = var6;
+-												}
+-											}
+-
+-											if(Keyboard.getEventKey() == this.gameSettings.keyBindToggleFog.keyCode) {
+-												this.gameSettings.setOptionValue(EnumOptions.RENDER_DISTANCE, !Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) && !Keyboard.isKeyDown(Keyboard.KEY_RSHIFT) ? 1 : -1);
++
++												for(int var6 = 0; var6 < 9; ++var6) {
++													if(Keyboard.getEventKey() == Keyboard.KEY_1 + var6 && !RewindGameMode.isSpectator(this.thePlayer)) {
++														this.thePlayer.inventory.currentItem = var6;
++													}
++												}
++
++												if(this.gameSettings.keyBindToggleFog.matches(Keyboard.getEventKey())) {
++													this.gameSettings.setOptionValue(EnumOptions.RENDER_DISTANCE, !Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) && !Keyboard.isKeyDown(Keyboard.KEY_RSHIFT) ? 1 : -1);
++												}
+ 											}
+ 										}
+ 									}
+@@ -1076,7 +1108,7 @@
+ 						} while(var5 > 200L);
+ 
+ 						var3 = Mouse.getEventDWheel();
+-						if(var3 != 0) {
++						if(var3 != 0 && !this.rewindModes.handleScroll(var3)) {
+ 							this.thePlayer.inventory.changeCurrentItem(var3);
+ 							if(this.gameSettings.field_22275_C) {
+ 								if(var3 > 0) {
+@@ -1176,6 +1208,10 @@
+ 	}
+ 
+ 	public void startWorld(String var1, String var2, long var3) {
++		this.startWorld(var1, var2, var3, RewindGameMode.SURVIVAL);
++	}
++
++	public void startWorld(String var1, String var2, long var3, RewindGameMode startingMode) {
+ 		this.changeWorld1((World)null);
+ 		System.gc();
+ 		if(this.saveLoader.isOldMapFormat(var1)) {
+@@ -1187,7 +1223,7 @@
+ 			if(var6.isNewWorld) {
+ 				this.statFileWriter.readStat(StatList.createWorldStat, 1);
+ 				this.statFileWriter.readStat(StatList.startGameStat, 1);
+-				this.changeWorld2(var6, "Generating level");
++				this.changeWorld(var6, "Generating level", null, startingMode);
+ 			} else {
+ 				this.statFileWriter.readStat(StatList.loadWorldStat, 1);
+ 				this.statFileWriter.readStat(StatList.startGameStat, 1);
+@@ -1253,6 +1289,11 @@
+ 	}
+ 
+ 	public void changeWorld(World var1, String var2, EntityPlayer var3) {
++		this.changeWorld(var1, var2, var3, RewindGameMode.SURVIVAL);
++	}
++
++	private void changeWorld(World var1, String var2, EntityPlayer var3, RewindGameMode startingMode) {
++		this.rewindModes.onWorldChange();
+ 		this.statFileWriter.func_27175_b();
+ 		this.statFileWriter.syncStats();
+ 		this.renderViewEntity = null;
+@@ -1264,6 +1305,9 @@
  		}
  
  		this.theWorld = var1;
@@ -87,7 +363,39 @@
  		if(var1 != null) {
  			this.playerController.func_717_a(var1);
  			if(!this.isMultiplayerWorld()) {
-@@ -1516,7 +1539,7 @@
+@@ -1278,11 +1322,15 @@
+ 			}
+ 
+ 			if(!var1.multiplayerWorld) {
++				var1.setAutosaveSeconds(this.gameSettings.rewindAutosaveSeconds);
+ 				this.func_6255_d(var2);
+ 			}
+ 
+ 			if(this.thePlayer == null) {
+ 				this.thePlayer = (EntityPlayerSP)this.playerController.createPlayer(var1);
++				if(var1.isNewWorld && !var1.multiplayerWorld) {
++					this.thePlayer.rewindSetMode(startingMode);
++				}
+ 				this.thePlayer.preparePlayerToSpawn();
+ 				this.playerController.flipPlayer(this.thePlayer);
+ 			}
+@@ -1433,6 +1481,7 @@
+ 
+ 		this.theWorld.setSpawnLocation();
+ 		this.theWorld.updateEntityList();
++		RewindGameMode mode = this.thePlayer == null ? RewindGameMode.SURVIVAL : this.thePlayer.rewindMode();
+ 		int var8 = 0;
+ 		if(this.thePlayer != null) {
+ 			var8 = this.thePlayer.entityId;
+@@ -1441,6 +1490,7 @@
+ 
+ 		this.renderViewEntity = null;
+ 		this.thePlayer = (EntityPlayerSP)this.playerController.createPlayer(this.theWorld);
++		this.thePlayer.rewindSetMode(mode);
+ 		this.thePlayer.dimension = var2;
+ 		this.renderViewEntity = this.thePlayer;
+ 		this.thePlayer.preparePlayerToSpawn();
+@@ -1516,7 +1566,7 @@
  	}
  
  	public static boolean isGuiEnabled() {
@@ -96,7 +404,7 @@
  	}
  
  	public static boolean isFancyGraphicsEnabled() {
-@@ -1528,7 +1551,7 @@
+@@ -1528,7 +1578,7 @@
  	}
  
  	public static boolean isDebugInfoEnabled() {

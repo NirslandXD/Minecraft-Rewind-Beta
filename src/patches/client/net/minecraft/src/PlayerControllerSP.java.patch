@@ -1,19 +1,76 @@
 --- a/net/minecraft/src/PlayerControllerSP.java
 +++ b/net/minecraft/src/PlayerControllerSP.java
-@@ -25,6 +25,7 @@
- 		boolean var7 = super.sendBlockRemoved(var1, var2, var3, var4);
+@@ -20,12 +20,23 @@
+ 	}
+ 
+ 	public boolean sendBlockRemoved(int var1, int var2, int var3, int var4) {
++		if(this.mc.thePlayer.rewindMode() != RewindGameMode.SURVIVAL) {
++			return this.mc.thePlayer.rewindMode() == RewindGameMode.CREATIVE
++					&& this.mc.theWorld.getBlockId(var1, var2, var3) != 0
++					&& super.sendBlockRemoved(var1, var2, var3, var4);
++		}
+ 		int var5 = this.mc.theWorld.getBlockId(var1, var2, var3);
+ 		int var6 = this.mc.theWorld.getBlockMetadata(var1, var2, var3);
+-		boolean var7 = super.sendBlockRemoved(var1, var2, var3, var4);
++		Block block = Block.blocksList[var5];
++		if(block == null) {
++			return false;
++		}
++
  		ItemStack var8 = this.mc.thePlayer.getCurrentEquippedItem();
- 		boolean var9 = this.mc.thePlayer.canHarvestBlock(Block.blocksList[var5]);
-+		boolean silk = var9 && RewindLapisTools.canSilkHarvest(Block.blocksList[var5], var8);
- 		if(var8 != null) {
+-		boolean var9 = this.mc.thePlayer.canHarvestBlock(Block.blocksList[var5]);
+-		if(var8 != null) {
++		boolean var9 = block.canHarvestWith(this.mc.thePlayer, var6);
++		boolean silk = var9 && RewindLapisTools.canSilkHarvest(block, var8);
++		boolean var7 = super.sendBlockRemoved(var1, var2, var3, var4);
++		if(var7 && var8 != null) {
  			var8.onDestroyBlock(var5, var1, var2, var3, this.mc.thePlayer);
  			if(var8.stackSize == 0) {
-@@ -34,7 +35,7 @@
+ 				var8.func_1097_a(this.mc.thePlayer);
+@@ -34,20 +45,24 @@
  		}
  
  		if(var7 && var9) {
 -			Block.blocksList[var5].harvestBlock(this.mc.theWorld, this.mc.thePlayer, var1, var2, var3, var6);
-+			RewindLapisTools.harvest(Block.blocksList[var5], silk, this.mc.theWorld, this.mc.thePlayer, var1, var2, var3, var6);
++			RewindLapisTools.harvest(block, silk, this.mc.theWorld, this.mc.thePlayer, var1, var2, var3, var6);
  		}
  
  		return var7;
+ 	}
+ 
+ 	public void clickBlock(int var1, int var2, int var3, int var4) {
++		if(this.mc.thePlayer.rewindMode() != RewindGameMode.SURVIVAL) {
++			this.sendBlockRemoved(var1, var2, var3, var4);
++			return;
++		}
+ 		this.mc.theWorld.onBlockHit(this.mc.thePlayer, var1, var2, var3, var4);
+ 		int var5 = this.mc.theWorld.getBlockId(var1, var2, var3);
+ 		if(var5 > 0 && this.curBlockDamage == 0.0F) {
+ 			Block.blocksList[var5].onBlockClicked(this.mc.theWorld, var1, var2, var3, this.mc.thePlayer);
+ 		}
+ 
+-		if(var5 > 0 && Block.blocksList[var5].blockStrength(this.mc.thePlayer) >= 1.0F) {
++		if(var5 > 0 && Block.blocksList[var5].blockStrength(this.mc.thePlayer, this.mc.theWorld.getBlockMetadata(var1, var2, var3)) >= 1.0F) {
+ 			this.sendBlockRemoved(var1, var2, var3, var4);
+ 		}
+ 
+@@ -59,6 +74,10 @@
+ 	}
+ 
+ 	public void sendBlockRemoving(int var1, int var2, int var3, int var4) {
++		if(this.mc.thePlayer.rewindMode() != RewindGameMode.SURVIVAL) {
++			this.clickBlock(var1, var2, var3, var4);
++			return;
++		}
+ 		if(this.blockHitWait > 0) {
+ 			--this.blockHitWait;
+ 		} else {
+@@ -69,7 +88,7 @@
+ 				}
+ 
+ 				Block var6 = Block.blocksList[var5];
+-				this.curBlockDamage += var6.blockStrength(this.mc.thePlayer);
++				this.curBlockDamage += var6.blockStrength(this.mc.thePlayer, this.mc.theWorld.getBlockMetadata(var1, var2, var3));
+ 				if(this.field_1069_h % 4.0F == 0.0F && var6 != null) {
+ 					this.mc.sndManager.playSound(var6.stepSound.func_1145_d(), (float)var1 + 0.5F, (float)var2 + 0.5F, (float)var3 + 0.5F, (var6.stepSound.getVolume() + 1.0F) / 8.0F, var6.stepSound.getPitch() * 0.5F);
+ 				}

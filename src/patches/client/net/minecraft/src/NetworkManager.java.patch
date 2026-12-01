@@ -1,0 +1,265 @@
+--- a/net/minecraft/src/NetworkManager.java
++++ b/net/minecraft/src/NetworkManager.java
+@@ -7,7 +7,9 @@
+ import java.net.Socket;
+ import java.net.SocketAddress;
+ import java.net.SocketException;
++import java.util.ArrayDeque;
+ import java.util.ArrayList;
++import java.util.Deque;
+ import java.util.Collections;
+ import java.util.List;
+ 
+@@ -15,30 +17,33 @@
+ 	public static final Object threadSyncObject = new Object();
+ 	public static int numReadThreads;
+ 	public static int numWriteThreads;
+-	private Object sendQueueLock = new Object();
++	private final Object sendQueueLock = new Object();
+ 	private Socket networkSocket;
+ 	private final SocketAddress remoteSocketAddress;
+ 	private DataInputStream socketInputStream;
+-	private DataOutputStream socketOutputStream;
+-	private boolean isRunning = true;
++	private volatile DataOutputStream socketOutputStream;
++	private volatile boolean isRunning = true;
+ 	private List readPackets = Collections.synchronizedList(new ArrayList());
+-	private List dataPackets = Collections.synchronizedList(new ArrayList());
+-	private List chunkDataPackets = Collections.synchronizedList(new ArrayList());
+-	private NetHandler netHandler;
+-	private boolean isServerTerminating = false;
++	private final Deque<Packet> dataPackets = new ArrayDeque<Packet>();
++	private final Deque<Packet> chunkDataPackets = new ArrayDeque<Packet>();
++	private volatile NetHandler netHandler;
++	private volatile boolean isServerTerminating = false;
+ 	private Thread writeThread;
+ 	private Thread readThread;
+-	private boolean isTerminating = false;
++	private volatile boolean isTerminating = false;
+ 	private String terminationReason = "";
+ 	private Object[] field_20101_t;
+ 	private int timeSinceLastRead = 0;
+-	private int sendQueueByteLength = 0;
++	private volatile int sendQueueByteLength = 0;
+ 	public static int[] field_28145_d = new int[256];
+ 	public static int[] field_28144_e = new int[256];
+-	public int chunkDataSendCounter = 0;
+-	private int field_20100_w = 50;
++	public volatile int chunkDataSendCounter = 0;
+ 
+ 	public NetworkManager(Socket var1, String var2, NetHandler var3) throws IOException {
++		this(var1, var2, var3, true);
++	}
++
++	public NetworkManager(Socket var1, String var2, NetHandler var3, boolean tcpNoDelay) throws IOException {
+ 		this.networkSocket = var1;
+ 		this.remoteSocketAddress = var1.getRemoteSocketAddress();
+ 		this.netHandler = var3;
+@@ -50,6 +55,12 @@
+ 			System.err.println(var5.getMessage());
+ 		}
+ 
++		try {
++			var1.setTcpNoDelay(tcpNoDelay);
++		} catch (SocketException error) {
++			System.err.println("Could not configure TCP_NODELAY: " + error.getMessage());
++		}
++
+ 		this.socketInputStream = new DataInputStream(var1.getInputStream());
+ 		this.socketOutputStream = new DataOutputStream(new BufferedOutputStream(var1.getOutputStream(), 5120));
+ 		this.readThread = new NetworkReaderThread(this, var2 + " read thread");
+@@ -58,71 +69,89 @@
+ 		this.writeThread.start();
+ 	}
+ 
+-	public void addToSendQueue(Packet var1) {
+-		if(!this.isServerTerminating) {
+-			Object var2 = this.sendQueueLock;
+-			synchronized(var2) {
+-				this.sendQueueByteLength += var1.getPacketSize() + 1;
+-				if(var1.isChunkDataPacket) {
+-					this.chunkDataPackets.add(var1);
+-				} else {
+-					this.dataPackets.add(var1);
+-				}
+-
++	public void addToSendQueue(Packet packet) {
++		synchronized (this.sendQueueLock) {
++			if (!this.isRunning || this.isServerTerminating) {
++				return;
+ 			}
+-		}
++			this.sendQueueByteLength += packet.getPacketSize() + 1;
++			(packet.isChunkDataPacket ? this.chunkDataPackets : this.dataPackets).addLast(packet);
++			this.sendQueueLock.notifyAll();
++		}
++	}
++
++	private long remainingDelay(Packet packet, long now) {
++		if (packet == null) {
++			return Long.MAX_VALUE;
++		}
++		return this.chunkDataSendCounter <= 0 ? 0L : Math.max(0L, packet.creationTimeMillis + this.chunkDataSendCounter - now);
+ 	}
+ 
+ 	private boolean sendPacket() {
+-		boolean var1 = false;
+-
+ 		try {
+-			int[] var10000;
+-			int var10001;
+-			Packet var2;
+-			Object var3;
+-			if(!this.dataPackets.isEmpty() && (this.chunkDataSendCounter == 0 || System.currentTimeMillis() - ((Packet)this.dataPackets.get(0)).creationTimeMillis >= (long)this.chunkDataSendCounter)) {
+-				var3 = this.sendQueueLock;
+-				synchronized(var3) {
+-					var2 = (Packet)this.dataPackets.remove(0);
+-					this.sendQueueByteLength -= var2.getPacketSize() + 1;
+-				}
+-
+-				Packet.writePacket(var2, this.socketOutputStream);
+-				var10000 = field_28144_e;
+-				var10001 = var2.getPacketId();
+-				var10000[var10001] += var2.getPacketSize() + 1;
+-				var1 = true;
+-			}
+-
+-			if(this.field_20100_w-- <= 0 && !this.chunkDataPackets.isEmpty() && (this.chunkDataSendCounter == 0 || System.currentTimeMillis() - ((Packet)this.chunkDataPackets.get(0)).creationTimeMillis >= (long)this.chunkDataSendCounter)) {
+-				var3 = this.sendQueueLock;
+-				synchronized(var3) {
+-					var2 = (Packet)this.chunkDataPackets.remove(0);
+-					this.sendQueueByteLength -= var2.getPacketSize() + 1;
+-				}
+-
+-				Packet.writePacket(var2, this.socketOutputStream);
+-				var10000 = field_28144_e;
+-				var10001 = var2.getPacketId();
+-				var10000[var10001] += var2.getPacketSize() + 1;
+-				this.field_20100_w = 0;
+-				var1 = true;
+-			}
+-
+-			return var1;
+-		} catch (Exception var8) {
+-			if(!this.isTerminating) {
+-				this.onNetworkError(var8);
+-			}
+-
++			Packet regular;
++			Packet chunk;
++			synchronized (this.sendQueueLock) {
++				long now = System.currentTimeMillis();
++				regular = this.removeReadyPacket(this.dataPackets, now);
++				chunk = this.removeReadyPacket(this.chunkDataPackets, now);
++			}
++			DataOutputStream output = this.socketOutputStream;
++			if (output == null) {
++				return false;
++			}
++			this.writeQueuedPacket(regular, output);
++			this.writeQueuedPacket(chunk, output);
++			return regular != null || chunk != null;
++		} catch (IOException error) {
++			if (!this.isTerminating) {
++				this.onNetworkError(error);
++			}
+ 			return false;
++		}
++	}
++
++	private Packet removeReadyPacket(Deque<Packet> queue, long now) {
++		if (this.remainingDelay(queue.peekFirst(), now) != 0L) {
++			return null;
++		}
++		Packet packet = queue.removeFirst();
++		this.sendQueueByteLength -= packet.getPacketSize() + 1;
++		return packet;
++	}
++
++	private void writeQueuedPacket(Packet packet, DataOutputStream output) throws IOException {
++		if (packet != null) {
++			Packet.writePacket(packet, output);
++			field_28144_e[packet.getPacketId()] += packet.getPacketSize() + 1;
++		}
++	}
++
++	void rewindFlushOutput() throws IOException {
++		DataOutputStream output = this.socketOutputStream;
++		if (output != null) {
++			output.flush();
++		}
++	}
++
++	void rewindWaitForPackets() throws InterruptedException {
++		synchronized (this.sendQueueLock) {
++			while (this.isRunning) {
++				long now = System.currentTimeMillis();
++				long delay = Math.min(this.remainingDelay(this.dataPackets.peekFirst(), now),
++						this.remainingDelay(this.chunkDataPackets.peekFirst(), now));
++				if (delay == 0L) {
++					return;
++				}
++				this.sendQueueLock.wait(delay == Long.MAX_VALUE ? 0L : delay);
++			}
+ 		}
+ 	}
+ 
+ 	public void wakeThreads() {
+-		this.readThread.interrupt();
+-		this.writeThread.interrupt();
++		synchronized (this.sendQueueLock) {
++			this.sendQueueLock.notifyAll();
++		}
+ 	}
+ 
+ 	private boolean readPacket() {
+@@ -156,31 +185,19 @@
+ 	}
+ 
+ 	public void networkShutdown(String var1, Object... var2) {
+-		if(this.isRunning) {
+-			this.isTerminating = true;
++		synchronized (this.sendQueueLock) {
++			if (!this.isRunning) {
++				return;
++			}
+ 			this.terminationReason = var1;
+ 			this.field_20101_t = var2;
+-			(new NetworkMasterThread(this)).start();
++			this.isTerminating = true;
+ 			this.isRunning = false;
+-
+-			try {
+-				this.socketInputStream.close();
+-				this.socketInputStream = null;
+-			} catch (Throwable var6) {
+-			}
+-
+-			try {
+-				this.socketOutputStream.close();
+-				this.socketOutputStream = null;
+-			} catch (Throwable var5) {
+-			}
+-
+-			try {
+-				this.networkSocket.close();
+-				this.networkSocket = null;
+-			} catch (Throwable var4) {
+-			}
+-
++			this.sendQueueLock.notifyAll();
++		}
++		try {
++			this.networkSocket.close();
++		} catch (IOException ignored) {
+ 		}
+ 	}
+ 
+@@ -204,7 +221,6 @@
+ 			var2.processPacket(this.netHandler);
+ 		}
+ 
+-		this.wakeThreads();
+ 		if(this.isTerminating && this.readPackets.isEmpty()) {
+ 			this.netHandler.handleErrorMessage(this.terminationReason, this.field_20101_t);
+ 		}

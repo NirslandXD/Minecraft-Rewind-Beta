@@ -1,0 +1,46 @@
+--- a/net/minecraft/src/EntityBoat.java
++++ b/net/minecraft/src/EntityBoat.java
+@@ -99,13 +99,21 @@
+ 		return !this.isDead;
+ 	}
+ 
++	float rewindTargetYaw() {
++		return this.field_9394_d > 0 ? (float)this.field_9390_h : this.rotationYaw;
++	}
++
++	float rewindTargetPitch() {
++		return this.field_9394_d > 0 ? (float)this.field_9389_i : this.rotationPitch;
++	}
++
+ 	public void setPositionAndRotation2(double var1, double var3, double var5, float var7, float var8, int var9) {
+ 		this.field_9393_e = var1;
+ 		this.field_9392_f = var3;
+ 		this.field_9391_g = var5;
+ 		this.field_9390_h = (double)var7;
+ 		this.field_9389_i = (double)var8;
+-		this.field_9394_d = var9 + 4;
++		this.field_9394_d = var9;
+ 		this.motionX = this.field_9388_j;
+ 		this.motionY = this.field_9387_k;
+ 		this.motionZ = this.field_9386_l;
+@@ -164,20 +172,6 @@
+ 				--this.field_9394_d;
+ 				this.setPosition(var21, var6, var8);
+ 				this.setRotation(this.rotationYaw, this.rotationPitch);
+-			} else {
+-				var21 = this.posX + this.motionX;
+-				var6 = this.posY + this.motionY;
+-				var8 = this.posZ + this.motionZ;
+-				this.setPosition(var21, var6, var8);
+-				if(this.onGround) {
+-					this.motionX *= 0.5D;
+-					this.motionY *= 0.5D;
+-					this.motionZ *= 0.5D;
+-				}
+-
+-				this.motionX *= (double)0.99F;
+-				this.motionY *= (double)0.95F;
+-				this.motionZ *= (double)0.99F;
+ 			}
+ 
+ 		} else {

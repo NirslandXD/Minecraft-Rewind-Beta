@@ -1,0 +1,20 @@
+--- a/net/minecraft/src/ItemSlab.java
++++ b/net/minecraft/src/ItemSlab.java
+@@ -8,14 +8,14 @@
+ 	}
+ 
+ 	public int getIconFromDamage(int var1) {
+-		return Block.stairSingle.getBlockTextureFromSideAndMetadata(2, var1);
++		return Block.stairSingle.getBlockTextureFromSideAndMetadata(2, BlockStep.validSlabVariant(var1));
+ 	}
+ 
+ 	public int getPlacedBlockMetadata(int var1) {
+-		return var1;
++		return BlockStep.validSlabVariant(var1);
+ 	}
+ 
+ 	public String getItemNameIS(ItemStack var1) {
+-		return super.getItemName() + "." + BlockStep.field_22037_a[var1.getItemDamage()];
++		return super.getItemName() + "." + BlockStep.field_22037_a[BlockStep.validSlabVariant(var1.getItemDamage())];
+ 	}
+ }

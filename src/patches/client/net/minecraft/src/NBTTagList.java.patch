@@ -1,0 +1,18 @@
+--- a/net/minecraft/src/NBTTagList.java
++++ b/net/minecraft/src/NBTTagList.java
+@@ -29,11 +29,14 @@
+ 	void readTagContents(DataInput var1) throws IOException {
+ 		this.tagType = var1.readByte();
+ 		int var2 = var1.readInt();
++		if (var2 < 0 || var2 > 0 && (this.tagType <= 0 || this.tagType > 10)) {
++			throw new IOException("Invalid NBT list type or length");
++		}
+ 		this.tagList = new ArrayList();
+ 
+ 		for(int var3 = 0; var3 < var2; ++var3) {
+ 			NBTBase var4 = NBTBase.createTagOfType(this.tagType);
+-			var4.readTagContents(var1);
++			NBTBase.rewindReadPayload(var4, var1);
+ 			this.tagList.add(var4);
+ 		}
+ 

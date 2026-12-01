@@ -1,0 +1,12 @@
+--- a/net/minecraft/src/SaveConverterMcRegion.java
++++ b/net/minecraft/src/SaveConverterMcRegion.java
+@@ -38,7 +38,8 @@
+ 						var10 = var7;
+ 					}
+ 
+-					var1.add(new SaveFormatComparator(var7, var10, var8.getLastTimePlayed(), var8.getSizeOnDisk(), var9));
++					var1.add(new SaveFormatComparator(var7, var10, var8.getLastTimePlayed(), var8.getSizeOnDisk(), var9,
++							RewindGameMode.fromPlayerData(var8.getPlayerNBTTagCompound())));
+ 				}
+ 			}
+ 		}

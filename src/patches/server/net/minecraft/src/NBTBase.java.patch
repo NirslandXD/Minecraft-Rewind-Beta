@@ -1,0 +1,77 @@
+--- a/net/minecraft/src/NBTBase.java
++++ b/net/minecraft/src/NBTBase.java
+@@ -6,6 +6,12 @@
+ 
+ public abstract class NBTBase {
+ 	private String key = null;
++	private static final ThreadLocal<ReadBudget> REWIND_READ_BUDGET = new ThreadLocal<ReadBudget>();
++
++	private static final class ReadBudget {
++		int depth;
++		long remaining = 64L * 1024L * 1024L;
++	}
+ 
+ 	abstract void writeTagContents(DataOutput var1) throws IOException;
+ 
+@@ -22,16 +28,51 @@
+ 		return this;
+ 	}
+ 
+-	public static NBTBase readTag(DataInput var0) throws IOException {
+-		byte var1 = var0.readByte();
+-		if(var1 == 0) {
+-			return new NBTTagEnd();
+-		} else {
+-			NBTBase var2 = createTagOfType(var1);
+-			var2.key = var0.readUTF();
+-			var2.readTagContents(var0);
+-			return var2;
+-		}
++	public static NBTBase readTag(DataInput input) throws IOException {
++		boolean root = REWIND_READ_BUDGET.get() == null;
++		if (root) {
++			REWIND_READ_BUDGET.set(new ReadBudget());
++		}
++		try {
++			byte type = input.readByte();
++			if (type == 0) {
++				return new NBTTagEnd();
++			}
++			NBTBase tag = createTagOfType(type);
++			if (tag == null) {
++				throw new IOException("Unknown NBT tag type: " + type);
++			}
++			tag.key = input.readUTF();
++			rewindReserve(2L * tag.key.length());
++			rewindReadPayload(tag, input);
++			return tag;
++		} finally {
++			if (root) {
++				REWIND_READ_BUDGET.remove();
++			}
++		}
++	}
++
++	static void rewindReadPayload(NBTBase tag, DataInput input) throws IOException {
++		ReadBudget budget = REWIND_READ_BUDGET.get();
++		if (budget.depth >= 128) {
++			throw new IOException("NBT nesting exceeds 128 levels");
++		}
++		rewindReserve(64L);
++		++budget.depth;
++		try {
++			tag.readTagContents(input);
++		} finally {
++			--budget.depth;
++		}
++	}
++
++	static void rewindReserve(long cost) throws IOException {
++		ReadBudget budget = REWIND_READ_BUDGET.get();
++		if (cost < 0L || budget.remaining < cost) {
++			throw new IOException("Invalid or oversized NBT payload");
++		}
++		budget.remaining -= cost;
+ 	}
+ 
+ 	public static void writeTag(NBTBase var0, DataOutput var1) throws IOException {

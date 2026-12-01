@@ -1,0 +1,16 @@
+--- a/net/minecraft/src/BlockGrass.java
++++ b/net/minecraft/src/BlockGrass.java
+@@ -20,6 +20,13 @@
+ 		}
+ 	}
+ 
++	public int getBlockTextureFromSide(int side) {
++		if(side == 1) {
++			return 0;
++		}
++		return side == 0 ? 2 : this.blockIndexInTexture;
++	}
++
+ 	public int colorMultiplier(IBlockAccess var1, int var2, int var3, int var4) {
+ 		var1.getWorldChunkManager().func_4069_a(var2, var4, 1, 1);
+ 		double var5 = var1.getWorldChunkManager().temperature[0];

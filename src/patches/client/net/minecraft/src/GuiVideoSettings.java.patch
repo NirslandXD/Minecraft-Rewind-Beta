@@ -1,0 +1,29 @@
+--- a/net/minecraft/src/GuiVideoSettings.java
++++ b/net/minecraft/src/GuiVideoSettings.java
+@@ -35,8 +35,13 @@
+ 	protected void actionPerformed(GuiButton var1) {
+ 		if(var1.enabled) {
+ 			if(var1.id < 100 && var1 instanceof GuiSmallButton) {
+-				this.guiGameSettings.setOptionValue(((GuiSmallButton)var1).returnEnumOptions(), 1);
+-				var1.displayString = this.guiGameSettings.getKeyBinding(EnumOptions.getEnumOptions(var1.id));
++				EnumOptions option = ((GuiSmallButton)var1).returnEnumOptions();
++				this.guiGameSettings.setOptionValue(option, 1);
++				var1.displayString = this.guiGameSettings.getKeyBinding(option);
++				if(option == EnumOptions.GUI_SCALE) {
++					ScaledResolution scaled = new ScaledResolution(this.guiGameSettings, this.mc.displayWidth, this.mc.displayHeight);
++					this.setWorldAndResolution(this.mc, scaled.getScaledWidth(), scaled.getScaledHeight());
++				}
+ 			}
+ 
+ 			if(var1.id == 200) {
+@@ -44,10 +49,6 @@
+ 				this.mc.displayGuiScreen(this.field_22110_h);
+ 			}
+ 
+-			ScaledResolution var2 = new ScaledResolution(this.mc.gameSettings, this.mc.displayWidth, this.mc.displayHeight);
+-			int var3 = var2.getScaledWidth();
+-			int var4 = var2.getScaledHeight();
+-			this.setWorldAndResolution(this.mc, var3, var4);
+ 		}
+ 	}
+ 

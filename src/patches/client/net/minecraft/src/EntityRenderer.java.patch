@@ -1,24 +1,155 @@
 --- a/net/minecraft/src/EntityRenderer.java
 +++ b/net/minecraft/src/EntityRenderer.java
-@@ -310,13 +310,15 @@
+@@ -14,6 +14,7 @@
+ public class EntityRenderer {
+ 	public static boolean field_28135_a = false;
+ 	public static int anaglyphField;
++	private long lastMouseFrameNanos;
+ 	private Minecraft mc;
+ 	private float farPlaneDistance = 0.0F;
+ 	public ItemRenderer itemRenderer;
+@@ -91,8 +92,9 @@
+ 				if(this.mc.playerController instanceof PlayerControllerTest) {
+ 					var2 = 32.0D;
+ 				} else {
+-					if(var4 > 3.0D) {
+-						var4 = 3.0D;
++					double entityReach = RewindGameMode.isSpectator(this.mc.thePlayer) ? 5.0D : 3.0D;
++					if(var4 > entityReach) {
++						var4 = entityReach;
+ 					}
+ 
+ 					var2 = var4;
+@@ -107,7 +109,7 @@
+ 
+ 				for(int var13 = 0; var13 < var10.size(); ++var13) {
+ 					Entity var14 = (Entity)var10.get(var13);
+-					if(var14.canBeCollidedWith()) {
++					if(var14.canBeCollidedWith() || RewindGameMode.isSpectator(this.mc.thePlayer)) {
+ 						float var15 = var14.getCollisionBorderSize();
+ 						AxisAlignedBB var16 = var14.boundingBox.expand((double)var15, (double)var15, (double)var15);
+ 						MovingObjectPosition var17 = var16.func_1169_a(var6, var8);
+@@ -182,6 +184,21 @@
+ 		}
+ 	}
+ 
++	static float sleepingCameraYaw(EntityPlayer player) {
++		ChunkCoordinates bed = player.bedChunkCoordinates;
++		if(bed == null || player.worldObj.getBlockId(bed.x, bed.y, bed.z) != Block.blockBed.blockID) {
++			return player.rotationYaw;
++		}
++
++		int direction = BlockBed.getDirectionFromMetadata(player.worldObj.getBlockMetadata(bed.x, bed.y, bed.z));
++		return (direction * 90.0F + 180.0F) % 360.0F;
++	}
++
++	public static void setDisplayViewport(int width, int height) {
++		float pixelScale = Display.getPixelScaleFactor();
++		GL11.glViewport(0, 0, Math.round(width * pixelScale), Math.round(height * pixelScale));
++	}
++
+ 	private void orientCamera(float var1) {
+ 		EntityLiving var2 = this.mc.renderViewEntity;
+ 		float var3 = var2.yOffset - 1.62F;
+@@ -192,16 +209,8 @@
+ 		if(var2.isPlayerSleeping()) {
+ 			var3 = (float)((double)var3 + 1.0D);
+ 			GL11.glTranslatef(0.0F, 0.3F, 0.0F);
+-			if(!this.mc.gameSettings.field_22273_E) {
+-				int var10 = this.mc.theWorld.getBlockId(MathHelper.floor_double(var2.posX), MathHelper.floor_double(var2.posY), MathHelper.floor_double(var2.posZ));
+-				if(var10 == Block.blockBed.blockID) {
+-					int var11 = this.mc.theWorld.getBlockMetadata(MathHelper.floor_double(var2.posX), MathHelper.floor_double(var2.posY), MathHelper.floor_double(var2.posZ));
+-					int var12 = var11 & 3;
+-					GL11.glRotatef((float)(var12 * 90), 0.0F, 1.0F, 0.0F);
+-				}
+-
+-				GL11.glRotatef(var2.prevRotationYaw + (var2.rotationYaw - var2.prevRotationYaw) * var1 + 180.0F, 0.0F, -1.0F, 0.0F);
+-				GL11.glRotatef(var2.prevRotationPitch + (var2.rotationPitch - var2.prevRotationPitch) * var1, -1.0F, 0.0F, 0.0F);
++			if(!this.mc.gameSettings.field_22273_E && var2 instanceof EntityPlayer) {
++				GL11.glRotatef(sleepingCameraYaw((EntityPlayer)var2) + 180.0F, 0.0F, 1.0F, 0.0F);
+ 			}
+ 		} else if(this.mc.gameSettings.thirdPersonView) {
+ 			double var27 = (double)(this.field_22227_s + (this.field_22228_r - this.field_22227_s) * var1);
+@@ -227,7 +236,7 @@
+ 					var21 *= 0.1F;
+ 					var22 *= 0.1F;
+ 					var23 *= 0.1F;
+-					MovingObjectPosition var24 = this.mc.theWorld.rayTraceBlocks(Vec3D.createVector(var4 + (double)var21, var6 + (double)var22, var8 + (double)var23), Vec3D.createVector(var4 - var14 + (double)var21 + (double)var23, var6 - var18 + (double)var22, var8 - var16 + (double)var23));
++					MovingObjectPosition var24 = this.mc.theWorld.rayTraceBlocks(Vec3D.createVector(var4 + (double)var21, var6 + (double)var22, var8 + (double)var23), Vec3D.createVector(var4 - var14 + (double)var21, var6 - var18 + (double)var22, var8 - var16 + (double)var23));
+ 					if(var24 != null) {
+ 						double var25 = var24.hitVec.distanceTo(Vec3D.createVector(var4, var6, var8));
+ 						if(var25 < var27) {
+@@ -246,7 +255,7 @@
+ 			GL11.glTranslatef(0.0F, 0.0F, -0.1F);
+ 		}
+ 
+-		if(!this.mc.gameSettings.field_22273_E) {
++		if(!this.mc.gameSettings.field_22273_E && !var2.isPlayerSleeping()) {
+ 			GL11.glRotatef(var2.prevRotationPitch + (var2.rotationPitch - var2.prevRotationPitch) * var1, 1.0F, 0.0F, 0.0F);
+ 			GL11.glRotatef(var2.prevRotationYaw + (var2.rotationYaw - var2.prevRotationYaw) * var1 + 180.0F, 0.0F, 1.0F, 0.0F);
+ 		}
+@@ -310,13 +319,16 @@
  			this.setupViewBobbing(var1);
  		}
  
 -		if(!this.mc.gameSettings.thirdPersonView && !this.mc.renderViewEntity.isPlayerSleeping() && !this.mc.gameSettings.hideGUI) {
-+		if(!this.mc.gameSettings.thirdPersonView && !this.mc.renderViewEntity.isPlayerSleeping() && !this.mc.gameSettings.hideGUI && !this.mc.isScreenshotMode()) {
++		if(!this.mc.gameSettings.thirdPersonView && !this.mc.renderViewEntity.isPlayerSleeping() && !this.mc.gameSettings.hideGUI && !this.mc.isScreenshotMode()
++				&& !RewindGameMode.isSpectator(this.mc.thePlayer)) {
  			this.itemRenderer.renderItemInFirstPerson(var1);
  		}
  
  		GL11.glPopMatrix();
  		if(!this.mc.gameSettings.thirdPersonView && !this.mc.renderViewEntity.isPlayerSleeping()) {
 -			this.itemRenderer.renderOverlays(var1);
-+			if(!this.mc.isScreenshotMode()) {
++			if(!this.mc.isScreenshotMode() && !RewindGameMode.isSpectator(this.mc.thePlayer)) {
 +				this.itemRenderer.renderOverlays(var1);
 +			}
  			this.hurtCameraEffect(var1);
  		}
  
-@@ -390,7 +392,7 @@
+@@ -336,22 +348,34 @@
+ 		}
+ 
+ 		if(this.mc.inGameHasFocus) {
+-			this.mc.mouseHelper.mouseXYChange();
++			this.mc.mouseHelper.rewindMouseXYChange(this.mc.gameSettings.rewindRawMouseInput);
++			boolean sleeping = this.mc.thePlayer != null && this.mc.thePlayer.isPlayerSleeping();
+ 			float var2 = this.mc.gameSettings.mouseSensitivity * 0.6F + 0.2F;
+ 			float var3 = var2 * var2 * var2 * 8.0F;
+-			float var4 = (float)this.mc.mouseHelper.deltaX * var3;
+-			float var5 = (float)this.mc.mouseHelper.deltaY * var3;
++			float var4 = sleeping ? 0.0F : (float)this.mc.mouseHelper.deltaX * var3;
++			float var5 = sleeping ? 0.0F : (float)this.mc.mouseHelper.deltaY * var3;
+ 			byte var6 = 1;
+ 			if(this.mc.gameSettings.invertMouse) {
+ 				var6 = -1;
+ 			}
+ 
+-			if(this.mc.gameSettings.smoothCamera) {
+-				var4 = this.mouseFilterXAxis.func_22386_a(var4, 0.05F * var3);
+-				var5 = this.mouseFilterYAxis.func_22386_a(var5, 0.05F * var3);
++			if(this.mc.gameSettings.smoothCamera && !sleeping && Display.isActive()) {
++				long now = System.nanoTime();
++				float frameUnits = this.lastMouseFrameNanos == 0L ? 1.0F
++					: Math.min(3.0F, (now - this.lastMouseFrameNanos) / (1_000_000_000.0F / 60.0F));
++				this.lastMouseFrameNanos = now;
++				float response = 1.0F - (float)Math.pow(1.0F - Math.min(1.0F, 0.05F * var3), frameUnits);
++				var4 = this.mouseFilterXAxis.func_22386_a(var4, response);
++				var5 = this.mouseFilterYAxis.func_22386_a(var5, response);
++			} else {
++				this.resetMouseSmoothing();
+ 			}
+ 
+-			this.mc.thePlayer.func_346_d(var4, var5 * (float)var6);
++			if(this.mc.thePlayer != null && !sleeping) {
++				this.mc.thePlayer.func_346_d(var4, var5 * (float)var6);
++			}
++		} else {
++			this.resetMouseSmoothing();
+ 		}
+ 
+ 		if(!this.mc.skipRenderWorld) {
+@@ -390,11 +414,11 @@
  				}
  
  				this.field_28133_I = System.nanoTime();
@@ -27,7 +158,47 @@
  					this.mc.ingameGUI.renderGameOverlay(var1, this.mc.currentScreen != null, var16, var17);
  				}
  			} else {
-@@ -504,7 +506,7 @@
+-				GL11.glViewport(0, 0, this.mc.displayWidth, this.mc.displayHeight);
++				setDisplayViewport(this.mc.displayWidth, this.mc.displayHeight);
+ 				GL11.glMatrixMode(GL11.GL_PROJECTION);
+ 				GL11.glLoadIdentity();
+ 				GL11.glMatrixMode(GL11.GL_MODELVIEW);
+@@ -429,6 +453,14 @@
+ 		}
+ 	}
+ 
++	private void resetMouseSmoothing() {
++		if(this.lastMouseFrameNanos != 0L) {
++			this.mouseFilterXAxis.reset();
++			this.mouseFilterYAxis.reset();
++			this.lastMouseFrameNanos = 0L;
++		}
++	}
++
+ 	public void renderWorld(float var1, long var2) {
+ 		GL11.glEnable(GL11.GL_CULL_FACE);
+ 		GL11.glEnable(GL11.GL_DEPTH_TEST);
+@@ -447,8 +479,8 @@
+ 		int var16;
+ 		if(var13 instanceof ChunkProviderLoadOrGenerate) {
+ 			ChunkProviderLoadOrGenerate var14 = (ChunkProviderLoadOrGenerate)var13;
+-			int var15 = MathHelper.floor_float((float)((int)var7)) >> 4;
+-			var16 = MathHelper.floor_float((float)((int)var11)) >> 4;
++			int var15 = MathHelper.floor_double(var7) >> 4;
++			var16 = MathHelper.floor_double(var11) >> 4;
+ 			var14.setCurrentChunkOver(var15, var16);
+ 		}
+ 
+@@ -462,7 +494,7 @@
+ 				}
+ 			}
+ 
+-			GL11.glViewport(0, 0, this.mc.displayWidth, this.mc.displayHeight);
++			setDisplayViewport(this.mc.displayWidth, this.mc.displayHeight);
+ 			this.updateFogColor(var1);
+ 			GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_COLOR_BUFFER_BIT);
+ 			GL11.glEnable(GL11.GL_CULL_FACE);
+@@ -504,7 +536,7 @@
  			this.setupFog(0, var1);
  			var6.renderParticles(var4, var1);
  			EntityPlayer var21;
@@ -36,7 +207,7 @@
  				var21 = (EntityPlayer)var4;
  				GL11.glDisable(GL11.GL_ALPHA_TEST);
  				var5.drawBlockBreaking(var21, this.mc.objectMouseOver, 0, var21.inventory.getCurrentItem(), var1);
-@@ -546,7 +548,7 @@
+@@ -546,7 +578,7 @@
  			GL11.glDepthMask(true);
  			GL11.glEnable(GL11.GL_CULL_FACE);
  			GL11.glDisable(GL11.GL_BLEND);
@@ -45,3 +216,25 @@
  				var21 = (EntityPlayer)var4;
  				GL11.glDisable(GL11.GL_ALPHA_TEST);
  				var5.drawBlockBreaking(var21, this.mc.objectMouseOver, 0, var21.inventory.getCurrentItem(), var1);
+@@ -698,8 +730,8 @@
+ 							float var28 = ((float)(this.rendererUpdateCount & 511) + var1) / 512.0F;
+ 							float var29 = this.random.nextFloat() + var27 * 0.01F * (float)this.random.nextGaussian();
+ 							float var30 = this.random.nextFloat() + var27 * (float)this.random.nextGaussian() * 0.001F;
+-							double var31 = (double)((float)var19 + 0.5F) - var3.posX;
+-							double var33 = (double)((float)var20 + 0.5F) - var3.posZ;
++							double var31 = (var19 + 0.5D) - var3.posX;
++							double var33 = (var20 + 0.5D) - var3.posZ;
+ 							float var35 = MathHelper.sqrt_double(var31 * var31 + var33 * var33) / (float)var16;
+ 							var8.startDrawingQuads();
+ 							float var36 = var4.getLightBrightness(var19, var23, var20);
+@@ -746,8 +778,8 @@
+ 						if(var23 != var24) {
+ 							this.random.setSeed((long)(var19 * var19 * 3121 + var19 * 45238971 + var20 * var20 * 418711 + var20 * 13761));
+ 							var26 = ((float)(this.rendererUpdateCount + var19 * var19 * 3121 + var19 * 45238971 + var20 * var20 * 418711 + var20 * 13761 & 31) + var1) / 32.0F * (3.0F + this.random.nextFloat());
+-							double var38 = (double)((float)var19 + 0.5F) - var3.posX;
+-							double var39 = (double)((float)var20 + 0.5F) - var3.posZ;
++							double var38 = (var19 + 0.5D) - var3.posX;
++							double var39 = (var20 + 0.5D) - var3.posZ;
+ 							float var40 = MathHelper.sqrt_double(var38 * var38 + var39 * var39) / (float)var16;
+ 							var8.startDrawingQuads();
+ 							float var32 = var4.getLightBrightness(var19, 128, var20) * 0.85F + 0.15F;
