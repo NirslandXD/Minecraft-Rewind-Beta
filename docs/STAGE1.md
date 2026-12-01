@@ -4,7 +4,7 @@
 
 | Feature | Behavior |
 | --- | --- |
-| Rotten Flesh | Replaces zombie feather drops. Eating one piece heals two hearts immediately and applies 15 seconds of poison. Every 25 ticks poison can take half a heart, down to half a heart remaining. Eating another piece refreshes the timer. The timer persists in player saves. |
+| Rotten Flesh | Replaces zombie feather drops. Eating one piece heals two hearts immediately and applies 15 seconds of poison on every difficulty. Hearts turn green while poisoned and lose half a heart every 25 ticks, down to half a heart remaining. Peaceful regeneration resumes after poison expires. Eating another piece refreshes the timer, which persists in player saves. |
 | Cyan Rose | Uses the Beta flower placement and survival rules. The Overworld generator attempts cyan patches with the same one-in-two chance as red roses, using a separate random stream. One Cyan Rose crafts into two cyan dye. |
 | Lapis tools | Make the pickaxe, axe, shovel, and hoe from lapis and sticks using their normal tool patterns. Each has 179 durability and iron-tier harvesting where relevant. The base speed on effective blocks is 4.75. The hoe retains Beta tilling and ordinary block-breaking speed. |
 | Lapis Silk Touch | The pickaxe keeps stone, coal ore, lapis ore, diamond ore, redstone ore, glass, ice, and glowstone intact. The axe keeps bookshelves and leaves intact. The shovel keeps grass, snow blocks, and clay intact. Relevant tools show a Silk Touch tooltip. Other tools still yield lapis dye when harvesting lapis ore. |

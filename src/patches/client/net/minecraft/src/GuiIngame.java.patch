@@ -9,7 +9,7 @@
  			this.renderPumpkinBlur(var6, var7);
  		}
  
-@@ -46,16 +46,25 @@
+@@ -46,16 +46,26 @@
  			this.renderPortalOverlay(var10, var6, var7);
  		}
  
@@ -22,12 +22,14 @@
  		this.zLevel = -90.0F;
 -		this.drawTexturedModalRect(var6 / 2 - 91, var7 - 22, 0, 0, 182, 22);
 -		this.drawTexturedModalRect(var6 / 2 - 91 - 1 + var11.currentItem * 20, var7 - 22 - 1, 0, 22, 24, 22);
+-		GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.mc.renderEngine.getTexture("/gui/icons.png"));
 +		int hudTop = var7 - 23;
 +		if(!spectator) {
 +			this.drawTexturedModalRect(var6 / 2 - 91, var7 - 22, 0, 0, 182, 22);
 +			this.drawTexturedModalRect(var6 / 2 - 91 - 1 + var11.currentItem * 20, hudTop, 0, 22, 24, 22);
 +		}
- 		GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.mc.renderEngine.getTexture("/gui/icons.png"));
++		String icons = this.mc.thePlayer.rewindIsPoisoned() ? RewindAtlasArt.POISONED_HUD_ICONS : RewindAtlasArt.HUD_ICONS;
++		GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.mc.renderEngine.getTexture(icons));
  		GL11.glEnable(GL11.GL_BLEND);
  		GL11.glBlendFunc(GL11.GL_ONE_MINUS_DST_COLOR, GL11.GL_ONE_MINUS_SRC_COLOR);
 -		this.drawTexturedModalRect(var6 / 2 - 7, var7 / 2 - 7, 0, 0, 16, 16);
@@ -38,7 +40,7 @@
  		GL11.glDisable(GL11.GL_BLEND);
  		boolean var12 = this.mc.thePlayer.heartsLife / 3 % 2 == 1;
  		if(this.mc.thePlayer.heartsLife < 10) {
-@@ -71,21 +80,25 @@
+@@ -71,21 +81,25 @@
  		if(this.mc.playerController.shouldDrawHUD()) {
  			var15 = this.mc.thePlayer.getPlayerArmorValue();
  
@@ -69,7 +71,7 @@
  					}
  				}
  
-@@ -94,7 +107,7 @@
+@@ -94,7 +108,7 @@
  					var28 = 1;
  				}
  
@@ -78,7 +80,7 @@
  				if(var13 <= 4) {
  					var17 += this.rand.nextInt(2);
  				}
-@@ -123,11 +136,15 @@
+@@ -123,11 +137,15 @@
  				var16 = (int)Math.ceil((double)(this.mc.thePlayer.air - 2) * 10.0D / 300.0D);
  				var17 = (int)Math.ceil((double)this.mc.thePlayer.air * 10.0D / 300.0D) - var16;
  
@@ -96,7 +98,7 @@
  					}
  				}
  			}
-@@ -140,7 +157,7 @@
+@@ -140,7 +158,7 @@
  		RenderHelper.enableStandardItemLighting();
  		GL11.glPopMatrix();
  
@@ -105,7 +107,7 @@
  			var16 = var6 / 2 - 90 + var15 * 20 + 2;
  			var17 = var7 - 16 - 3;
  			this.renderInventorySlot(var15, var16, var17, var1);
-@@ -163,6 +180,17 @@
+@@ -163,6 +181,17 @@
  			GL11.glEnable(GL11.GL_DEPTH_TEST);
  		}
  
@@ -123,7 +125,7 @@
  		String var23;
  		if(this.mc.gameSettings.showDebugInfo) {
  			GL11.glPushMatrix();
-@@ -199,7 +227,7 @@
+@@ -199,7 +228,7 @@
  
  			if(var16 > 0) {
  				GL11.glPushMatrix();

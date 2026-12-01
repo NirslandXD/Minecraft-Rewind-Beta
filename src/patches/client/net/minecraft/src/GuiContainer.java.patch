@@ -1,6 +1,22 @@
 --- a/net/minecraft/src/GuiContainer.java
 +++ b/net/minecraft/src/GuiContainer.java
-@@ -25,6 +25,16 @@
+@@ -9,6 +9,9 @@
+ 	protected int xSize = 176;
+ 	protected int ySize = 166;
+ 	public Container inventorySlots;
++	private final RewindInventoryInput rewindInventoryInput = new RewindInventoryInput(this);
++	private int rewindMouseX;
++	private int rewindMouseY;
+ 
+ 	public GuiContainer(Container var1) {
+ 		this.inventorySlots = var1;
+@@ -20,11 +23,22 @@
+ 	}
+ 
+ 	public void drawScreen(int var1, int var2, float var3) {
++		this.rewindTrackMouse(var1, var2);
+ 		this.drawDefaultBackground();
+ 		int var4 = (this.width - this.xSize) / 2;
  		int var5 = (this.height - this.ySize) / 2;
  		this.drawGuiContainerBackgroundLayer(var3);
  		GL11.glPushMatrix();
@@ -17,7 +33,19 @@
  		GL11.glRotatef(120.0F, 1.0F, 0.0F, 0.0F);
  		RenderHelper.enableStandardItemLighting();
  		GL11.glPopMatrix();
-@@ -62,15 +72,21 @@
+@@ -39,8 +53,9 @@
+ 		for(int var7 = 0; var7 < this.inventorySlots.slots.size(); ++var7) {
+ 			Slot var8 = (Slot)this.inventorySlots.slots.get(var7);
+ 			this.drawSlotInventory(var8);
+-			if(this.getIsMouseOverSlot(var8, var1, var2)) {
+-				var6 = var8;
++			boolean hovered = this.getIsMouseOverSlot(var8, var1, var2);
++			if(hovered) var6 = var8;
++			if(hovered || this.rewindInventoryInput.isSelected(var8.slotNumber)) {
+ 				GL11.glDisable(GL11.GL_LIGHTING);
+ 				GL11.glDisable(GL11.GL_DEPTH_TEST);
+ 				var9 = var8.xDisplayPosition;
+@@ -62,15 +77,21 @@
  		RenderHelper.disableStandardItemLighting();
  		GL11.glDisable(GL11.GL_LIGHTING);
  		GL11.glDisable(GL11.GL_DEPTH_TEST);
@@ -42,7 +70,7 @@
  			}
  		}
  
-@@ -90,6 +106,14 @@
+@@ -90,6 +111,14 @@
  		int var3 = var1.yDisplayPosition;
  		ItemStack var4 = var1.getStack();
  		if(var4 == null) {
@@ -57,12 +85,84 @@
  			int var5 = var1.getBackgroundIconIndex();
  			if(var5 >= 0) {
  				GL11.glDisable(GL11.GL_LIGHTING);
-@@ -154,7 +178,7 @@
+@@ -125,6 +154,8 @@
+ 
+ 	protected void mouseClicked(int var1, int var2, int var3) {
+ 		super.mouseClicked(var1, var2, var3);
++		this.rewindTrackMouse(var1, var2);
++		if(this.rewindHandleInventoryClick(this.rewindMouseSlot(var1, var2), var3)) return;
+ 		if(var3 == 0 || var3 == 1) {
+ 			Slot var4 = this.getSlotAtPosition(var1, var2);
+ 			int var5 = (this.width - this.xSize) / 2;
+@@ -148,19 +179,66 @@
+ 	}
+ 
+ 	protected void mouseMovedOrUp(int var1, int var2, int var3) {
+-		if(var3 == 0) {
+-		}
+-
++		this.rewindTrackMouse(var1, var2);
++		this.rewindInventoryInput.moveOrRelease(this.rewindMouseSlot(var1, var2), var3, this.rewindCursor());
  	}
  
  	protected void keyTyped(char var1, int var2) {
 -		if(var2 == 1 || var2 == this.mc.gameSettings.keyBindInventory.keyCode) {
 +		if(var2 == 1 || this.mc.gameSettings.keyBindInventory.matches(var2)) {
  			this.mc.thePlayer.closeScreen();
++		} else if(this.mc.rewindModes.supportsInventoryGestures()) {
++			int slot = this.rewindMouseSlot(this.rewindMouseX, this.rewindMouseY);
++			if(slot >= 0 && this.rewindCursor() == null) {
++				if(var2 >= Keyboard.KEY_1 && var2 <= Keyboard.KEY_9) {
++					this.rewindSendClick(slot, RewindInventoryActions.HOTBAR_FIRST + var2 - Keyboard.KEY_1);
++				} else if(this.mc.gameSettings.keyBindDrop.matches(var2)) {
++					boolean ctrl = Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_RCONTROL);
++					this.rewindSendClick(slot, ctrl ? RewindInventoryActions.DROP_STACK : RewindInventoryActions.DROP_ONE);
++				}
++			}
  		}
+-
++	}
++
++	protected final boolean rewindHandleInventoryClick(int slot, int button) {
++		if(!this.mc.rewindModes.supportsInventoryGestures()) return false;
++		boolean shift = Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT);
++		this.rewindInventoryInput.press(slot, button, shift, this.rewindCursor(),
++				this.mc.thePlayer.rewindMode() == RewindGameMode.CREATIVE, System.nanoTime() / 1000000L);
++		return true;
++	}
++
++	protected int rewindMouseSlot(int x, int y) {
++		Slot slot = this.getSlotAtPosition(x, y);
++		if(slot != null) return slot.slotNumber;
++		int left = (this.width - this.xSize) / 2;
++		int top = (this.height - this.ySize) / 2;
++		return x < left || y < top || x >= left + this.xSize || y >= top + this.ySize
++				? RewindInventoryActions.OUTSIDE : -1;
++	}
++
++	protected final void rewindTrackMouse(int x, int y) {
++		this.rewindMouseX = x;
++		this.rewindMouseY = y;
++	}
++
++	protected final void rewindCancelInventoryGesture() {
++		this.rewindInventoryInput.cancel();
++	}
++
++	protected final boolean rewindDragSelects(int slot) {
++		return this.rewindInventoryInput.isSelected(slot);
++	}
++
++	final ItemStack rewindCursor() {
++		return this.mc.thePlayer.inventory.getItemStack();
++	}
++
++	final void rewindSendClick(int slot, int action) {
++		this.mc.playerController.func_27174_a(this.inventorySlots.windowId, slot, action, false, this.mc.thePlayer);
+ 	}
  
+ 	public void onGuiClosed() {
++		this.rewindCancelInventoryGesture();
+ 		if(this.mc.thePlayer != null) {
+ 			this.mc.playerController.func_20086_a(this.inventorySlots.windowId, this.mc.thePlayer);
+ 		}

@@ -8,7 +8,7 @@
  	public float field_22066_z;
  	public float field_22067_A;
  	private ChunkCoordinates spawnChunk;
-@@ -48,12 +49,83 @@
+@@ -48,12 +49,88 @@
  		this.texture = "/mob/char.png";
  	}
  
@@ -77,6 +77,11 @@
 +		this.rewindPoisonTicks = 300;
 +	}
 +
++	public final boolean rewindIsPoisoned() {
++		return this.health > 0 && this.rewindMode() == RewindGameMode.SURVIVAL
++				&& this.rewindPoisonTicks > 0;
++	}
++
 +	protected void tickRewindPoison() {
 +		if(this.health <= 0 || this.rewindMode() != RewindGameMode.SURVIVAL) {
 +			this.rewindPoisonTicks = 0;
@@ -92,7 +97,16 @@
  		if(this.func_22057_E()) {
  			++this.sleepTimer;
  			if(this.sleepTimer > 100) {
-@@ -192,6 +264,7 @@
+@@ -154,7 +231,7 @@
+ 	}
+ 
+ 	public void onLivingUpdate() {
+-		if(this.worldObj.difficultySetting == 0 && this.health < 20 && this.ticksExisted % 20 * 12 == 0) {
++		if(this.worldObj.difficultySetting == 0 && !this.rewindIsPoisoned() && this.health < 20 && this.ticksExisted % 20 * 12 == 0) {
+ 			this.heal(1);
+ 		}
+ 
+@@ -192,6 +269,7 @@
  	}
  
  	private void func_171_h(Entity var1) {
@@ -100,7 +114,7 @@
  		var1.onCollideWithPlayer(this);
  	}
  
-@@ -227,6 +300,7 @@
+@@ -227,6 +305,7 @@
  	}
  
  	public void dropCurrentItem() {
@@ -108,7 +122,7 @@
  		this.dropPlayerItemWithRandomChoice(this.inventory.decrStackSize(this.inventory.currentItem, 1), false);
  	}
  
-@@ -287,6 +361,9 @@
+@@ -287,6 +366,9 @@
  
  	public void readEntityFromNBT(NBTTagCompound var1) {
  		super.readEntityFromNBT(var1);
@@ -118,7 +132,7 @@
  		NBTTagList var2 = var1.getTagList("Inventory");
  		this.inventory.readFromNBT(var2);
  		this.dimension = var1.getInteger("Dimension");
-@@ -305,6 +382,10 @@
+@@ -305,6 +387,10 @@
  
  	public void writeEntityToNBT(NBTTagCompound var1) {
  		super.writeEntityToNBT(var1);
@@ -129,7 +143,7 @@
  		var1.setTag("Inventory", this.inventory.writeToNBT(new NBTTagList()));
  		var1.setInteger("Dimension", this.dimension);
  		var1.setBoolean("Sleeping", this.sleeping);
-@@ -335,6 +416,7 @@
+@@ -335,6 +421,7 @@
  	}
  
  	public boolean attackEntityFrom(Entity var1, int var2) {
@@ -137,7 +151,7 @@
  		this.age = 0;
  		if(this.health <= 0) {
  			return false;
-@@ -417,6 +499,7 @@
+@@ -417,6 +504,7 @@
  	}
  
  	protected void damageEntity(int var1) {
@@ -145,7 +159,7 @@
  		int var2 = 25 - this.inventory.getTotalArmorValue();
  		int var3 = var1 * var2 + this.damageRemainder;
  		this.inventory.damageArmor(var1);
-@@ -435,16 +518,26 @@
+@@ -435,16 +523,26 @@
  	}
  
  	public void useCurrentItemOnEntity(Entity var1) {
@@ -180,7 +194,7 @@
  		}
  	}
  
-@@ -466,6 +559,7 @@
+@@ -466,6 +564,7 @@
  	}
  
  	public void attackTargetEntityWithCurrentItem(Entity var1) {
@@ -188,7 +202,7 @@
  		int var2 = this.inventory.getDamageVsEntity(var1);
  		if(var2 > 0) {
  			if(this.motionY < 0.0D) {
-@@ -506,7 +600,7 @@
+@@ -506,7 +605,7 @@
  	}
  
  	public boolean isEntityInsideOpaqueBlock() {
@@ -197,7 +211,7 @@
  	}
  
  	public EnumStatus goToSleep(int var1, int var2, int var3) {
-@@ -672,6 +766,11 @@
+@@ -672,6 +771,11 @@
  	}
  
  	public void moveEntityWithHeading(float var1, float var2) {
@@ -209,7 +223,7 @@
  		double var3 = this.posX;
  		double var5 = this.posY;
  		double var7 = this.posZ;
-@@ -733,6 +832,7 @@
+@@ -733,6 +837,7 @@
  	}
  
  	protected void fall(float var1) {
@@ -217,7 +231,7 @@
  		if(var1 >= 2.0F) {
  			this.addStat(StatList.field_25111_m, (int)Math.round((double)var1 * 100.0D));
  		}
-@@ -748,6 +848,7 @@
+@@ -748,6 +853,7 @@
  	}
  
  	public void setInPortal() {

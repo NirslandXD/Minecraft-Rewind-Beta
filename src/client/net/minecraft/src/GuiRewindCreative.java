@@ -183,9 +183,11 @@ public final class GuiRewindCreative extends GuiInventory {
       int var4 = var1 - this.left();
       int var5 = var2 - this.top();
       if (inside(var4, var5, 173, 114, 25, 24)) {
+         this.rewindCancelInventoryGesture();
          this.personal = false;
          this.playClick();
       } else if (inside(var4, var5, 173, 138, 25, 24)) {
+         this.rewindCancelInventoryGesture();
          this.personal = true;
          this.playClick();
       } else if (this.personal) {
@@ -202,7 +204,10 @@ public final class GuiRewindCreative extends GuiInventory {
          } else if (inside(var4, var5, 8, 14, 144, 126)) {
             this.clickCatalogue(this.itemAt(var4, var5), var3);
          } else if (inside(var4, var5, 8, 142, 162, 18)) {
-            this.clickHotbar((var4 - 8) / 18, var3);
+            int hotbar = (var4 - 8) / 18;
+            if (!this.rewindHandleInventoryClick(36 + hotbar, var3)) {
+               this.clickHotbar(hotbar, var3);
+            }
          }
       }
    }
@@ -217,6 +222,14 @@ public final class GuiRewindCreative extends GuiInventory {
             this.scrolling = false;
          }
       }
+   }
+
+   @Override
+   protected int rewindMouseSlot(int x, int y) {
+      if (this.personal) return super.rewindMouseSlot(x, y);
+      int localX = x - this.left();
+      int localY = y - this.top();
+      return inside(localX, localY, GRID_X, HOTBAR_Y, 9 * CELL, CELL) ? 36 + (localX - GRID_X) / CELL : -1;
    }
 
    private ItemStack cursor() {
@@ -285,6 +298,7 @@ public final class GuiRewindCreative extends GuiInventory {
 
    @Override
    public void drawScreen(int var1, int var2, float var3) {
+      this.rewindTrackMouse(var1, var2);
       int var4 = this.left();
       int var5 = this.top();
       int var6 = var1 - var4;
@@ -327,6 +341,9 @@ public final class GuiRewindCreative extends GuiInventory {
 
          this.drawSideIcons(var4, var5);
          this.endItems();
+         for (int hotbar = 0; hotbar < 9; ++hotbar) {
+            if (this.rewindDragSelects(36 + hotbar)) this.highlight(var4 + GRID_X + hotbar * CELL, var5 + HOTBAR_Y);
+         }
          this.fontRenderer.drawString(LABELS[this.tab], var4 + 8, var5 + 5, 3618615);
          String var13 = null;
          if (inside(var6, var7, 8, 14, 144, 126)) {

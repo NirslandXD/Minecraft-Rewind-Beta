@@ -1,5 +1,6 @@
 package net.minecraft.src;
 
+import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -7,6 +8,8 @@ import java.util.Random;
 import javax.imageio.ImageIO;
 
 final class RewindAtlasArt {
+    static final String HUD_ICONS = "/gui/icons.png";
+    static final String POISONED_HUD_ICONS = "/rewind/poisoned_icons.png";
     private static final int TILE_SIZE = 16;
     private static final int[] FLESH_COLORS = {
         0, 0xff543026, 0xff81543b, 0xffa2604a, 0xffbe7c5b, 0xff797342
@@ -55,7 +58,14 @@ final class RewindAtlasArt {
     private RewindAtlasArt() {
     }
 
+    static String sourceTexture(String texture) {
+        return POISONED_HUD_ICONS.equals(texture) ? HUD_ICONS : texture;
+    }
+
     static BufferedImage addToAtlas(String texture, BufferedImage atlas) {
+        if(POISONED_HUD_ICONS.equals(texture) && atlas != null) {
+            return recolorHearts(atlas);
+        }
         if(atlas == null || atlas.getWidth() != 256 || atlas.getHeight() != 256) {
             return atlas;
         }
@@ -83,6 +93,31 @@ final class RewindAtlasArt {
             drawWool(atlas, 3, "light_blue_wool");
         }
         return atlas;
+    }
+
+    private static BufferedImage recolorHearts(BufferedImage source) {
+        int width = source.getWidth();
+        int height = source.getHeight();
+        int[] pixels = source.getRGB(0, 0, width, height, null, 0, width);
+        float[] hsb = new float[3];
+        // Full and half hearts, including the two damage flash frames.
+        for(int y = 0; y < 9 * height / 256; ++y) {
+            for(int x = 52 * width / 256; x < 88 * width / 256; ++x) {
+                int index = y * width + x;
+                int pixel = pixels[index];
+                if((pixel >>> 24) == 0) {
+                    continue;
+                }
+                Color.RGBtoHSB((pixel >> 16) & 255, (pixel >> 8) & 255, pixel & 255, hsb);
+                if(hsb[1] > 0) {
+                    int green = Color.HSBtoRGB(0.27F, hsb[1], hsb[2] * 0.84F);
+                    pixels[index] = (pixel & 0xFF000000) | (green & 0xFFFFFF);
+                }
+            }
+        }
+        BufferedImage recolored = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        recolored.setRGB(0, 0, width, height, pixels, 0, width);
+        return recolored;
     }
 
     private static void drawWool(BufferedImage atlas, int metadata, String name) {

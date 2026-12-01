@@ -26,7 +26,7 @@ for side in minecraft minecraft_server; do
     done < <(find libraries -name '*.jar' ! -name '*-sources.jar' | sort)
     output="$probe_dir/$side"
     mkdir -p "$output"
-    "$JAVAC_BIN" -cp "$classpath" -d "$output" tools/RewindGameplayProbe.java tools/RewindMiningProbe.java tools/RewindVanillaFixProbe.java tools/RewindStabilityProbe.java
+    "$JAVAC_BIN" -cp "$classpath" -d "$output" tools/RewindGameplayProbe.java tools/RewindInventoryProbe.java tools/RewindMiningProbe.java tools/RewindVanillaFixProbe.java tools/RewindStabilityProbe.java
     "$JAVA_BIN" -Djava.awt.headless=true -cp "$output$separator$classpath" net.minecraft.src.RewindGameplayProbe "$output"
     "$JAVA_BIN" -Djava.awt.headless=true -Drewind.requireTcpNoDelay=true -cp "$output$separator$classpath" net.minecraft.src.RewindStabilityProbe "$output/stability"
     if [[ "$side" == minecraft ]]; then

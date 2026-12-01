@@ -14,8 +14,10 @@ public final class PacketRewindMode extends Packet {
    static final int SPECTATE = 4;
    static final int CAMERA = 5;
    static final int CURSOR = 6;
+   static final int POISON = 7;
    static final int EXACT_SLOT_CAPABILITY = 4;
    static final int CREATIVE_CURSOR_CAPABILITY = 8;
+   static final int INVENTORY_GESTURES_CAPABILITY = 16;
    static final int EXACT_SLOT = 4096;
    static final int EXACT_SLOT_MASK = 6143;
    int action;

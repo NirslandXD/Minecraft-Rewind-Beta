@@ -8,6 +8,7 @@ public final class RewindGameplayProbe {
         world.difficultySetting = 2;
         checkSlimes(world);
         checkGameModes(world);
+        RewindInventoryProbe.run(world, new ProbePlayer(world));
         checkRose(world);
         checkRottenFlesh(world);
         checkStorageBlocks(world);
@@ -160,6 +161,7 @@ public final class RewindGameplayProbe {
         ItemStack stack = new ItemStack(food);
         food.onItemRightClick(stack, world, player);
         require(stack.stackSize == 0 && player.health == 14, "eating consumes food and heals two hearts");
+        require(player.rewindIsPoisoned(), "poison becomes visible immediately");
 
         for(int tick = 0; tick < 25; ++tick) {
             player.tickRewindPoison();
@@ -178,7 +180,43 @@ public final class RewindGameplayProbe {
         require(reloaded.health == 1, "poison stops dealing damage at half a heart");
         reloaded.health = 15;
         reloaded.tickRewindPoison();
-        require(reloaded.health == 15, "poison expires after 300 total ticks");
+        require(reloaded.health == 15 && !reloaded.rewindIsPoisoned(), "poison expires after 300 total ticks");
+
+        int difficulty = world.difficultySetting;
+        try {
+            world.difficultySetting = 0;
+            ProbePlayer peaceful = new ProbePlayer(world);
+            peaceful.health = 20;
+            food.onItemRightClick(new ItemStack(food), world, peaceful);
+            require(peaceful.rewindIsPoisoned(), "rotten flesh applies poison on Peaceful");
+            for(int tick = 0; tick < 25; ++tick) {
+                peaceful.tickRewindPoison();
+            }
+            require(peaceful.health == 19, "Peaceful poison deals damage at full starting health");
+
+            world.setBlock(8, 109, 8, Block.stone.blockID);
+            world.setBlock(8, 110, 8, 0);
+            world.setBlock(8, 111, 8, 0);
+            peaceful.setLocationAndAngles(8.5D, 110.0D, 8.5D, 0.0F, 0.0F);
+            peaceful.health = 2;
+            for(int tick = 0; tick < 274; ++tick) {
+                peaceful.tickRewindPoison();
+                if(tick % 20 == 0) {
+                    peaceful.ticksExisted = tick;
+                    peaceful.onLivingUpdate();
+                }
+            }
+            require(peaceful.health == 1 && peaceful.rewindIsPoisoned(),
+                    "Peaceful regeneration cannot cancel poison before its final tick");
+            peaceful.tickRewindPoison();
+            require(peaceful.health == 1 && !peaceful.rewindIsPoisoned(),
+                    "Peaceful poison expires at half a heart");
+            peaceful.ticksExisted = 300;
+            peaceful.onLivingUpdate();
+            require(peaceful.health == 2, "Peaceful regeneration resumes after poison wears off");
+        } finally {
+            world.difficultySetting = difficulty;
+        }
     }
 
     private static InventoryCrafting newGrid(World world, int size) {

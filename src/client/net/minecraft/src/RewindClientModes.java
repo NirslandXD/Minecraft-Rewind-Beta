@@ -21,6 +21,7 @@ public final class RewindClientModes {
    private boolean canSwitchOnServer;
    private boolean exactCreativeSlots;
    private boolean creativeCursor;
+   private boolean inventoryGestures;
    private float spectatorSpeed = 0.21585903F;
 
    public RewindClientModes(Minecraft minecraft1) {
@@ -124,6 +125,7 @@ public final class RewindClientModes {
             this.canSwitchOnServer = (packetRewindMode1.detail & 1) != 0;
             this.exactCreativeSlots = (packetRewindMode1.detail & 4) != 0;
             this.creativeCursor = (packetRewindMode1.detail & 8) != 0;
+            this.inventoryGestures = (packetRewindMode1.detail & PacketRewindMode.INVENTORY_GESTURES_CAPABILITY) != 0;
             this.applyMode(var2, (packetRewindMode1.detail & 2) != 0);
          }
       } else if (packetRewindMode1.action == 5 && RewindGameMode.isSpectator(this.mc.thePlayer)) {
@@ -140,6 +142,7 @@ public final class RewindClientModes {
       this.canSwitchOnServer = false;
       this.exactCreativeSlots = false;
       this.creativeCursor = false;
+      this.inventoryGestures = false;
       this.f3Pressed = false;
       this.usedDebugChord = false;
       this.spectatorSpeed = 0.21585903F;
@@ -195,6 +198,10 @@ public final class RewindClientModes {
          double var1 = Math.max(0.0, (double)((this.spectatorSpeed - 0.21585903F) / 1.9619409F));
          return 0.36 + var1 * 0.54;
       }
+   }
+
+   boolean supportsInventoryGestures() {
+      return this.server() == null || this.inventoryGestures;
    }
 
    boolean supportsCreativeCursor() {

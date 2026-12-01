@@ -1,14 +1,15 @@
 --- a/net/minecraft/src/EntityPlayer.java
 +++ b/net/minecraft/src/EntityPlayer.java
-@@ -25,6 +25,7 @@
+@@ -25,6 +25,8 @@
  	protected boolean sleeping;
  	public ChunkCoordinates bedChunkCoordinates;
  	private int sleepTimer;
 +	private int rewindPoisonTicks;
++	private boolean rewindRemotePoisoned;
  	public float field_22063_x;
  	public float field_22062_y;
  	public float field_22061_z;
-@@ -51,12 +52,89 @@
+@@ -51,12 +53,99 @@
  		this.texture = "/mob/char.png";
  	}
  
@@ -41,6 +42,7 @@
 +		if(mode != RewindGameMode.SURVIVAL) {
 +			this.fire = 0;
 +			this.rewindPoisonTicks = 0;
++			this.rewindRemotePoisoned = false;
 +		}
 +		if(this.noClip && this.ridingEntity != null) {
 +			this.mountEntity(null);
@@ -83,6 +85,15 @@
 +		}
 +	}
 +
++	public final boolean rewindIsPoisoned() {
++		return this.health > 0 && this.rewindMode() == RewindGameMode.SURVIVAL
++				&& (this.worldObj.multiplayerWorld ? this.rewindRemotePoisoned : this.rewindPoisonTicks > 0);
++	}
++
++	void rewindSetRemotePoisoned(boolean poisoned) {
++		this.rewindRemotePoisoned = poisoned;
++	}
++
 +	protected void tickRewindPoison() {
 +		if(this.health <= 0 || this.rewindMode() != RewindGameMode.SURVIVAL) {
 +			this.rewindPoisonTicks = 0;
@@ -98,7 +109,16 @@
  		if(this.isPlayerSleeping()) {
  			++this.sleepTimer;
  			if(this.sleepTimer > 100) {
-@@ -208,6 +286,7 @@
+@@ -170,7 +259,7 @@
+ 	}
+ 
+ 	public void onLivingUpdate() {
+-		if(this.worldObj.difficultySetting == 0 && this.health < 20 && this.ticksExisted % 20 * 12 == 0) {
++		if(this.worldObj.difficultySetting == 0 && !this.rewindIsPoisoned() && this.health < 20 && this.ticksExisted % 20 * 12 == 0) {
+ 			this.heal(1);
+ 		}
+ 
+@@ -208,6 +297,7 @@
  	}
  
  	private void collideWithPlayer(Entity var1) {
@@ -106,7 +126,7 @@
  		var1.onCollideWithPlayer(this);
  	}
  
-@@ -247,6 +326,7 @@
+@@ -247,6 +337,7 @@
  	}
  
  	public void dropCurrentItem() {
@@ -114,7 +134,7 @@
  		this.dropPlayerItemWithRandomChoice(this.inventory.decrStackSize(this.inventory.currentItem, 1), false);
  	}
  
-@@ -307,6 +387,9 @@
+@@ -307,6 +398,9 @@
  
  	public void readEntityFromNBT(NBTTagCompound var1) {
  		super.readEntityFromNBT(var1);
@@ -124,7 +144,7 @@
  		NBTTagList var2 = var1.getTagList("Inventory");
  		this.inventory.readFromNBT(var2);
  		this.dimension = var1.getInteger("Dimension");
-@@ -325,6 +408,10 @@
+@@ -325,6 +419,10 @@
  
  	public void writeEntityToNBT(NBTTagCompound var1) {
  		super.writeEntityToNBT(var1);
@@ -135,7 +155,7 @@
  		var1.setTag("Inventory", this.inventory.writeToNBT(new NBTTagList()));
  		var1.setInteger("Dimension", this.dimension);
  		var1.setBoolean("Sleeping", this.sleeping);
-@@ -355,6 +442,7 @@
+@@ -355,6 +453,7 @@
  	}
  
  	public boolean attackEntityFrom(Entity var1, int var2) {
@@ -143,7 +163,7 @@
  		this.entityAge = 0;
  		if(this.health <= 0) {
  			return false;
-@@ -437,6 +525,7 @@
+@@ -437,6 +536,7 @@
  	}
  
  	protected void damageEntity(int var1) {
@@ -151,7 +171,7 @@
  		int var2 = 25 - this.inventory.getTotalArmorValue();
  		int var3 = var1 * var2 + this.damageRemainder;
  		this.inventory.damageArmor(var1);
-@@ -455,16 +544,26 @@
+@@ -455,16 +555,26 @@
  	}
  
  	public void useCurrentItemOnEntity(Entity var1) {
@@ -186,7 +206,7 @@
  		}
  	}
  
-@@ -486,6 +585,7 @@
+@@ -486,6 +596,7 @@
  	}
  
  	public void attackTargetEntityWithCurrentItem(Entity var1) {
@@ -194,7 +214,7 @@
  		int var2 = this.inventory.getDamageVsEntity(var1);
  		if(var2 > 0) {
  			if(this.motionY < 0.0D) {
-@@ -531,7 +631,7 @@
+@@ -531,7 +642,7 @@
  	}
  
  	public boolean isEntityInsideOpaqueBlock() {
@@ -203,7 +223,7 @@
  	}
  
  	public EnumStatus sleepInBedAt(int var1, int var2, int var3) {
-@@ -781,6 +881,7 @@
+@@ -781,6 +892,7 @@
  	}
  
  	protected void fall(float var1) {
@@ -211,7 +231,7 @@
  		if(var1 >= 2.0F) {
  			this.addStat(StatList.distanceFallenStat, (int)Math.round((double)var1 * 100.0D));
  		}
-@@ -805,6 +906,7 @@
+@@ -805,6 +917,7 @@
  	}
  
  	public void setInPortal() {

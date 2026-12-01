@@ -93,6 +93,8 @@ In Beta 1.7.3, packet IDs are unsigned bytes (`0..255`) registered via `Packet.a
 ### Rewind game modes
 
 - Packet `201` is bidirectional. Its payload is one unsigned action byte followed by two signed 32-bit integers.
+- Action `7` synchronizes the recipient's poison status from server to client. The first integer is `1` for active or `0` for cleared, and the second is reserved.
+- State flag `16` advertises inventory gestures. Negotiated window clicks reuse packet `102` and carry actions `2..20` in the mouse button byte.
 - The normal Beta login exchange advertises support using the client login seed field and the server login name field. Unmodified Beta peers continue using the standard Survival protocol.
 - Player NBT stores `RewindGameMode` as `0` (Survival), `1` (Creative), or `3` (Spectator). Omitted and unknown values load as Survival.
 

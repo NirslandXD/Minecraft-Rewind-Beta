@@ -1,6 +1,11 @@
 --- a/net/minecraft/src/RenderEngine.java
 +++ b/net/minecraft/src/RenderEngine.java
-@@ -120,7 +120,8 @@
+@@ -116,11 +116,12 @@
+ 					this.setupTexture(this.readTextureImage(var2.getResourceAsStream(var1.substring(6))), var6);
+ 					this.blurTexture = false;
+ 				} else {
+-					InputStream var7 = var2.getResourceAsStream(var1);
++					InputStream var7 = var2.getResourceAsStream(RewindAtlasArt.sourceTexture(var1));
  					if(var7 == null) {
  						this.setupTexture(this.missingTextureImage, var6);
  					} else {
@@ -10,7 +15,12 @@
  					}
  				}
  
-@@ -492,7 +493,7 @@
+@@ -488,11 +489,11 @@
+ 					this.blurTexture = true;
+ 					var4 = this.readTextureImage(var1.getResourceAsStream(var9.substring(6)));
+ 				} else {
+-					var4 = this.readTextureImage(var1.getResourceAsStream(var9));
++					var4 = this.readTextureImage(var1.getResourceAsStream(RewindAtlasArt.sourceTexture(var9)));
  				}
  
  				int var5 = ((Integer)this.textureMap.get(var9)).intValue();

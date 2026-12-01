@@ -1,0 +1,30 @@
+--- a/net/minecraft/src/Container.java
++++ b/net/minecraft/src/Container.java
+@@ -9,6 +9,7 @@
+ 	public List inventoryItemStacks = new ArrayList();
+ 	public List inventorySlots = new ArrayList();
+ 	public int windowId = 0;
++	private final RewindInventoryActions rewindInventory = new RewindInventoryActions();
+ 	private short field_20132_a = 0;
+ 	protected List crafters = new ArrayList();
+ 	private Set field_20131_b = new HashSet();
+@@ -76,6 +77,11 @@
+ 	}
+ 
+ 	public ItemStack func_27085_a(int var1, int var2, boolean var3, EntityPlayer var4) {
++		if(var2 >= RewindInventoryActions.CLONE) {
++			return this.rewindInventory.click(this, this.inventorySlots, var1, var2, var4);
++		}
++		this.rewindInventory.clearDrag();
++		if(var1 != RewindInventoryActions.OUTSIDE && (var1 < 0 || var1 >= this.inventorySlots.size())) return null;
+ 		ItemStack var5 = null;
+ 		if(var2 == 0 || var2 == 1) {
+ 			InventoryPlayer var6 = var4.inventory;
+@@ -183,6 +189,7 @@
+ 	}
+ 
+ 	public void onCraftGuiClosed(EntityPlayer var1) {
++		this.rewindInventory.clearDrag();
+ 		InventoryPlayer var2 = var1.inventory;
+ 		if(var2.getItemStack() != null) {
+ 			var1.dropPlayerItem(var2.getItemStack());

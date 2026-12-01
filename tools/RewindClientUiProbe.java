@@ -14,6 +14,7 @@ public final class RewindClientUiProbe {
 		checkPickBlock();
 		checkCreativeCatalogue();
 		checkArmorIcons();
+		checkPoisonHearts();
 		System.out.println("Rewind client UI probe passed");
 	}
 
@@ -84,6 +85,32 @@ public final class RewindClientUiProbe {
 		ItemStack result = RewindPickBlock.resolve(clicked.blockID, metadata);
 		require(result != null && result.itemID == itemId && result.getItemDamage() == damage,
 			"pick-block mismatch for block " + clicked.blockID + " metadata " + metadata);
+	}
+
+	private static void checkPoisonHearts() throws Exception {
+		BufferedImage normal;
+		try(InputStream stream = RewindClientUiProbe.class.getResourceAsStream(RewindAtlasArt.HUD_ICONS)) {
+			normal = ImageIO.read(stream);
+		}
+		BufferedImage poisoned = RewindAtlasArt.addToAtlas(RewindAtlasArt.POISONED_HUD_ICONS, normal);
+		for(int frame = 0; frame < 4; ++frame) {
+			boolean green = false;
+			for(int y = 0; y < 9; ++y) {
+				for(int x = 52 + frame * 9; x < 61 + frame * 9; ++x) {
+					int pixel = poisoned.getRGB(x, y);
+					require(pixel >>> 24 == normal.getRGB(x, y) >>> 24, "poison preserves heart transparency");
+					green |= (pixel >>> 24) != 0 && ((pixel >> 8) & 255) > ((pixel >> 16) & 255);
+				}
+			}
+			require(green, "each full, half and flashing heart frame is green while poisoned");
+		}
+		for(int y = 0; y < normal.getHeight(); ++y) {
+			for(int x = 0; x < normal.getWidth(); ++x) {
+				if(x < 52 || x >= 88 || y >= 9) {
+					require(poisoned.getRGB(x, y) == normal.getRGB(x, y), "poison leaves other HUD icons intact");
+				}
+			}
+		}
 	}
 
 	private static void checkArmorIcons() throws Exception {

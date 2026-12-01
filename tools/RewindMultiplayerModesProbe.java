@@ -21,7 +21,8 @@ import java.util.function.Predicate;
 public final class RewindMultiplayerModesProbe {
     private static final int PLATFORM_Y = 100;
     private static final int INVENTORY_CAPABILITIES =
-            PacketRewindMode.EXACT_SLOT_CAPABILITY | PacketRewindMode.CREATIVE_CURSOR_CAPABILITY;
+            PacketRewindMode.EXACT_SLOT_CAPABILITY | PacketRewindMode.CREATIVE_CURSOR_CAPABILITY
+            | PacketRewindMode.INVENTORY_GESTURES_CAPABILITY;
 
     public static void main(String[] args) throws Exception {
         Path directory = Paths.get(args[0]).toAbsolutePath();
@@ -43,6 +44,7 @@ public final class RewindMultiplayerModesProbe {
             try {
                 awaitStartup(server, log);
                 checkModes(port, commands);
+                checkPoison(port);
             } catch (Exception | AssertionError failure) {
                 if (Files.exists(log)) {
                     System.err.println(new String(Files.readAllBytes(log), StandardCharsets.UTF_8));
@@ -152,6 +154,36 @@ public final class RewindMultiplayerModesProbe {
         }
     }
 
+    private static void checkPoison(int port) throws IOException, InterruptedException {
+        try (Peer operator = new Peer(port, "Operator", true)) {
+            operator.state(0);
+            operator.acknowledgePosition();
+            operator.send(new PacketRewindMode(PacketRewindMode.SWITCH, 1, 0));
+            operator.state(1);
+            int hotbar = 2;
+            operator.send(new PacketRewindMode(PacketRewindMode.GIVE,
+                    Item.rewindRottenFlesh.shiftedIndex << 8, hotbar | 16));
+            Packet103SetSlot food = (Packet103SetSlot) operator.await("rotten flesh granted",
+                    packet -> packet instanceof Packet103SetSlot
+                            && ((Packet103SetSlot) packet).itemSlot == 36 + hotbar
+                            && ((Packet103SetSlot) packet).myItemStack != null
+                            && ((Packet103SetSlot) packet).myItemStack.itemID == Item.rewindRottenFlesh.shiftedIndex);
+
+            operator.send(new PacketRewindMode(PacketRewindMode.SWITCH, 0, 0));
+            operator.state(0);
+            operator.send(new Packet16BlockItemSwitch(hotbar));
+            operator.send(new Packet15Place(-1, -1, -1, 255, food.myItemStack));
+            operator.modePacket(PacketRewindMode.POISON, 1);
+            Thread.sleep(1500);
+            operator.send(new Packet10Flying(true));
+            operator.await("poison damages a player on a Peaceful server",
+                    packet -> packet instanceof Packet8UpdateHealth && ((Packet8UpdateHealth) packet).healthMP < 20);
+            operator.send(new PacketRewindMode(PacketRewindMode.SWITCH, 1, 0));
+            operator.state(1);
+            operator.modePacket(PacketRewindMode.POISON, 0);
+        }
+    }
+
     private static void checkCreativeInventory(Peer operator) throws IOException {
         int hotbarIndex = 5;
         int windowSlot = 36 + hotbarIndex;
@@ -172,6 +204,21 @@ public final class RewindMultiplayerModesProbe {
         Packet103SetSlot cleared = (Packet103SetSlot) operator.await("cleared Creative stack",
                 packet -> packet instanceof Packet103SetSlot && ((Packet103SetSlot) packet).itemSlot == windowSlot);
         require(cleared.myItemStack == null, "exact slot updates can clear a stack");
+        acceptInventoryClick(operator, 39, RewindInventoryActions.CLONE, new ItemStack(35, 64, 15), (short) 21);
+        Packet103SetSlot cursor = (Packet103SetSlot) operator.await("cloned wool on the cursor",
+                packet -> packet instanceof Packet103SetSlot && ((Packet103SetSlot) packet).itemSlot == -1);
+        require(cursor.myItemStack != null && cursor.myItemStack.stackSize == 64, "server synchronizes Creative cloning");
+        acceptInventoryClick(operator, RewindInventoryActions.OUTSIDE, RewindInventoryActions.DRAG_LEFT, null, (short) 22);
+        acceptInventoryClick(operator, 9, RewindInventoryActions.DRAG_ADD, null, (short) 23);
+        acceptInventoryClick(operator, 10, RewindInventoryActions.DRAG_ADD, null, (short) 24);
+        acceptInventoryClick(operator, RewindInventoryActions.OUTSIDE, RewindInventoryActions.DRAG_END,
+                new ItemStack(35, 64, 15), (short) 25);
+        Packet104WindowItems drag = (Packet104WindowItems) operator.await("drag result",
+                packet -> packet instanceof Packet104WindowItems && ((Packet104WindowItems) packet).windowId == 0);
+        require(drag.itemStack[9] != null && drag.itemStack[9].stackSize == 32
+                && drag.itemStack[10] != null && drag.itemStack[10].stackSize == 32,
+                "dedicated server commits the drag as one distribution");
+
     }
 
     private static void acceptInventoryClick(Peer operator, int slot, int button, ItemStack expected, short action)
