@@ -94,7 +94,7 @@
  	}
  
  	public void sendChatMessage(String var1) {
-+		this.mc.rewindModes.handleLocalCommand(var1);
++		this.mc.rewindModes.handleLocalChat(var1);
  	}
  
  	public boolean isSneaking() {
