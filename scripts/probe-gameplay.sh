@@ -28,4 +28,8 @@ for side in minecraft minecraft_server; do
     mkdir -p "$output"
     "$JAVAC_BIN" -cp "$classpath" -d "$output" tools/RewindGameplayProbe.java
     "$JAVA_BIN" -Djava.awt.headless=true -cp "$output$separator$classpath" net.minecraft.src.RewindGameplayProbe "$output"
+    if [[ "$side" == minecraft ]]; then
+        "$JAVAC_BIN" -cp "$classpath" -d "$output" tools/RewindClientAssetProbe.java
+        "$JAVA_BIN" -Djava.awt.headless=true -cp "$output$separator$classpath" net.minecraft.src.RewindClientAssetProbe "$output"
+    fi
 done

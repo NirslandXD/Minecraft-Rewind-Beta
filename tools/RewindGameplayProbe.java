@@ -12,6 +12,7 @@ public final class RewindGameplayProbe {
         checkStorageBlocks(world);
         checkRedstoneBlock(world);
         checkBlockSounds();
+        checkContentRegistry();
         checkLapis(world);
         checkSlimeBlock(world);
         System.out.println("Rewind gameplay probe passed");
@@ -208,10 +209,23 @@ public final class RewindGameplayProbe {
 
     private static void checkBlockSounds() {
         require(Block.rewindCyanRose.stepSound == Block.soundGrassFootstep, "cyan rose uses grass sounds");
-        require(Block.rewindCoalBlock.stepSound == Block.soundStoneFootstep, "coal block uses stone sounds");
-        require(Block.rewindRedstoneBlock.stepSound == Block.soundMetalFootstep, "redstone block uses metal sounds");
-        require(Block.rewindCryingObsidian.stepSound == Block.obsidian.stepSound, "crying obsidian uses obsidian sounds");
-        require(Block.rewindSlimeBlock.stepSound != Block.soundClothFootstep, "slime block uses its own sound");
+        require(Block.rewindCoalBlock.stepSound.getPitch() < Block.soundStoneFootstep.getPitch(),
+                "coal block has a lower stone sound");
+        require(RewindBlockSounds.place(Block.rewindRedstoneBlock, "").equals("place.rewindmetal"),
+                "redstone block placement has a metallic impact");
+        require(RewindBlockSounds.breakSound(Block.rewindCryingObsidian, "").equals("break.rewindobsidian"),
+                "crying obsidian has a hard break sound");
+        require(RewindBlockSounds.breakSound(Block.rewindSlimeBlock, "").equals("break.rewindslime"),
+                "slime block has its own break sound");
+    }
+
+    private static void checkContentRegistry() {
+        require(RewindContent.getBlock("rewind:cyan_rose") == Block.rewindCyanRose, "cyan rose registry entry");
+        require(RewindContent.getBlock("rewind:slime_block") == Block.rewindSlimeBlock, "slime block registry entry");
+        require(RewindContent.getItem("rewind:rotten_flesh") == Item.rewindRottenFlesh, "rotten flesh registry entry");
+        require(RewindContent.getItem("rewind:lapis_pickaxe") == Item.rewindLapisPickaxe, "lapis pickaxe registry entry");
+        require(Block.rewindCyanRose.blockIndexInTexture >= 256 && Block.rewindCoalBlock.blockIndexInTexture >= 256,
+                "Rewind blocks use tiles beyond the original atlas");
     }
 
     private static void checkPackedRecipe(World world, Item ingredient, Block expected) {

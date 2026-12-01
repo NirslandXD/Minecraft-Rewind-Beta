@@ -1,14 +1,23 @@
 --- a/net/minecraft/src/Block.java
 +++ b/net/minecraft/src/Block.java
-@@ -116,6 +116,11 @@
+@@ -116,6 +116,20 @@
  	public static final Block redstoneRepeaterIdle = (new BlockRedstoneRepeater(93, false)).setHardness(0.0F).setStepSound(soundWoodFootstep).setBlockName("diode").disableStats().setRequiresSelfNotify();
  	public static final Block redstoneRepeaterActive = (new BlockRedstoneRepeater(94, true)).setHardness(0.0F).setLightValue(10.0F / 16.0F).setStepSound(soundWoodFootstep).setBlockName("diode").disableStats().setRequiresSelfNotify();
  	public static final Block lockedChest = (new BlockLockedChest(95)).setHardness(0.0F).setLightValue(1.0F).setStepSound(soundWoodFootstep).setBlockName("lockedchest").setTickOnLoad(true).setRequiresSelfNotify();
-+	public static final BlockFlower rewindCyanRose = (BlockFlower)(new BlockFlower(112, 180)).setHardness(0.0F).setStepSound(soundGrassFootstep).setBlockName("rewindCyanRose");
-+	public static final Block rewindCoalBlock = (new Block(113, 181, Material.rock)).setHardness(5.0F).setResistance(6.0F).setStepSound(soundStoneFootstep).setBlockName("rewindCoalBlock");
-+	public static final Block rewindRedstoneBlock = (new BlockRewindRedstone(114, 190)).setHardness(5.0F).setResistance(6.0F).setStepSound(soundMetalFootstep).setBlockName("rewindRedstoneBlock");
-+	public static final Block rewindCryingObsidian = (new Block(115, 191, Material.rock)).setHardness(10.0F).setResistance(2000.0F).setStepSound(soundStoneFootstep).setBlockName("rewindCryingObsidian");
-+	public static final Block rewindSlimeBlock = (new BlockRewindSlime(116, 189)).setHardness(0.0F).setResistance(0.0F).setStepSound(new StepSound("rewindslime", 1.0F, 1.0F)).setBlockName("rewindSlimeBlock");
++	public static final BlockFlower rewindCyanRose = RewindContent.registerBlock(112, RewindSprite.CYAN_ROSE,
++		(id, tile) -> (BlockFlower)new BlockFlower(id, tile).setHardness(0.0F).setStepSound(soundGrassFootstep).setBlockName("rewindCyanRose"));
++	public static final Block rewindCoalBlock = RewindContent.registerBlock(113, RewindSprite.COAL_BLOCK,
++		(id, tile) -> new Block(id, tile, Material.rock).setHardness(5.0F).setResistance(6.0F)
++			.setStepSound(new StepSound("stone", 1.0F, 0.85F)).setBlockName("rewindCoalBlock"));
++	public static final Block rewindRedstoneBlock = RewindContent.registerBlock(114, RewindSprite.REDSTONE_BLOCK,
++		(id, tile) -> new BlockRewindRedstone(id, tile).setHardness(5.0F).setResistance(6.0F)
++			.setStepSound(new StepSound(RewindBlockSounds.METAL, 1.0F, 1.0F)).setBlockName("rewindRedstoneBlock"));
++	public static final Block rewindCryingObsidian = RewindContent.registerBlock(115, RewindSprite.CRYING_OBSIDIAN,
++		(id, tile) -> new Block(id, tile, Material.rock).setHardness(10.0F).setResistance(2000.0F)
++			.setStepSound(new StepSound(RewindBlockSounds.OBSIDIAN, 1.0F, 1.0F)).setBlockName("rewindCryingObsidian"));
++	public static final Block rewindSlimeBlock = RewindContent.registerBlock(116, RewindSprite.SLIME_BLOCK,
++		(id, tile) -> new BlockRewindSlime(id, tile).setHardness(0.0F).setResistance(0.0F)
++			.setStepSound(new StepSound(RewindBlockSounds.SLIME, 1.0F, 1.0F)).setBlockName("rewindSlimeBlock"));
  	public static final Block trapdoor = (new BlockTrapDoor(96, Material.wood)).setHardness(3.0F).setStepSound(soundWoodFootstep).setBlockName("trapdoor").disableStats().setRequiresSelfNotify();
  	public int blockIndexInTexture;
  	public final int blockID;

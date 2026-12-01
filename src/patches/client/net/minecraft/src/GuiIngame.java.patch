@@ -1,11 +1,14 @@
 --- a/net/minecraft/src/GuiIngame.java
 +++ b/net/minecraft/src/GuiIngame.java
-@@ -71,21 +71,25 @@
+@@ -71,21 +71,28 @@
  		if(this.mc.playerController.shouldDrawHUD()) {
  			var15 = this.mc.thePlayer.getPlayerArmorValue();
  
 +			int statusLeft = (var6 - 81) / 2;
-+			int poisonHeartOffset = this.mc.thePlayer.isRewindPoisoned() ? RewindAtlasArt.POISON_HEART_OFFSET : 0;
++			int poisonHearts = this.mc.thePlayer.isRewindPoisoned() ? this.mc.renderEngine.getTexture(RewindAtlasArt.POISON_HEARTS) : 0;
++			if(poisonHearts != 0) {
++				this.mc.renderEngine.bindTexture(this.mc.renderEngine.getTexture("/gui/icons.png"));
++			}
 +			int airY = var7 - (var15 > 0 ? 52 : 42);
  			int var18;
  			for(var16 = 0; var16 < 10; ++var16) {
@@ -30,7 +33,7 @@
  					}
  				}
  
-@@ -94,7 +98,7 @@
+@@ -94,7 +101,7 @@
  					var28 = 1;
  				}
  
@@ -39,32 +42,32 @@
  				if(var13 <= 4) {
  					var17 += this.rand.nextInt(2);
  				}
-@@ -102,20 +106,20 @@
+@@ -102,20 +109,20 @@
  				this.drawTexturedModalRect(var19, var17, 16 + var28 * 9, 0, 9, 9);
  				if(var12) {
  					if(var16 * 2 + 1 < var14) {
 -						this.drawTexturedModalRect(var19, var17, 70, 0, 9, 9);
-+						this.drawTexturedModalRect(var19, var17, 70 + poisonHeartOffset, 0, 9, 9);
++						this.drawHealthHeart(var19, var17, 70, poisonHearts);
  					}
  
  					if(var16 * 2 + 1 == var14) {
 -						this.drawTexturedModalRect(var19, var17, 79, 0, 9, 9);
-+						this.drawTexturedModalRect(var19, var17, 79 + poisonHeartOffset, 0, 9, 9);
++						this.drawHealthHeart(var19, var17, 79, poisonHearts);
  					}
  				}
  
  				if(var16 * 2 + 1 < var13) {
 -					this.drawTexturedModalRect(var19, var17, 52, 0, 9, 9);
-+					this.drawTexturedModalRect(var19, var17, 52 + poisonHeartOffset, 0, 9, 9);
++					this.drawHealthHeart(var19, var17, 52, poisonHearts);
  				}
  
  				if(var16 * 2 + 1 == var13) {
 -					this.drawTexturedModalRect(var19, var17, 61, 0, 9, 9);
-+					this.drawTexturedModalRect(var19, var17, 61 + poisonHeartOffset, 0, 9, 9);
++					this.drawHealthHeart(var19, var17, 61, poisonHearts);
  				}
  			}
  
-@@ -125,9 +129,9 @@
+@@ -125,9 +132,9 @@
  
  				for(var18 = 0; var18 < var16 + var17; ++var18) {
  					if(var18 < var16) {
@@ -76,7 +79,7 @@
  					}
  				}
  			}
-@@ -199,7 +203,7 @@
+@@ -199,7 +206,7 @@
  
  			if(var16 > 0) {
  				GL11.glPushMatrix();
@@ -85,3 +88,35 @@
  				GL11.glEnable(GL11.GL_BLEND);
  				GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
  				var17 = 16777215;
+@@ -310,6 +317,16 @@
+ 		GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+ 	}
+ 
++	private void drawHealthHeart(int x, int y, int tile, int poisonHearts) {
++		if(poisonHearts != 0) {
++			this.mc.renderEngine.bindTexture(poisonHearts);
++		}
++		this.drawTexturedModalRect(x, y, tile, 0, 9, 9);
++		if(poisonHearts != 0) {
++			this.mc.renderEngine.bindTexture(this.mc.renderEngine.getTexture("/gui/icons.png"));
++		}
++	}
++
+ 	private void renderPortalOverlay(float var1, int var2, int var3) {
+ 		if(var1 < 1.0F) {
+ 			var1 *= var1;
+@@ -329,10 +346,10 @@
+ 		float var7 = (float)(Block.portal.blockIndexInTexture / 16 + 1) / 16.0F;
+ 		Tessellator var8 = Tessellator.instance;
+ 		var8.startDrawingQuads();
+-		var8.addVertexWithUV(0.0D, (double)var3, -90.0D, (double)var4, (double)var7);
+-		var8.addVertexWithUV((double)var2, (double)var3, -90.0D, (double)var6, (double)var7);
+-		var8.addVertexWithUV((double)var2, 0.0D, -90.0D, (double)var6, (double)var5);
+-		var8.addVertexWithUV(0.0D, 0.0D, -90.0D, (double)var4, (double)var5);
++		var8.addVertexWithAtlasUV(0.0D, (double)var3, -90.0D, (double)var4, (double)var7);
++		var8.addVertexWithAtlasUV((double)var2, (double)var3, -90.0D, (double)var6, (double)var7);
++		var8.addVertexWithAtlasUV((double)var2, 0.0D, -90.0D, (double)var6, (double)var5);
++		var8.addVertexWithAtlasUV(0.0D, 0.0D, -90.0D, (double)var4, (double)var5);
+ 		var8.draw();
+ 		GL11.glDepthMask(true);
+ 		GL11.glEnable(GL11.GL_DEPTH_TEST);

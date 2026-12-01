@@ -1,0 +1,11 @@
+--- a/net/minecraft/src/GuiAchievements.java
++++ b/net/minecraft/src/GuiAchievements.java
+@@ -193,7 +193,7 @@
+ 					var26 = Block.bedrock.blockIndexInTexture;
+ 				}
+ 
+-				this.drawTexturedModalRect(var10 + var24 * 16 - var14, var11 + var22 * 16 - var15, var26 % 16 << 4, var26 >> 4 << 4, 16, 16);
++				this.drawTexturedModalRect(var10 + var24 * 16 - var14, var11 + var22 * 16 - var15, var26 % 16 << 4, var26 >> 4 << 4, 16, 16, RewindAtlasArt.LOGICAL_HEIGHT);
+ 			}
+ 		}
+ 

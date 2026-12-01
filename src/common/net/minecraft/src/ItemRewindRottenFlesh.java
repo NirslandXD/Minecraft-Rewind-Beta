@@ -3,7 +3,6 @@ package net.minecraft.src;
 public final class ItemRewindRottenFlesh extends ItemFood {
     public ItemRewindRottenFlesh(int id) {
         super(id, 4, false);
-        this.setIconCoord(15, 14);
         this.setItemName("rewindRottenFlesh");
     }
 
