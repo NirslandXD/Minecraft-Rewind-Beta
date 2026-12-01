@@ -1,16 +1,26 @@
 --- a/net/minecraft/src/EntityPlayerSP.java
 +++ b/net/minecraft/src/EntityPlayerSP.java
-@@ -9,6 +9,9 @@
+@@ -9,6 +9,10 @@
  	private MouseFilter field_21904_bK = new MouseFilter();
  	private MouseFilter field_21902_bL = new MouseFilter();
  
 +	private int rewindJumpTapTicks;
 +	private boolean rewindWasJumping;
++	private boolean rewindWasCreativeFlying;
 +
  	public EntityPlayerSP(Minecraft var1, World var2, Session var3, int var4) {
  		super(var2);
  		this.mc = var1;
-@@ -76,7 +79,26 @@
+@@ -28,7 +32,7 @@
+ 		super.updatePlayerActionState();
+ 		this.moveStrafing = this.movementInput.moveStrafe;
+ 		this.moveForward = this.movementInput.moveForward;
+-		this.isJumping = this.movementInput.jump;
++		this.isJumping = this.movementInput.jump && !this.rewindIsFlying();
+ 	}
+ 
+ 	public void onLivingUpdate() {
+@@ -76,7 +80,27 @@
  		}
  
  		this.movementInput.updatePlayerMoveState(this);
@@ -30,6 +40,7 @@
 +		}
 +		this.rewindWasJumping = this.movementInput.jump;
 +		if(following) {
++			this.motionX = this.motionY = this.motionZ = 0.0D;
 +			this.prevPosX = this.posX;
 +			this.prevPosY = this.posY;
 +			this.prevPosZ = this.posZ;
@@ -38,35 +49,48 @@
  			this.ySize = 0.2F;
  		}
  
-@@ -87,6 +109,27 @@
+@@ -87,6 +111,40 @@
  		super.onLivingUpdate();
  	}
  
 +	public void moveEntityWithHeading(float strafe, float forward) {
++		if(this.rewindMode() == RewindGameMode.CREATIVE && !this.sleeping && this.ridingEntity == null) {
++			if(this.rewindIsFlying()) {
++				if(this.mc.rewindModes.moveCreativeFlight(this, strafe, forward, this.rewindWasCreativeFlying)) {
++					this.rewindJumpTapTicks = 0;
++				}
++				this.rewindWasCreativeFlying = true;
++				return;
++			}
++			if(this.rewindWasCreativeFlying) {
++				float drag = RewindClientModes.creativeTravelDrag(this);
++				this.motionX *= drag;
++				this.motionZ *= drag;
++				if(this.onGround && this.motionY == 0.0D) {
++					this.motionY = -0.08D;
++				}
++			}
++		}
++		this.rewindWasCreativeFlying = false;
 +		if(!this.rewindIsFlying() || this.sleeping || this.ridingEntity != null) {
 +			super.moveEntityWithHeading(strafe, forward);
 +			return;
 +		}
-+		this.motionX = this.motionY = this.motionZ = 0.0D;
-+		this.fallDistance = 0.0F;
-+		if(this.mc.rewindModes.hasCameraTarget() || this.mc.currentScreen != null) {
-+			return;
++		this.mc.rewindModes.moveSpectatorFlight(this, strafe, forward);
++	}
++
++	public void moveFlying(float strafe, float forward, float acceleration) {
++		if(this.rewindMode() == RewindGameMode.CREATIVE && !this.rewindIsFlying()
++				&& !this.sleeping && this.ridingEntity == null) {
++			acceleration = this.mc.rewindModes.prepareCreativeTravel(this, strafe, forward, acceleration);
 +		}
-+		float speed = this.mc.rewindModes.horizontalFlightSpeed(this.mc.rewindModes.creativeSprintDown(this.movementInput.rewindSprint));
-+		this.moveFlying(strafe / 0.98F, forward / 0.98F, speed);
-+		double verticalSpeed = this.mc.rewindModes.verticalFlightSpeed();
-+		double vertical = (this.movementInput.jump ? verticalSpeed : 0.0D) - (this.movementInput.sneak ? verticalSpeed : 0.0D);
-+		if((this.posY > 256.0D && vertical > 0.0D) || (this.posY < -48.0D && vertical < 0.0D)) {
-+			vertical = 0.0D;
-+		}
-+		this.moveEntity(this.motionX, vertical, this.motionZ);
-+		this.motionX = this.motionY = this.motionZ = 0.0D;
++		super.moveFlying(strafe, forward, acceleration);
 +	}
 +
  	public void resetPlayerKeyState() {
  		this.movementInput.resetKeyState();
  	}
-@@ -139,10 +182,11 @@
+@@ -139,10 +197,11 @@
  	}
  
  	public void sendChatMessage(String var1) {
@@ -79,7 +103,7 @@
  	}
  
  	public void setHealth(int var1) {
-@@ -196,6 +240,7 @@
+@@ -196,6 +255,7 @@
  	}
  
  	protected boolean pushOutOfBlocks(double var1, double var3, double var5) {
