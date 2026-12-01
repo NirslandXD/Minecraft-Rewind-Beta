@@ -11,9 +11,23 @@ final class BlockRewindSlime extends BlockBreakable {
     }
 
     static boolean canBounce(Entity entity) {
-        if(entity.isSneaking()) {
-            return false;
+        return !entity.isSneaking() && isOnSlime(entity);
+    }
+
+    static void slowWalking(Entity entity) {
+        double verticalSpeed = Math.abs(entity.motionY);
+        if(!entity.onGround || verticalSpeed >= 0.1D || (entity.motionX == 0.0D && entity.motionZ == 0.0D)
+                || entity.isSneaking()
+                || entity.ridingEntity != null || (entity instanceof EntityPlayer && ((EntityPlayer)entity).rewindIsFlying())
+                || !isOnSlime(entity)) {
+            return;
         }
+        double drag = 0.4D + verticalSpeed * 0.2D;
+        entity.motionX *= drag;
+        entity.motionZ *= drag;
+    }
+
+    private static boolean isOnSlime(Entity entity) {
         int x = MathHelper.floor_double(entity.posX);
         int y = MathHelper.floor_double(entity.boundingBox.minY - 0.001D);
         int z = MathHelper.floor_double(entity.posZ);

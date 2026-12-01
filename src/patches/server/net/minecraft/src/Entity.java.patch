@@ -1,6 +1,6 @@
 --- a/net/minecraft/src/Entity.java
 +++ b/net/minecraft/src/Entity.java
-@@ -384,7 +384,8 @@
+@@ -384,13 +384,16 @@
  			}
  
  			if(var13 != var3) {
@@ -10,7 +10,15 @@
  			}
  
  			if(var15 != var5) {
-@@ -467,7 +468,9 @@
+ 				this.motionZ = 0.0D;
+ 			}
+ 
++			BlockRewindSlime.slowWalking(this);
++
+ 			var37 = this.posX - var7;
+ 			var23 = this.posZ - var9;
+ 			int var26;
+@@ -467,7 +470,9 @@
  	protected void updateFallState(double var1, boolean var3) {
  		if(var3) {
  			if(this.fallDistance > 0.0F) {
@@ -21,7 +29,7 @@
  				this.fallDistance = 0.0F;
  			}
  		} else if(var1 < 0.0D) {
-@@ -628,6 +631,7 @@
+@@ -628,6 +633,7 @@
  	}
  
  	public void applyEntityCollision(Entity var1) {
@@ -29,7 +37,7 @@
  		if(var1.riddenByEntity != this && var1.ridingEntity != this) {
  			double var2 = var1.posX - this.posX;
  			double var4 = var1.posZ - this.posZ;
-@@ -878,12 +882,21 @@
+@@ -878,12 +884,21 @@
  		return (double)this.height * 0.75D;
  	}
  
@@ -52,7 +60,7 @@
  				this.ridingEntity.riddenByEntity = null;
  			}
  
-@@ -891,7 +904,7 @@
+@@ -891,7 +906,7 @@
  		} else if(this.ridingEntity == var1) {
  			this.ridingEntity.riddenByEntity = null;
  			this.ridingEntity = null;

@@ -294,6 +294,7 @@ public final class RewindGameplayProbe {
     private static void checkSlimeBlock(World world) {
         world.setBlockWithNotify(8, 114, 8, Block.rewindSlimeBlock.blockID);
         ProbePlayer player = new ProbePlayer(world);
+        checkSlimeWalking(world, player);
         player.setPosition(8.5D, 115.2D + player.yOffset, 8.5D);
         player.fallDistance = 9.0F;
         player.motionY = -0.8D;
@@ -334,6 +335,38 @@ public final class RewindGameplayProbe {
         require(world.getBlockId(8, y, 8) == Block.rewindSlimeBlock.blockID
                 && world.getBlockId(8, y, 9) == Block.cloth.blockID,
                 "obstruction in attached block's path prevents the entire push");
+    }
+
+    private static void checkSlimeWalking(World world, ProbePlayer player) {
+        world.setBlockWithNotify(9, 114, 8, Block.stone.blockID);
+        moveOverBlock(player, 8.5D, 115.0D, -0.05D);
+        require(player.onGround && Math.abs(player.motionX - 0.082D) < 1.0E-9D
+                && Math.abs(player.motionZ + 0.041D) < 1.0E-9D, "walking on slime slows both horizontal axes");
+
+        moveOverBlock(player, 9.5D, 115.0D, -0.05D);
+        require(player.onGround && player.motionX == 0.2D, "walking on stone does not apply slime drag");
+
+        moveOverBlock(player, 8.5D, 115.0D, 0.05D);
+        require(!player.onGround && player.motionX == 0.2D, "rising off slime does not apply walking drag");
+
+        player.sneaking = true;
+        moveOverBlock(player, 8.5D, 115.0D, -0.05D);
+        require(player.onGround && player.motionX == 0.2D, "sneaking bypasses slime drag");
+        player.sneaking = false;
+
+        player.rewindSetMode(RewindGameMode.CREATIVE);
+        player.rewindSetFlying(true);
+        moveOverBlock(player, 8.5D, 115.0D, -0.05D);
+        require(player.motionX == 0.2D, "Creative flight bypasses slime drag");
+        player.rewindSetMode(RewindGameMode.SURVIVAL);
+    }
+
+    private static void moveOverBlock(ProbePlayer player, double x, double feetY, double verticalSpeed) {
+        player.setPosition(x, feetY + player.yOffset, 8.5D);
+        player.motionX = 0.2D;
+        player.motionY = verticalSpeed;
+        player.motionZ = -0.1D;
+        player.moveEntity(player.motionX, player.motionY, player.motionZ);
     }
 
     private static void checkMoving(World world, int x, int y, int z, int id) {
