@@ -1,0 +1,23 @@
+--- a/net/minecraft/src/BlockCloth.java
++++ b/net/minecraft/src/BlockCloth.java
+@@ -6,12 +6,18 @@
+ 	}
+ 
+ 	public int getBlockTextureFromSideAndMetadata(int var1, int var2) {
++		if(var2 == 1) return RewindSprite.ORANGE_WOOL.tile;
++		if(var2 == 3) return RewindSprite.LIGHT_BLUE_WOOL.tile;
+ 		if(var2 == 0) {
+ 			return this.blockIndexInTexture;
+ 		} else {
+-			var2 = ~(var2 & 15);
+-			return 113 + ((var2 & 8) >> 3) + (var2 & 7) * 16;
++			return vanillaColoredTile(var2);
+ 		}
++	}
++
++	static int vanillaColoredTile(int metadata) {
++		int color = ~(metadata & 15);
++		return 113 + ((color & 8) >> 3) + (color & 7) * 16;
+ 	}
+ 
+ 	protected int damageDropped(int var1) {

@@ -1,14 +1,18 @@
 --- a/net/minecraft/src/Item.java
 +++ b/net/minecraft/src/Item.java
-@@ -109,6 +109,11 @@
+@@ -109,6 +109,15 @@
  	public static Item cookie = (new ItemCookie(101, 1, false, 8)).setIconCoord(12, 5).setItemName("cookie");
  	public static ItemMap mapItem = (ItemMap)(new ItemMap(102)).setIconCoord(12, 3).setItemName("map");
  	public static ItemShears shears = (ItemShears)(new ItemShears(103)).setIconCoord(13, 5).setItemName("shears");
-+	public static final Item rewindLapisPickaxe = new ItemPickaxe(301, EnumToolMaterial.LAPIS).setIconCoord(1, 14).setItemName("rewindLapisPickaxe");
-+	public static final Item rewindLapisAxe = new ItemAxe(302, EnumToolMaterial.LAPIS).setIconCoord(2, 14).setItemName("rewindLapisAxe");
-+	public static final Item rewindLapisShovel = new ItemSpade(303, EnumToolMaterial.LAPIS).setIconCoord(3, 14).setItemName("rewindLapisShovel");
-+	public static final Item rewindLapisHoe = new ItemHoe(304, EnumToolMaterial.LAPIS).setIconCoord(4, 14).setItemName("rewindLapisHoe");
-+	public static final Item rewindRottenFlesh = new ItemRewindRottenFlesh(500);
++	public static final Item rewindLapisPickaxe = RewindContent.registerItem(301, RewindSprite.LAPIS_PICKAXE,
++			id -> new ItemPickaxe(id, EnumToolMaterial.LAPIS).setItemName("rewindLapisPickaxe"));
++	public static final Item rewindLapisAxe = RewindContent.registerItem(302, RewindSprite.LAPIS_AXE,
++			id -> new ItemAxe(id, EnumToolMaterial.LAPIS).setItemName("rewindLapisAxe"));
++	public static final Item rewindLapisShovel = RewindContent.registerItem(303, RewindSprite.LAPIS_SHOVEL,
++			id -> new ItemSpade(id, EnumToolMaterial.LAPIS).setItemName("rewindLapisShovel"));
++	public static final Item rewindLapisHoe = RewindContent.registerItem(304, RewindSprite.LAPIS_HOE,
++			id -> new ItemHoe(id, EnumToolMaterial.LAPIS).setItemName("rewindLapisHoe"));
++	public static final Item rewindRottenFlesh = RewindContent.registerItem(500, RewindSprite.ROTTEN_FLESH, ItemRewindRottenFlesh::new);
  	public static Item record13 = (new ItemRecord(2000, "13")).setIconCoord(0, 15).setItemName("record");
  	public static Item recordCat = (new ItemRecord(2001, "cat")).setIconCoord(1, 15).setItemName("record");
  	public final int shiftedIndex;

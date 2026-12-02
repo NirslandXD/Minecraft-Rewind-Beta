@@ -4,6 +4,7 @@ import java.io.File;
 
 public final class RewindGameplayProbe {
     public static void main(String[] args) throws Exception {
+        checkContentRegistry();
         World world = new World(newSaveHandler(new File(args[0])), "RewindProbe", 173L, null);
         world.difficultySetting = 2;
         checkSlimes(world);
@@ -17,6 +18,36 @@ public final class RewindGameplayProbe {
         checkSlimeBlock(world);
         RewindVanillaFixProbe.run(world);
         System.out.println("Rewind gameplay probe passed");
+    }
+
+    private static void checkContentRegistry() {
+        String[] blocks = {"cyan_rose", "coal_block", "redstone_block", "crying_obsidian", "slime_block"};
+        for(int i = 0; i < blocks.length; ++i) {
+            String key = "rewind:" + blocks[i];
+            int id = 112 + i;
+            require(RewindContent.getBlock(key) == Block.blocksList[id], "block key resolves legacy ID " + id);
+            require(RewindContent.getItem(key) == Item.itemsList[id], "block key resolves its ItemBlock " + id);
+        }
+
+        String[] items = {"lapis_pickaxe", "lapis_axe", "lapis_shovel", "lapis_hoe", "rotten_flesh"};
+        int[] itemIds = {557, 558, 559, 560, 756};
+        for(int i = 0; i < items.length; ++i) {
+            Item item = RewindContent.getItem("rewind:" + items[i]);
+            require(item != null && item.shiftedIndex == itemIds[i], "item key resolves legacy ID " + itemIds[i]);
+            NBTTagCompound tag = new ItemStack(item).writeToNBT(new NBTTagCompound());
+            require(new ItemStack(tag).itemID == itemIds[i], "legacy stack ID survives an NBT round trip");
+        }
+        require(RewindContent.getItem("rewind:lapis_sword") == null, "removed sword remains retired");
+        require(RewindContent.getBlock("rewind:missing") == null, "unknown keys do not resolve");
+
+        try {
+            RewindContent.registerBlock(1, RewindSprite.CYAN_ROSE, (id, tile) -> {
+                throw new AssertionError("a rejected registration ran its factory");
+            });
+            throw new AssertionError("registry accepted a duplicate key and occupied ID");
+        } catch(IllegalArgumentException expected) {
+            require(Block.blocksList[1] == Block.stone, "rejected registration preserves the vanilla block");
+        }
     }
 
     private static ISaveHandler newSaveHandler(File root) throws ReflectiveOperationException {

@@ -30,8 +30,9 @@ for side in minecraft minecraft_server; do
     "$JAVA_BIN" -Djava.awt.headless=true -cp "$output$separator$classpath" net.minecraft.src.RewindGameplayProbe "$output"
     "$JAVA_BIN" -Djava.awt.headless=true -Drewind.requireTcpNoDelay=true -cp "$output$separator$classpath" net.minecraft.src.RewindStabilityProbe "$output/stability"
     if [[ "$side" == minecraft ]]; then
-        "$JAVAC_BIN" -cp "$classpath" -d "$output" tools/RewindClientUiProbe.java tools/RewindClientMiningProbe.java tools/RewindClientSoundProbe.java tools/RewindMultiplayerModesProbe.java
+        "$JAVAC_BIN" -cp "$classpath" -d "$output" tools/RewindClientUiProbe.java tools/RewindClientAssetProbe.java tools/RewindClientMiningProbe.java tools/RewindClientSoundProbe.java tools/RewindMultiplayerModesProbe.java
         "$JAVA_BIN" -Djava.awt.headless=true -cp "$output$separator$classpath" net.minecraft.src.RewindClientUiProbe "$output"
+        "$JAVA_BIN" -Djava.awt.headless=true -cp "$output$separator$classpath" net.minecraft.src.RewindClientAssetProbe "$output"
         "$JAVA_BIN" -Djava.awt.headless=true -cp "$output$separator$classpath" net.minecraft.src.RewindClientMiningProbe "$output"
         "$JAVA_BIN" -Djava.awt.headless=true -cp "$output$separator$classpath" net.minecraft.src.RewindClientSoundProbe
         "$JAVA_BIN" -Djava.awt.headless=true -cp "$output$separator$classpath" net.minecraft.src.RewindMultiplayerModesProbe "$output/modes-server" build/minecraft_server.jar

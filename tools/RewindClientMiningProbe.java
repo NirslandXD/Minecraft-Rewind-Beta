@@ -318,6 +318,11 @@ public final class RewindClientMiningProbe {
         require(save.loadWorldInfo().rewindAllowsCheats()
                 && new WorldInfo(world.getWorldInfo()).rewindAllowsCheats(),
                 "allow cheats survives save/reopen and dimension copying");
+        client.thePlayer.sendChatMessage("/give rewind:slime_block 2");
+        require(client.thePlayer.inventory.getStackInSlot(0).itemID == Block.rewindSlimeBlock.blockID
+                && client.thePlayer.inventory.getStackInSlot(0).stackSize == 2,
+                "give resolves a registered block key to its legacy inventory item");
+        client.thePlayer.inventory.setInventorySlotContents(0, null);
         world.getChunkFromBlockCoords(0, 0);
         world.getChunkFromBlockCoords(0, 16);
         world.getChunkFromBlockCoords(16, 0);

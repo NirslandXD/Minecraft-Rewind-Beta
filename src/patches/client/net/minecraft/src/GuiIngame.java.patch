@@ -134,3 +134,18 @@
  				GL11.glEnable(GL11.GL_BLEND);
  				GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
  				var17 = 16777215;
+@@ -329,10 +358,10 @@
+ 		float var7 = (float)(Block.portal.blockIndexInTexture / 16 + 1) / 16.0F;
+ 		Tessellator var8 = Tessellator.instance;
+ 		var8.startDrawingQuads();
+-		var8.addVertexWithUV(0.0D, (double)var3, -90.0D, (double)var4, (double)var7);
+-		var8.addVertexWithUV((double)var2, (double)var3, -90.0D, (double)var6, (double)var7);
+-		var8.addVertexWithUV((double)var2, 0.0D, -90.0D, (double)var6, (double)var5);
+-		var8.addVertexWithUV(0.0D, 0.0D, -90.0D, (double)var4, (double)var5);
++		var8.addVertexWithAtlasUV(0.0D, (double)var3, -90.0D, (double)var4, (double)var7);
++		var8.addVertexWithAtlasUV((double)var2, (double)var3, -90.0D, (double)var6, (double)var7);
++		var8.addVertexWithAtlasUV((double)var2, 0.0D, -90.0D, (double)var6, (double)var5);
++		var8.addVertexWithAtlasUV(0.0D, 0.0D, -90.0D, (double)var4, (double)var5);
+ 		var8.draw();
+ 		GL11.glDepthMask(true);
+ 		GL11.glEnable(GL11.GL_DEPTH_TEST);

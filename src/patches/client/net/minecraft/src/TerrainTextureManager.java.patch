@@ -1,0 +1,27 @@
+--- a/net/minecraft/src/TerrainTextureManager.java
++++ b/net/minecraft/src/TerrainTextureManager.java
+@@ -6,7 +6,7 @@
+ import javax.imageio.ImageIO;
+ 
+ public class TerrainTextureManager {
+-	private float[] field_1181_a = new float[768];
++	private float[] field_1181_a = new float[RewindAtlasArt.LOGICAL_HEIGHT * 3];
+ 	private int[] field_1180_b = new int[5120];
+ 	private int[] field_1186_c = new int[5120];
+ 	private int[] field_1185_d = new int[5120];
+@@ -16,11 +16,11 @@
+ 
+ 	public TerrainTextureManager() {
+ 		try {
+-			BufferedImage var1 = ImageIO.read(TerrainTextureManager.class.getResource("/terrain.png"));
+-			int[] var2 = new int[65536];
+-			var1.getRGB(0, 0, 256, 256, var2, 0, 256);
++			BufferedImage vanilla = ImageIO.read(TerrainTextureManager.class.getResource("/terrain.png"));
++			BufferedImage var1 = RewindAtlasArt.addToAtlas("/terrain.png", vanilla, null);
++			int[] var2 = var1.getRGB(0, 0, 256, RewindAtlasArt.LOGICAL_HEIGHT, null, 0, 256);
+ 
+-			for(int var3 = 0; var3 < 256; ++var3) {
++			for(int var3 = 0; var3 < RewindAtlasArt.LOGICAL_HEIGHT; ++var3) {
+ 				int var4 = 0;
+ 				int var5 = 0;
+ 				int var6 = 0;

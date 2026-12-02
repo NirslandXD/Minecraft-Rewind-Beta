@@ -92,7 +92,7 @@ public final class RewindClientUiProbe {
 		try(InputStream stream = RewindClientUiProbe.class.getResourceAsStream(RewindAtlasArt.HUD_ICONS)) {
 			normal = ImageIO.read(stream);
 		}
-		BufferedImage poisoned = RewindAtlasArt.addToAtlas(RewindAtlasArt.POISONED_HUD_ICONS, normal);
+		BufferedImage poisoned = RewindAtlasArt.addToAtlas(RewindAtlasArt.POISONED_HUD_ICONS, normal, null);
 		for(int frame = 0; frame < 4; ++frame) {
 			boolean green = false;
 			for(int y = 0; y < 9; ++y) {

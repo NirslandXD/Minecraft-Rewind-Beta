@@ -1,6 +1,9 @@
 package net.minecraft.src;
 
+import java.awt.AlphaComposite;
 import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -8,8 +11,6 @@ import java.util.Random;
 import javax.imageio.ImageIO;
 
 final class RewindAtlasArt {
-    static final String HUD_ICONS = "/gui/icons.png";
-    static final String POISONED_HUD_ICONS = "/rewind/poisoned_icons.png";
     private static final int TILE_SIZE = 16;
     private static final int[] FLESH_COLORS = {
         0, 0xff543026, 0xff81543b, 0xffa2604a, 0xffbe7c5b, 0xff797342
@@ -55,6 +56,10 @@ final class RewindAtlasArt {
         "0000004000000000"
     };
 
+    static final int LOGICAL_HEIGHT = 512;
+    static final String HUD_ICONS = "/gui/icons.png";
+    static final String POISONED_HUD_ICONS = "/rewind/poisoned_icons.png";
+
     private RewindAtlasArt() {
     }
 
@@ -62,37 +67,73 @@ final class RewindAtlasArt {
         return POISONED_HUD_ICONS.equals(texture) ? HUD_ICONS : texture;
     }
 
-    static BufferedImage addToAtlas(String texture, BufferedImage atlas) {
-        if(POISONED_HUD_ICONS.equals(texture) && atlas != null) {
-            return recolorHearts(atlas);
+    static BufferedImage addToAtlas(String texture, BufferedImage base, TexturePackBase pack) {
+        if(POISONED_HUD_ICONS.equals(texture) && base != null) {
+            return recolorHearts(base);
         }
-        if(atlas == null || atlas.getWidth() != 256 || atlas.getHeight() != 256) {
-            return atlas;
+        if(base == null || (!"/gui/items.png".equals(texture) && !"/terrain.png".equals(texture))) {
+            return base;
         }
-        if(!"/gui/items.png".equals(texture) && !"/terrain.png".equals(texture)) {
-            return atlas;
+        boolean terrain = "/terrain.png".equals(texture);
+        int width = base.getWidth();
+        int height = base.getHeight();
+        BufferedImage extended = new BufferedImage(width, height * 2, BufferedImage.TYPE_INT_ARGB);
+        extended.setRGB(0, 0, width, height, base.getRGB(0, 0, width, height, null, 0, width), 0, width);
+
+        Graphics2D graphics = extended.createGraphics();
+        try {
+            graphics.setComposite(AlphaComposite.Src);
+            graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+            for(RewindSprite sprite : RewindSprite.values()) {
+                if(sprite.terrain == terrain) {
+                    int column = sprite.tile % 16;
+                    int row = sprite.tile / 16;
+                    BufferedImage art = loadSprite(pack, sprite);
+                    if(art == null) {
+                        art = fallback(base, sprite);
+                    }
+                    int x = column * width / 16;
+                    int y = row * height / 16;
+                    graphics.drawImage(art, x, y, (column + 1) * width / 16 - x, (row + 1) * height / 16 - y, null);
+                }
+            }
+        } finally {
+            graphics.dispose();
         }
-        if(atlas.getType() != BufferedImage.TYPE_INT_ARGB) {
-            BufferedImage rgba = new BufferedImage(256, 256, BufferedImage.TYPE_INT_ARGB);
-            rgba.setRGB(0, 0, 256, 256, atlas.getRGB(0, 0, 256, 256, null, 0, 256), 0, 256);
-            atlas = rgba;
+        return extended;
+    }
+
+    private static BufferedImage fallback(BufferedImage base, RewindSprite sprite) {
+        BufferedImage art = new BufferedImage(TILE_SIZE, TILE_SIZE, BufferedImage.TYPE_INT_ARGB);
+        switch(sprite) {
+        case CYAN_ROSE:
+            drawTile(art, ROSE_COLORS, ROSE_PIXELS);
+            break;
+        case ROTTEN_FLESH:
+            drawTile(art, FLESH_COLORS, FLESH_PIXELS);
+            break;
+        case COAL_BLOCK:
+            drawBlock(art, sprite.tile, 0x282627, 0x151314);
+            break;
+        case REDSTONE_BLOCK:
+            drawBlock(art, sprite.tile, 0xa7130e, 0x6b0a08);
+            break;
+        case CRYING_OBSIDIAN:
+            drawBlock(art, sprite.tile, 0x20152b, 0x632092);
+            break;
+        case SLIME_BLOCK:
+            drawBlock(art, sprite.tile, 0x75c964, 0x4b9a43);
+            break;
+        case ORANGE_WOOL:
+            copyWool(art, base, 1);
+            break;
+        case LIGHT_BLUE_WOOL:
+            copyWool(art, base, 3);
+            break;
+        default:
+            drawLapisTool(art, base, sprite);
         }
-        if("/gui/items.png".equals(texture)) {
-            drawTile(atlas, 15, 14, "rotten_flesh", FLESH_COLORS, FLESH_PIXELS);
-            drawLapisTool(atlas, 1, 6, "pickaxe");
-            drawLapisTool(atlas, 2, 7, "axe");
-            drawLapisTool(atlas, 3, 5, "shovel");
-            drawLapisTool(atlas, 4, 8, "hoe");
-        } else {
-            drawTile(atlas, 4, 11, "cyan_rose", ROSE_COLORS, ROSE_PIXELS);
-            drawBlock(atlas, 181, "coal_block", 0x282627, 0x151314);
-            drawBlock(atlas, 189, "slime_block", 0x75c964, 0x4b9a43);
-            drawBlock(atlas, 190, "redstone_block", 0xa7130e, 0x6b0a08);
-            drawBlock(atlas, 191, "crying_obsidian", 0x20152b, 0x632092);
-            drawWool(atlas, 1, "orange_wool");
-            drawWool(atlas, 3, "light_blue_wool");
-        }
-        return atlas;
+        return art;
     }
 
     private static BufferedImage recolorHearts(BufferedImage source) {
@@ -120,55 +161,44 @@ final class RewindAtlasArt {
         return recolored;
     }
 
-    private static void drawWool(BufferedImage atlas, int metadata, String name) {
-        BufferedImage sprite = loadSprite(name);
-        if(sprite != null) {
-            int tile = Block.cloth.getBlockTextureFromSideAndMetadata(0, metadata);
-            atlas.setRGB((tile % 16) * TILE_SIZE, (tile / 16) * TILE_SIZE, TILE_SIZE, TILE_SIZE,
-                    sprite.getRGB(0, 0, TILE_SIZE, TILE_SIZE, null, 0, TILE_SIZE), 0, TILE_SIZE);
-        }
-    }
-
-    private static void drawTile(BufferedImage atlas, int column, int row, String name, int[] colors, String[] pixels) {
-        BufferedImage sprite = loadSprite(name);
+    private static void drawTile(BufferedImage art, int[] colors, String[] pixels) {
         for(int y = 0; y < TILE_SIZE; ++y) {
             for(int x = 0; x < TILE_SIZE; ++x) {
-                int pixel = sprite == null ? colors[pixels[y].charAt(x) - '0'] : sprite.getRGB(x, y);
-                atlas.setRGB(column * TILE_SIZE + x, row * TILE_SIZE + y, pixel);
+                art.setRGB(x, y, colors[pixels[y].charAt(x) - '0']);
             }
         }
     }
 
-    private static void drawBlock(BufferedImage atlas, int tile, String name, int base, int accent) {
-        BufferedImage sprite = loadSprite(name);
+    private static void drawBlock(BufferedImage art, int tile, int base, int accent) {
         Random random = new Random(tile);
         for(int y = 0; y < TILE_SIZE; ++y) {
             for(int x = 0; x < TILE_SIZE; ++x) {
                 int color = (x + 2 * y) % 11 < 2 ? accent : base;
-                int shade = random.nextInt(15) - 7;
-                int pixel = sprite == null ? shade(color, shade) : sprite.getRGB(x, y);
-                atlas.setRGB((tile % 16) * TILE_SIZE + x, (tile / 16) * TILE_SIZE + y, pixel);
+                art.setRGB(x, y, shade(color, random.nextInt(15) - 7));
             }
         }
     }
 
-    private static void drawLapisTool(BufferedImage atlas, int column, int ironRow, String tool) {
-        BufferedImage sprite = loadSprite("lapis_" + tool);
+    private static void drawLapisTool(BufferedImage art, BufferedImage base, RewindSprite sprite) {
+        int ironRow;
+        switch(sprite) {
+        case LAPIS_PICKAXE: ironRow = 6; break;
+        case LAPIS_AXE: ironRow = 7; break;
+        case LAPIS_SHOVEL: ironRow = 5; break;
+        case LAPIS_HOE: ironRow = 8; break;
+        default: throw new IllegalArgumentException(sprite.name);
+        }
         for(int y = 0; y < TILE_SIZE; ++y) {
             for(int x = 0; x < TILE_SIZE; ++x) {
-                int pixel;
-                if(sprite != null) {
-                    pixel = sprite.getRGB(x, y);
-                } else {
-                    pixel = atlas.getRGB(2 * TILE_SIZE + x, ironRow * TILE_SIZE + y);
-                    int red = pixel >> 16 & 255;
-                    int green = pixel >> 8 & 255;
-                    int blue = pixel & 255;
-                    if((pixel >>> 24) != 0 && Math.abs(red - green) < 18 && Math.abs(green - blue) < 18) {
-                        pixel = 0xff000000 | (red / 4) << 16 | (45 + green / 3) << 8 | (72 + blue / 2);
-                    }
+                int pixel = base.getRGB((2 * TILE_SIZE + x) * base.getWidth() / 256,
+                        (ironRow * TILE_SIZE + y) * base.getHeight() / 256);
+                int red = pixel >> 16 & 255;
+                int green = pixel >> 8 & 255;
+                int blue = pixel & 255;
+                if((pixel >>> 24) != 0 && Math.abs(red - green) < 18 && Math.abs(green - blue) < 18) {
+                    pixel = 0xff000000 | (red / 4) << 16 | (45 + green / 3) << 8 | (72 + blue / 2);
                 }
-                atlas.setRGB(column * TILE_SIZE + x, 14 * TILE_SIZE + y, pixel);
+                art.setRGB(x, y, pixel);
             }
         }
     }
@@ -180,17 +210,31 @@ final class RewindAtlasArt {
         return 0xff000000 | red << 16 | green << 8 | blue;
     }
 
-    private static BufferedImage loadSprite(String name) {
-        try(InputStream stream = RewindAtlasArt.class.getResourceAsStream("/rewind/" + name + ".png")) {
-            if(stream != null) {
-                BufferedImage sprite = ImageIO.read(stream);
-                if(sprite != null && sprite.getWidth() == TILE_SIZE && sprite.getHeight() == TILE_SIZE) {
-                    return sprite;
-                }
+    private static void copyWool(BufferedImage art, BufferedImage base, int metadata) {
+        int tile = BlockCloth.vanillaColoredTile(metadata);
+        for(int y = 0; y < TILE_SIZE; ++y) {
+            for(int x = 0; x < TILE_SIZE; ++x) {
+                int sourceX = (tile % 16 * TILE_SIZE + x) * base.getWidth() / 256;
+                int sourceY = (tile / 16 * TILE_SIZE + y) * base.getHeight() / 256;
+                art.setRGB(x, y, base.getRGB(sourceX, sourceY));
             }
-        } catch(IOException error) {
-            System.err.println("Unable to load sprite " + name + ": " + error.getMessage());
         }
-        return null;
+    }
+
+    private static BufferedImage loadSprite(TexturePackBase pack, RewindSprite sprite) {
+        String kind = sprite.terrain ? "block" : "item";
+        String override = "/rewind/textures/" + kind + "/" + sprite.name + ".png";
+        BufferedImage image = pack == null ? null : readSprite(pack.getResourceAsStream(override), override);
+        String bundled = "/rewind/" + sprite.name + ".png";
+        return image != null ? image : readSprite(RewindAtlasArt.class.getResourceAsStream(bundled), bundled);
+    }
+
+    private static BufferedImage readSprite(InputStream input, String path) {
+        try(InputStream stream = input) {
+            return stream == null ? null : ImageIO.read(stream);
+        } catch(IOException error) {
+            System.err.println("Unable to load sprite " + path + ": " + error.getMessage());
+            return null;
+        }
     }
 }

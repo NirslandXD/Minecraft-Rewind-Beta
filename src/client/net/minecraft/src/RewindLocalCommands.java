@@ -191,6 +191,10 @@ final class RewindLocalCommands {
    }
 
    private static ItemStack findItem(String input) {
+      Item registered = RewindContent.getItem(input.toLowerCase(Locale.ROOT));
+      if (registered != null) {
+         return new ItemStack(registered);
+      }
       if (input.matches("[+-]?\\d+")) {
          int id = integer(input, "Item ID", 1, Item.itemsList.length - 1);
          if (Item.itemsList[id] != null) {

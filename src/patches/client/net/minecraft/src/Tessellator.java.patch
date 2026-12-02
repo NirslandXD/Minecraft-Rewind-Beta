@@ -1,0 +1,33 @@
+--- a/net/minecraft/src/Tessellator.java
++++ b/net/minecraft/src/Tessellator.java
+@@ -159,10 +159,18 @@
+ 		}
+ 	}
+ 
++	private boolean extendedAtlas;
++
++	boolean useExtendedAtlas(boolean enabled) {
++		boolean previous = this.extendedAtlas;
++		this.extendedAtlas = enabled;
++		return previous;
++	}
++
+ 	public void setTextureUV(double var1, double var3) {
+ 		this.hasTexture = true;
+ 		this.textureU = var1;
+-		this.textureV = var3;
++		this.textureV = this.extendedAtlas ? var3 * 0.5D : var3;
+ 	}
+ 
+ 	public void setColorOpaque_F(float var1, float var2, float var3) {
+@@ -219,6 +227,10 @@
+ 			}
+ 
+ 		}
++	}
++
++	void addVertexWithAtlasUV(double x, double y, double z, double u, double v) {
++		this.addVertexWithUV(x, y, z, u, v * 0.5D);
+ 	}
+ 
+ 	public void addVertexWithUV(double var1, double var3, double var5, double var7, double var9) {

@@ -23,11 +23,11 @@ In Beta 1.7.3, chunk block arrays are 8-bit (`0..255`). Vanilla occupies `0..96`
 ### Allocated Block IDs
 | ID | Constant / Class | Owner | Notes |
 | --- | --- | --- | --- |
-| 112 | `Block.rewindCyanRose` | Blocks | Terrain atlas slot 180 |
-| 113 | `Block.rewindCoalBlock` | Blocks | Terrain atlas slot 181 |
-| 114 | `Block.rewindRedstoneBlock` | Blocks | Terrain atlas slot 190 |
-| 115 | `Block.rewindCryingObsidian` | Blocks | Terrain atlas slot 191 |
-| 116 | `Block.rewindSlimeBlock` | Blocks | Terrain atlas slot 189 |
+| 112 | `Block.rewindCyanRose` | Blocks | Terrain atlas slot 256 |
+| 113 | `Block.rewindCoalBlock` | Blocks | Terrain atlas slot 257 |
+| 114 | `Block.rewindRedstoneBlock` | Blocks | Terrain atlas slot 258 |
+| 115 | `Block.rewindCryingObsidian` | Blocks | Terrain atlas slot 259 |
+| 116 | `Block.rewindSlimeBlock` | Blocks | Terrain atlas slot 260 |
 
 ---
 
@@ -53,11 +53,11 @@ In Beta 1.7.3, `new Item(rawId)` sets `shiftedIndex = 256 + rawId`. Slots `0..25
 | Raw ID | `shiftedIndex` | Constant / Class | Owner | Notes |
 | --- | --- | --- | --- | --- |
 | 300 | 556 | Retired Lapis Sword ID | Reserved | Old saved stacks convert to Iron Swords |
-| 301 | 557 | `Item.rewindLapisPickaxe` | Tools | Item atlas slot 225 |
-| 302 | 558 | `Item.rewindLapisAxe` | Tools | Item atlas slot 226 |
-| 303 | 559 | `Item.rewindLapisShovel` | Tools | Item atlas slot 227 |
-| 304 | 560 | `Item.rewindLapisHoe` | Tools | Item atlas slot 228 |
-| 500 | 756 | `Item.rewindRottenFlesh` | Food | Item atlas slot 239 |
+| 301 | 557 | `Item.rewindLapisPickaxe` | Tools | Item atlas slot 258 |
+| 302 | 558 | `Item.rewindLapisAxe` | Tools | Item atlas slot 259 |
+| 303 | 559 | `Item.rewindLapisShovel` | Tools | Item atlas slot 260 |
+| 304 | 560 | `Item.rewindLapisHoe` | Tools | Item atlas slot 261 |
+| 500 | 756 | `Item.rewindRottenFlesh` | Food | Item atlas slot 256 |
 
 ---
 
@@ -145,7 +145,9 @@ Never collide with superclass DataWatcher IDs (e.g., `Entity` uses `0` flags, `E
 
 Beta 1.7.3 renders blocks from `terrain.png` (256x256, 16x16 grid, indices `0..255`) and items from `gui/items.png` (256x256, 16x16 grid, indices `0..255`).
 - In `gui/items.png`, vanilla uses sparse slots in rows `0..10`, `ItemDye` uses columns `14..15` across rows `4..11` (`78..191`), and records use row `15` (`240..241`). Rows `11..14` columns `0..13` (`176..189`, `192..205`, `208..221`, `224..237`) are free if using the vanilla atlas.
-- **Recommended architecture**: Rather than editing `terrain.png` and `gui/items.png` directly across six parallel agents (binary PNG merge conflicts!), implement a shared custom texture/sprite extension or coordinate registry in `Core` before adding custom blocks/items, OR assign explicit atlas indices here with zero overlapping binary edits.
+- The client extends both atlases to 32 rows at runtime. Slots `0..255` preserve the base atlas. Rewind sprites occupy `256..511`. Orange and light-blue wool keep their metadata and use terrain slots `261` and `262`.
+- `RewindContent` binds names such as `rewind:slime_block` and `rewind:lapis_pickaxe` to the existing IDs on both sides. Block keys also resolve their inventory items. Saves and packets still store numeric IDs.
+- Texture packs can provide `rewind/textures/block/<name>.png` and `rewind/textures/item/<name>.png`. The client falls back to the bundled Rewind sprites.
 
 ---
 

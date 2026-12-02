@@ -24,11 +24,25 @@
  		if(!var2.toLowerCase().startsWith("help") && !var2.toLowerCase().startsWith("?")) {
  			if(var2.toLowerCase().startsWith("list")) {
  				var3.log("Connected players: " + var5.getPlayerList());
-@@ -282,6 +299,7 @@
+@@ -140,8 +157,9 @@
+ 										var15 = var5.getPlayerEntity(var16);
+ 										if(var15 != null) {
+ 											try {
+-												var17 = Integer.parseInt(var18[2]);
+-												if(Item.itemsList[var17] != null) {
++												Item registered = RewindContent.getItem(var18[2].toLowerCase(java.util.Locale.ROOT));
++												var17 = registered == null ? Integer.parseInt(var18[2]) : registered.shiftedIndex;
++												if(var17 > 0 && var17 < Item.itemsList.length && Item.itemsList[var17] != null) {
+ 													this.sendNoticeToOps(var4, "Giving " + var15.username + " some " + var17);
+ 													int var10 = 1;
+ 													if(var18.length > 3) {
+@@ -282,7 +300,8 @@
  		var1.log("   op <player>               turns a player into an op");
  		var1.log("   deop <player>             removes op status from a player");
  		var1.log("   tp <player1> <player2>    moves one player to the same location as another player");
+-		var1.log("   give <player> <id> [num]  gives a player a resource");
 +		var1.log("   gamemode <survival|creative|spectator> [player]");
- 		var1.log("   give <player> <id> [num]  gives a player a resource");
++		var1.log("   give <player> <id|rewind:name> [num]  gives a player a resource");
  		var1.log("   tell <player> <message>   sends a private message to a player");
  		var1.log("   stop                      gracefully stops the server");
+ 		var1.log("   save-all                  forces a server-wide level save");
