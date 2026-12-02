@@ -93,7 +93,27 @@
  			double var14 = var13.getDistanceSq(var1, var3, var5);
  			if((var7 < 0.0D || var14 < var7 * var7) && (var9 == -1.0D || var14 < var9)) {
  				var9 = var14;
-@@ -2349,17 +2353,16 @@
+@@ -2245,6 +2249,19 @@
+ 		this.worldInfo.setWorldTime(var1);
+ 	}
+ 
++	void rewindSetCommandTime(long time) {
++		long previousTime = this.getWorldTime();
++		// Redstone and other scheduled blocks use the same clock as the day cycle.
++		this.scheduledTickTreeSet.clear();
++		for(Object pending : this.scheduledTickSet) {
++			NextTickListEntry tick = (NextTickListEntry)pending;
++			long delay = Math.max(0L, tick.scheduledTime - previousTime);
++			tick.setScheduledTime(time + Math.min(delay, Long.MAX_VALUE - time));
++			this.scheduledTickTreeSet.add(tick);
++		}
++		this.setWorldTime(time);
++	}
++
+ 	public long getRandomSeed() {
+ 		return this.worldInfo.getRandomSeed();
+ 	}
+@@ -2349,17 +2366,16 @@
  	}
  
  	public void updateAllPlayersSleepingFlag() {
@@ -118,7 +138,7 @@
  	}
  
  	protected void wakeUpAllPlayers() {
-@@ -2387,7 +2390,7 @@
+@@ -2387,7 +2403,7 @@
  				}
  
  				var2 = (EntityPlayer)var1.next();

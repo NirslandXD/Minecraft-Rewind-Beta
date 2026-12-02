@@ -7,15 +7,19 @@ public final class GuiRewindCreateWorld extends GuiScreen {
    private static final int CREATE = 0;
    private static final int CANCEL = 1;
    private static final int OPTIONS = 2;
+   private static final int CHEATS = 3;
    private static final int FIRST_MODE = 10;
    private static final int PANEL_WIDTH = 248;
    private static final int PANEL_HEIGHT = 188;
    private final GuiScreen parent;
    private final RewindGameMode[] modes = RewindGameMode.values();
    private RewindGameMode startingMode = RewindGameMode.SURVIVAL;
+   private boolean allowCheats;
+   private boolean cheatsManuallySet;
    private GuiTextField name;
    private GuiTextField seed;
    private GuiButton create;
+   private GuiButton cheats;
    private boolean options;
    private boolean creating;
    private String folderName;
@@ -59,6 +63,7 @@ public final class GuiRewindCreateWorld extends GuiScreen {
          }
 
          this.addButton(2, "World Options...", 14, 135, 112);
+         this.cheats = this.addButton(CHEATS, this.cheatsLabel(), 130, 135, 104);
       }
 
       this.updateFolder();
@@ -111,17 +116,30 @@ public final class GuiRewindCreateWorld extends GuiScreen {
          } else if (var1.id == 2 || this.options && (var1.id == 0 || var1.id == 1)) {
             this.options = !this.options;
             this.updateControls();
-         } else if (var1.id >= 10) {
-            this.startingMode = this.modes[var1.id - 10];
+         } else if (var1.id == CHEATS) {
+            this.allowCheats = !this.allowCheats;
+            this.cheatsManuallySet = true;
+            this.cheats.displayString = this.cheatsLabel();
+         } else if (var1.id >= FIRST_MODE) {
+            this.startingMode = this.modes[var1.id - FIRST_MODE];
+            if (!this.cheatsManuallySet) {
+               this.allowCheats = this.startingMode == RewindGameMode.CREATIVE;
+               this.cheats.displayString = this.cheatsLabel();
+            }
          } else if (var1.id == 0 && !this.creating) {
             this.updateFolder();
             this.creating = true;
             this.mc.displayGuiScreen(null);
             this.mc.playerController = new PlayerControllerSP(this.mc);
-            this.mc.startWorld(this.folderName, this.name.getText().trim(), resolveSeed(this.seed.getText(), new Random()), this.startingMode);
+            this.mc.startWorld(this.folderName, this.name.getText().trim(),
+               resolveSeed(this.seed.getText(), new Random()), this.startingMode, this.allowCheats);
             this.mc.displayGuiScreen(null);
          }
       }
+   }
+
+   private String cheatsLabel() {
+      return this.allowCheats ? "Allow Cheats: On" : "Allow Cheats: Off";
    }
 
    static long resolveSeed(String string0, Random random1) {

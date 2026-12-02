@@ -40,7 +40,9 @@ Use JDK 17 or 21 to build and Python 3.8 or newer to stage the checksum-pinned i
 
 ## Game modes
 
-New players start in Survival. The mode is saved with each player. In single-player, hold **F3** and tap **F4** to open the switcher, tap **F4** again to cycle, then release **F3** to apply. **Esc** cancels. You can also use `/gamemode survival`, `/gamemode creative`, or `/gamemode spectator` in chat.
+Choose a starting mode and **Allow Cheats** when creating a single-player world. Cheats default to On in Creative and Off in Survival and Spectator. A manual choice takes precedence for the rest of creation. The cheats setting is saved with the world, and older worlds default to Off. The game mode is saved with each player.
+
+Press **T** to chat and **Enter** to send. **Esc** closes chat. With cheats enabled, type `/help` to see the available commands. Hold **F3** and tap **F4** to open the mode switcher, tap **F4** to cycle, then release **F3** to apply. **Esc** cancels.
 
 | Mode | Controls |
 | --- | --- |

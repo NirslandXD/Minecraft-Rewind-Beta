@@ -1,13 +1,29 @@
 package net.minecraft.src;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.input.Keyboard;
 
 public final class RewindClientMiningProbe {
     public static void main(String[] args) {
-        World world = new World(new SaveHandler(new File(args[0]), "ClientMining", true), "ClientMining", 173L, null);
+        File directory = new File(args[0]);
+        SaveHandler save = new SaveHandler(directory, "ClientMining", true);
+        World world = new World(save, "ClientMining", 173L, null);
+        List<String> startingOptions = new ArrayList<>();
         Minecraft client = new Minecraft(null, null, null, 854, 480, false) {
+            @Override
+            public void startWorld(String folder, String name, long seed, RewindGameMode mode, boolean allowCheats) {
+                startingOptions.add(mode.label + " " + allowCheats);
+            }
+
+            @Override
+            public ISaveFormat getSaveLoader() {
+                return new SaveFormatOld(directory);
+            }
+
             @Override
             public void displayGuiScreen(GuiScreen screen) {
                 this.currentScreen = screen;
@@ -25,6 +41,10 @@ public final class RewindClientMiningProbe {
             }
         };
         PlayerControllerSP controller = new PlayerControllerSP(client);
+        checkCheatDefaults(client);
+        require(startingOptions.equals(Collections.singletonList("Creative false")),
+                "creation passes the chosen starting mode and cheats override to the world");
+        checkChatAndCheats(client, save, controller);
         checkLastUse(world, controller, client.thePlayer, Item.pickaxeSteel, Item.dyePowder.shiftedIndex);
         checkLastUse(world, controller, client.thePlayer, Item.rewindLapisPickaxe, Block.oreLapis.blockID);
         checkLastUse(world, controller, client.thePlayer, Item.pickaxeWood, 0);
@@ -44,7 +64,7 @@ public final class RewindClientMiningProbe {
                 "F3 and F4 route to the switcher");
         client.displayGuiScreen(null);
 
-        client.rewindModes.handleLocalCommand("/gamemode creative");
+        client.thePlayer.sendChatMessage("/gamemode creative");
         require(player.rewindMode() == RewindGameMode.CREATIVE, "single-player mode command switches locally");
         world.setBlockWithNotify(10, 111, 8, Block.bedrock.blockID);
         controller.clickBlock(10, 111, 8, 1);
@@ -228,6 +248,104 @@ public final class RewindClientMiningProbe {
         double previousZ = player.posZ;
         player.onLivingUpdate();
         return player.posZ - previousZ;
+    }
+
+    private static void checkCheatDefaults(Minecraft client) {
+        GuiRewindCreateWorld create = new GuiRewindCreateWorld(null);
+        create.setWorldAndResolution(client, 320, 240);
+        GuiButton cheats = button(create, "Allow Cheats: Off");
+        create.actionPerformed(button(create, "Creative"));
+        require(cheats.displayString.endsWith("On"), "Creative defaults to cheats on");
+        create.actionPerformed(button(create, "Survival"));
+        require(cheats.displayString.endsWith("Off"), "Survival defaults to cheats off");
+        create.actionPerformed(button(create, "Creative"));
+        create.actionPerformed(cheats);
+        create.actionPerformed(button(create, "Survival"));
+        create.actionPerformed(button(create, "Creative"));
+        require(cheats.displayString.endsWith("Off"), "manual override survives mode changes");
+        create.actionPerformed(button(create, "World Options..."));
+        create.actionPerformed(button(create, "Done"));
+        button(create, "Allow Cheats: Off");
+        create.actionPerformed(button(create, StringTranslate.getInstance().translateKey("selectWorld.create")));
+        create.onGuiClosed();
+    }
+
+    private static GuiButton button(GuiScreen screen, String label) {
+        for (Object control : screen.controlList) {
+            GuiButton button = (GuiButton) control;
+            if (label.equals(button.displayString)) {
+                return button;
+            }
+        }
+        throw new AssertionError("Missing world creation button " + label);
+    }
+
+    private static void checkChatAndCheats(Minecraft client, SaveHandler save, PlayerControllerSP controller) {
+        List<String> messages = new ArrayList<>();
+        client.ingameGUI = new GuiIngame(client) {
+            @Override
+            public void addChatMessage(String message) {
+                messages.add(message);
+            }
+        };
+        client.gameSettings = new GameSettings();
+        client.playerController = controller;
+        GuiChat chat = new GuiChat();
+        chat.setWorldAndResolution(client, 320, 240);
+        client.displayGuiScreen(chat);
+        chat.message = "   ";
+        chat.keyTyped('\n', Keyboard.KEY_RETURN);
+        require(messages.isEmpty(), "blank chat is discarded");
+        chat.message = "Hello world";
+        chat.keyTyped('\n', Keyboard.KEY_RETURN);
+        require(chat.message.isEmpty() && client.currentScreen == chat
+                && messages.equals(Collections.singletonList("<MiningProbe> Hello world")),
+                "sending chat logs the player name and clears the open input");
+
+        World world = client.theWorld;
+        require(!new WorldInfo(new NBTTagCompound()).rewindAllowsCheats(), "legacy worlds default to cheats off");
+        client.thePlayer.sendChatMessage("/gamemode creative");
+        require(messages.contains("Cheats are disabled in this world"), "disabled commands produce chat feedback");
+        require(!client.rewindModes.requestMode(RewindGameMode.CREATIVE)
+                && client.thePlayer.rewindMode() == RewindGameMode.SURVIVAL, "disabled world rejects direct mode changes");
+        client.rewindModes.handleDebugKey(Keyboard.KEY_F3, true);
+        client.rewindModes.handleDebugKey(Keyboard.KEY_F4, true);
+        require(client.currentScreen == chat, "disabled world keeps switcher closed");
+        client.rewindModes.handleDebugKey(Keyboard.KEY_F3, false);
+
+        world.getWorldInfo().rewindSetAllowCheats(true);
+        save.saveWorldInfo(world.getWorldInfo());
+        require(save.loadWorldInfo().rewindAllowsCheats()
+                && new WorldInfo(world.getWorldInfo()).rewindAllowsCheats(),
+                "allow cheats survives save/reopen and dimension copying");
+        world.getChunkFromBlockCoords(0, 0);
+        world.getChunkFromBlockCoords(0, 16);
+        world.getChunkFromBlockCoords(16, 0);
+        world.getChunkFromBlockCoords(16, 16);
+        world.setWorldTime(50000L);
+        world.setBlockWithNotify(8, 100, 8, Block.oreRedstoneGlowing.blockID);
+        world.scheduleBlockUpdate(8, 100, 8, Block.oreRedstoneGlowing.blockID, 2);
+        client.thePlayer.sendChatMessage("/time set night");
+        require(world.getWorldTime() == 13000L, "time command updates the world clock");
+        world.setWorldTime(13001L);
+        world.TickUpdates(false);
+        require(world.getBlockId(8, 100, 8) == Block.oreRedstoneGlowing.blockID, "time changes preserve pending tick delays");
+        world.setWorldTime(13002L);
+        world.TickUpdates(false);
+        require(world.getBlockId(8, 100, 8) == Block.oreRedstone.blockID, "pending block ticks run on the adjusted clock");
+        client.thePlayer.setPosition(8.5D, 100.0D, 8.5D);
+        int entities = world.loadedEntityList.size();
+        client.thePlayer.sendChatMessage("/summon pig");
+        require(world.loadedEntityList.size() == entities + 1
+                && world.loadedEntityList.get(entities) instanceof EntityPig, "summon adds the requested mob");
+        client.thePlayer.sendChatMessage("/help summon");
+        client.thePlayer.sendChatMessage("/summon");
+        client.thePlayer.sendChatMessage("/bogus");
+        require(messages.get(messages.size() - 2).startsWith("Usage:")
+                && messages.get(messages.size() - 1).startsWith("Unknown command"),
+                "invalid and unknown commands report errors in chat");
+        chat.onGuiClosed();
+        client.displayGuiScreen(null);
     }
 
     private static void require(boolean condition, String problem) {
