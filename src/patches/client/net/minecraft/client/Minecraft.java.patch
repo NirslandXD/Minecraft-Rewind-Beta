@@ -348,7 +348,7 @@
  							this.thePlayer.inventory.changeCurrentItem(var3);
  							if(this.gameSettings.field_22275_C) {
  								if(var3 > 0) {
-@@ -1176,6 +1235,10 @@
+@@ -1176,6 +1235,14 @@
  	}
  
  	public void startWorld(String var1, String var2, long var3) {
@@ -356,19 +356,24 @@
 +	}
 +
 +	public void startWorld(String var1, String var2, long var3, RewindGameMode startingMode) {
++		this.startWorld(var1, var2, var3, startingMode, startingMode == RewindGameMode.CREATIVE);
++	}
++
++	public void startWorld(String var1, String var2, long var3, RewindGameMode startingMode, boolean allowCheats) {
  		this.changeWorld1((World)null);
  		System.gc();
  		if(this.saveLoader.isOldMapFormat(var1)) {
-@@ -1187,7 +1250,7 @@
+@@ -1187,7 +1254,8 @@
  			if(var6.isNewWorld) {
  				this.statFileWriter.readStat(StatList.createWorldStat, 1);
  				this.statFileWriter.readStat(StatList.startGameStat, 1);
 -				this.changeWorld2(var6, "Generating level");
++				var6.getWorldInfo().rewindSetAllowCheats(allowCheats);
 +				this.changeWorld(var6, "Generating level", null, startingMode);
  			} else {
  				this.statFileWriter.readStat(StatList.loadWorldStat, 1);
  				this.statFileWriter.readStat(StatList.startGameStat, 1);
-@@ -1253,6 +1316,14 @@
+@@ -1253,6 +1321,14 @@
  	}
  
  	public void changeWorld(World var1, String var2, EntityPlayer var3) {
@@ -383,7 +388,7 @@
  		this.statFileWriter.func_27175_b();
  		this.statFileWriter.syncStats();
  		this.renderViewEntity = null;
-@@ -1278,11 +1349,15 @@
+@@ -1278,11 +1354,15 @@
  			}
  
  			if(!var1.multiplayerWorld) {
@@ -399,7 +404,7 @@
  				this.thePlayer.preparePlayerToSpawn();
  				this.playerController.flipPlayer(this.thePlayer);
  			}
-@@ -1433,6 +1508,7 @@
+@@ -1433,6 +1513,7 @@
  
  		this.theWorld.setSpawnLocation();
  		this.theWorld.updateEntityList();
@@ -407,7 +412,7 @@
  		int var8 = 0;
  		if(this.thePlayer != null) {
  			var8 = this.thePlayer.entityId;
-@@ -1441,6 +1517,7 @@
+@@ -1441,6 +1522,7 @@
  
  		this.renderViewEntity = null;
  		this.thePlayer = (EntityPlayerSP)this.playerController.createPlayer(this.theWorld);
@@ -415,7 +420,7 @@
  		this.thePlayer.dimension = var2;
  		this.renderViewEntity = this.thePlayer;
  		this.thePlayer.preparePlayerToSpawn();
-@@ -1516,7 +1593,7 @@
+@@ -1516,7 +1598,7 @@
  	}
  
  	public static boolean isGuiEnabled() {
@@ -424,7 +429,7 @@
  	}
  
  	public static boolean isFancyGraphicsEnabled() {
-@@ -1528,7 +1605,7 @@
+@@ -1528,7 +1610,7 @@
  	}
  
  	public static boolean isDebugInfoEnabled() {

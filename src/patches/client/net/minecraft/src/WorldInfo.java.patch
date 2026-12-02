@@ -1,0 +1,50 @@
+--- a/net/minecraft/src/WorldInfo.java
++++ b/net/minecraft/src/WorldInfo.java
+@@ -3,6 +3,8 @@
+ import java.util.List;
+ 
+ public class WorldInfo {
++	private static final String REWIND_CHEATS_TAG = "RewindAllowCheats";
++	private boolean rewindAllowCheats;
+ 	private long randomSeed;
+ 	private int spawnX;
+ 	private int spawnY;
+@@ -20,6 +22,7 @@
+ 	private int thunderTime;
+ 
+ 	public WorldInfo(NBTTagCompound var1) {
++		this.rewindAllowCheats = var1.getBoolean(REWIND_CHEATS_TAG);
+ 		this.randomSeed = var1.getLong("RandomSeed");
+ 		this.spawnX = var1.getInteger("SpawnX");
+ 		this.spawnY = var1.getInteger("SpawnY");
+@@ -46,6 +49,7 @@
+ 	}
+ 
+ 	public WorldInfo(WorldInfo var1) {
++		this.rewindAllowCheats = var1.rewindAllowCheats;
+ 		this.randomSeed = var1.randomSeed;
+ 		this.spawnX = var1.spawnX;
+ 		this.spawnY = var1.spawnY;
+@@ -87,6 +91,7 @@
+ 	}
+ 
+ 	private void updateTagCompound(NBTTagCompound var1, NBTTagCompound var2) {
++		var1.setBoolean(REWIND_CHEATS_TAG, this.rewindAllowCheats);
+ 		var1.setLong("RandomSeed", this.randomSeed);
+ 		var1.setInteger("SpawnX", this.spawnX);
+ 		var1.setInteger("SpawnY", this.spawnY);
+@@ -108,6 +113,14 @@
+ 
+ 	public long getRandomSeed() {
+ 		return this.randomSeed;
++	}
++
++	public boolean rewindAllowsCheats() {
++		return this.rewindAllowCheats;
++	}
++
++	public void rewindSetAllowCheats(boolean allowCheats) {
++		this.rewindAllowCheats = allowCheats;
+ 	}
+ 
+ 	public int getSpawnX() {

@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import org.lwjgl.input.Keyboard;
 
 public final class RewindClientModes {
+   static final String CHEATS_DISABLED = "Cheats are disabled in this world";
    static final float WALK_SPEED = 0.21585903F;
    private static final float CREATIVE_FLIGHT_SPEED = 0.19F;
    private static final float CREATIVE_FLIGHT_SPRINT_SPEED = 0.31F;
@@ -64,14 +65,15 @@ public final class RewindClientModes {
          if (z2 && i1 == 62 && (this.f3Pressed || Keyboard.isKeyDown(61))) {
             this.usedDebugChord = true;
             this.f3Pressed = false;
-            if (this.mc.thePlayer.health > 0 && (this.server() == null || this.canSwitchOnServer)) {
+            if (!this.canRequestMode()) {
+               this.mc.thePlayer.addChatMessage(this.server() == null
+                  ? CHEATS_DISABLED : "Game mode switching requires server operator permission.");
+            } else if (this.mc.thePlayer.health > 0) {
                RewindGameMode var3 = this.mc.thePlayer.rewindMode();
                RewindGameMode var4 = this.previousMode != var3
                   ? this.previousMode
                   : (var3 == RewindGameMode.SURVIVAL ? RewindGameMode.CREATIVE : RewindGameMode.SURVIVAL);
                this.mc.displayGuiScreen(new GuiRewindModeSwitcher(var4));
-            } else {
-               this.mc.thePlayer.addChatMessage("Game mode switching requires server operator permission.");
             }
 
             return true;
@@ -81,26 +83,37 @@ public final class RewindClientModes {
       }
    }
 
-   void requestMode(RewindGameMode rewindGameMode1) {
-      NetClientHandler var2 = this.server();
-      if (var2 == null) {
-         if (this.mc.thePlayer.health > 0) {
-            this.applyMode(rewindGameMode1, false);
-         }
-      } else if (this.canSwitchOnServer) {
-         var2.addToSendQueue(new PacketRewindMode(1, rewindGameMode1.id, 0));
-      }
+   boolean localCheatsEnabled() {
+      return this.mc.theWorld != null && !this.mc.theWorld.multiplayerWorld
+         && this.mc.theWorld.getWorldInfo().rewindAllowsCheats();
    }
 
-   void handleLocalCommand(String string1) {
-      String[] var2 = string1.trim().split("\\s+");
-      if (var2[0].equalsIgnoreCase("/gamemode")) {
-         RewindGameMode var3 = var2.length == 2 ? RewindGameMode.parse(var2[1]) : null;
-         if (var3 == null) {
-            this.mc.thePlayer.addChatMessage("Usage: /gamemode <survival|creative|spectator>");
-         } else {
-            this.requestMode(var3);
-         }
+   private boolean canRequestMode() {
+      return this.server() == null ? this.localCheatsEnabled() : this.canSwitchOnServer;
+   }
+
+   boolean requestMode(RewindGameMode mode) {
+      if (!this.canRequestMode() || this.mc.thePlayer == null || this.mc.thePlayer.health <= 0) {
+         return false;
+      }
+      NetClientHandler server = this.server();
+      if (server == null) {
+         this.applyMode(mode, false);
+      } else {
+         server.addToSendQueue(new PacketRewindMode(1, mode.id, 0));
+      }
+      return true;
+   }
+
+   void handleLocalChat(String message) {
+      String text = message.trim();
+      if (text.isEmpty()) {
+         return;
+      }
+      if (!text.startsWith("/")) {
+         this.mc.ingameGUI.addChatMessage("<" + this.mc.thePlayer.username + "> " + text);
+      } else {
+         RewindLocalCommands.execute(this.mc, text);
       }
    }
 
@@ -425,7 +438,7 @@ public final class RewindClientModes {
       return this.camera != null;
    }
 
-   private void clearCamera() {
+   void clearCamera() {
       if (this.camera != null) {
          this.mc.gameSettings.thirdPersonView = this.previousThirdPerson;
       }

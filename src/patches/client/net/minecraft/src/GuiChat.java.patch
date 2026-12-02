@@ -1,0 +1,32 @@
+--- a/net/minecraft/src/GuiChat.java
++++ b/net/minecraft/src/GuiChat.java
+@@ -19,19 +19,20 @@
+ 		++this.updateCounter;
+ 	}
+ 
++	@Override
++	public boolean doesGuiPauseGame() {
++		return false;
++	}
++
+ 	protected void keyTyped(char var1, int var2) {
+ 		if(var2 == 1) {
+ 			this.mc.displayGuiScreen((GuiScreen)null);
+-		} else if(var2 == 28) {
+-			String var3 = this.message.trim();
+-			if(var3.length() > 0) {
+-				String var4 = this.message.trim();
+-				if(!this.mc.lineIsCommand(var4)) {
+-					this.mc.thePlayer.sendChatMessage(var4);
+-				}
++		} else if(var2 == Keyboard.KEY_RETURN || var2 == Keyboard.KEY_NUMPADENTER) {
++			String submitted = this.message.trim();
++			this.message = "";
++			if(!submitted.isEmpty() && !this.mc.lineIsCommand(submitted)) {
++				this.mc.thePlayer.sendChatMessage(submitted);
+ 			}
+-
+-			this.mc.displayGuiScreen((GuiScreen)null);
+ 		} else {
+ 			if(var2 == 14 && this.message.length() > 0) {
+ 				this.message = this.message.substring(0, this.message.length() - 1);
