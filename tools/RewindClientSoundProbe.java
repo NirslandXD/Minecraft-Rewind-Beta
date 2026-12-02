@@ -14,10 +14,15 @@ public final class RewindClientSoundProbe {
         checkBlock(sounds, Block.rewindCryingObsidian, "rewindobsidian");
         checkBlock(sounds, Block.rewindSlimeBlock, "rewindslime");
 
-        StepSound flower = Block.rewindCyanRose.stepSound;
-        require("step.grass".equals(flower.func_1145_d()), "cyan rose uses grass sounds");
-        StepSound coal = Block.rewindCoalBlock.stepSound;
-        require("step.stone".equals(coal.func_1145_d()) && coal.getPitch() == 0.85F, "coal uses lower-pitched stone sounds");
+        require("step.rewindgrass".equals(Block.rewindCyanRose.stepSound.func_1145_d()), "cyan rose uses modern grass");
+        require("step.rewindstone".equals(Block.rewindCoalBlock.stepSound.func_1145_d()), "coal uses modern stone");
+        require(Block.rewindRedstoneBlock.stepSound.getPitch() == 1.5F, "redstone preserves the metal pitch");
+        require(RewindBlockSound.forBlock(Block.cloth, 1) == RewindBlockSound.WOOL
+                && RewindBlockSound.forBlock(Block.cloth, 3) == RewindBlockSound.WOOL
+                && RewindBlockSound.forBlock(Block.cloth, 2) == Block.cloth.stepSound, "only the two Rewind wool colors change");
+        require("step.grass".equals(RewindClientBlockSounds.fallback("place.rewindgrass")), "vanilla grass fallback");
+        require(RewindClientBlockSounds.find(sounds, "place.rewindmetal") != null, "bundled sound works without a downloaded sample");
+        require(RewindClientBlockSounds.class.getResource("/rewind/block-sounds.txt") != null, "modern sound manifest is packaged");
         require("random.glass".equals(RewindBlockSound.breakSound(Block.glass.stepSound, "random.glass")),
                 "the vanilla glass break sound passes through");
         System.out.println("Rewind client sound probe passed");

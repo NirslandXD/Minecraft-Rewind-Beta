@@ -20,9 +20,9 @@ import java.util.function.Predicate;
 
 public final class RewindMultiplayerModesProbe {
     private static final int PLATFORM_Y = 100;
-    private static final int INVENTORY_CAPABILITIES =
+    private static final int MODE_CAPABILITIES =
             PacketRewindMode.EXACT_SLOT_CAPABILITY | PacketRewindMode.CREATIVE_CURSOR_CAPABILITY
-            | PacketRewindMode.INVENTORY_GESTURES_CAPABILITY;
+            | PacketRewindMode.INVENTORY_GESTURES_CAPABILITY | PacketRewindMode.PRECISE_PLACEMENT_CAPABILITY;
 
     public static void main(String[] args) throws Exception {
         Path directory = Paths.get(args[0]).toAbsolutePath();
@@ -64,8 +64,8 @@ public final class RewindMultiplayerModesProbe {
     private static void checkModes(int port, BufferedWriter commands) throws IOException {
         try (Peer operator = new Peer(port, "Operator", true);
              Peer guest = new Peer(port, "Guest", true)) {
-            require(operator.state(0).detail == (INVENTORY_CAPABILITIES | 1), "operator can switch modes");
-            require(guest.state(0).detail == (INVENTORY_CAPABILITIES | 0), "guest starts without mode switching permission");
+            require(operator.state(0).detail == (MODE_CAPABILITIES | 1), "operator can switch modes");
+            require(guest.state(0).detail == (MODE_CAPABILITIES | 0), "guest starts without mode switching permission");
             operator.acknowledgePosition();
             guest.acknowledgePosition();
 
@@ -75,13 +75,13 @@ public final class RewindMultiplayerModesProbe {
             Packet result = guest.await("Survival authority", packet -> packet instanceof PacketRewindMode
                     || packet instanceof Packet103SetSlot && ((Packet103SetSlot)packet).myItemStack != null);
             require(result instanceof PacketRewindMode && ((PacketRewindMode)result).action == PacketRewindMode.STATE
-                    && ((PacketRewindMode)result).value == 0 && ((PacketRewindMode)result).detail == (INVENTORY_CAPABILITIES | 0),
+                    && ((PacketRewindMode)result).value == 0 && ((PacketRewindMode)result).detail == (MODE_CAPABILITIES | 0),
                     "server rejects guest mode changes, flight and creative items");
 
             operator.send(new PacketRewindMode(PacketRewindMode.SWITCH, 1, 0));
-            require(operator.state(1).detail == (INVENTORY_CAPABILITIES | 1), "Creative starts on the ground");
+            require(operator.state(1).detail == (MODE_CAPABILITIES | 1), "Creative starts on the ground");
             operator.send(new PacketRewindMode(PacketRewindMode.FLIGHT, 1, 0));
-            require(operator.state(1).detail == (INVENTORY_CAPABILITIES | 3), "Creative flight is authorized while allow-flight is false");
+            require(operator.state(1).detail == (MODE_CAPABILITIES | 3), "Creative flight is authorized while allow-flight is false");
             operator.send(new PacketRewindMode(PacketRewindMode.GIVE, (35 << 8) | 15, 3));
             Packet103SetSlot slot = (Packet103SetSlot)operator.await("creative hotbar grant",
                     packet -> packet instanceof Packet103SetSlot && ((Packet103SetSlot)packet).itemSlot == 39);
@@ -112,8 +112,18 @@ public final class RewindMultiplayerModesProbe {
             operator.send(new Packet14BlockDig(0, x, y + 1, z, 1));
             operator.blockChange(x, y + 1, z, 0);
 
+            operator.send(new PacketRewindMode(PacketRewindMode.GIVE, (Block.stairSingle.blockID << 8) | 2, 4));
+            Packet103SetSlot slab = (Packet103SetSlot)operator.await("wooden slab grant",
+                    packet -> packet instanceof Packet103SetSlot && ((Packet103SetSlot)packet).itemSlot == 40
+                            && ((Packet103SetSlot)packet).myItemStack != null);
+            operator.send(new Packet16BlockItemSwitch(4));
+            operator.send(new Packet15Place(x, y, z, RewindPlacement.encodeSide(5, true), slab.myItemStack));
+            Packet53BlockChange upperSlab = operator.blockChange(x + 1, y, z, Block.stairSingle.blockID);
+            require(upperSlab.metadata == (BlockStep.UPPER | 2), "server places the correct slab half from the encoded hit");
+            operator.send(new Packet16BlockItemSwitch(3));
+
             operator.send(new PacketRewindMode(PacketRewindMode.SWITCH, 3, 0));
-            require(operator.state(3).detail == (INVENTORY_CAPABILITIES | 3), "Spectator has automatic flight");
+            require(operator.state(3).detail == (MODE_CAPABILITIES | 3), "Spectator has automatic flight");
             guest.await("spectator disappears", packet -> packet instanceof Packet29DestroyEntity
                     && ((Packet29DestroyEntity)packet).entityId == operator.id);
             operator.send(new PacketRewindMode(PacketRewindMode.SPECTATE, guest.id, 0));
@@ -133,12 +143,12 @@ public final class RewindMultiplayerModesProbe {
             require(guest.queryBlock(x, y, z).type == 35 && guest.queryBlock(x, y + 1, z).type == 0,
                     "Spectator cannot break or place blocks");
             operator.send(new PacketRewindMode(PacketRewindMode.SWITCH, 0, 0));
-            require(operator.state(0).detail == (INVENTORY_CAPABILITIES | 1), "returning to Survival clears flight");
+            require(operator.state(0).detail == (MODE_CAPABILITIES | 1), "returning to Survival clears flight");
             guest.await("former spectator reappears", packet -> packet instanceof Packet20NamedEntitySpawn
                     && ((Packet20NamedEntitySpawn)packet).entityId == operator.id);
 
             command(commands, "gamemode creative Guest");
-            require(guest.state(1).detail == (INVENTORY_CAPABILITIES | 0), "console can assign a mode without granting operator permissions");
+            require(guest.state(1).detail == (MODE_CAPABILITIES | 0), "console can assign a mode without granting operator permissions");
 
             try (Peer legacy = new Peer(port, "Legacy", false)) {
                 legacy.acknowledgePosition();
@@ -149,7 +159,7 @@ public final class RewindMultiplayerModesProbe {
             }
         }
         try (Peer returning = new Peer(port, "Guest", true)) {
-            require(returning.state(1).detail == (INVENTORY_CAPABILITIES | 0), "assigned mode persists when a guest reconnects");
+            require(returning.state(1).detail == (MODE_CAPABILITIES | 0), "assigned mode persists when a guest reconnects");
             returning.acknowledgePosition();
         }
     }

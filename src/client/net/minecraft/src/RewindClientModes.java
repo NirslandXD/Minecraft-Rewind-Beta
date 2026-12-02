@@ -31,6 +31,7 @@ public final class RewindClientModes {
    private boolean creativeCursor;
    private boolean inventoryGestures;
    private boolean photoModeDisabled;
+   private boolean precisePlacement;
    private float spectatorSpeed = 0.21585903F;
 
    public RewindClientModes(Minecraft minecraft1) {
@@ -148,6 +149,7 @@ public final class RewindClientModes {
             this.creativeCursor = (packetRewindMode1.detail & 8) != 0;
             this.inventoryGestures = (packetRewindMode1.detail & PacketRewindMode.INVENTORY_GESTURES_CAPABILITY) != 0;
             this.photoModeDisabled = (packetRewindMode1.detail & PacketRewindMode.PHOTO_MODE_DISABLED) != 0;
+            this.precisePlacement = (packetRewindMode1.detail & PacketRewindMode.PRECISE_PLACEMENT_CAPABILITY) != 0;
             this.applyMode(var2, (packetRewindMode1.detail & 2) != 0);
          }
       } else if (packetRewindMode1.action == 5 && RewindGameMode.isSpectator(this.mc.thePlayer)) {
@@ -157,6 +159,10 @@ public final class RewindClientModes {
             this.cameraId = packetRewindMode1.value;
          }
       }
+   }
+
+   boolean supportsPrecisePlacement() {
+      return this.precisePlacement;
    }
 
    public boolean isPhotoModeDisabled() {
@@ -170,6 +176,7 @@ public final class RewindClientModes {
       this.creativeCursor = false;
       this.inventoryGestures = false;
       this.photoModeDisabled = false;
+      this.precisePlacement = false;
       this.f3Pressed = false;
       this.usedDebugChord = false;
       this.spectatorSpeed = 0.21585903F;

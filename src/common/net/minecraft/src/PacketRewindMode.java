@@ -19,6 +19,7 @@ public final class PacketRewindMode extends Packet {
    static final int CREATIVE_CURSOR_CAPABILITY = 8;
    static final int INVENTORY_GESTURES_CAPABILITY = 16;
    static final int PHOTO_MODE_DISABLED = 32;
+   static final int PRECISE_PLACEMENT_CAPABILITY = 64;
    static final int EXACT_SLOT = 4096;
    static final int EXACT_SLOT_MASK = 6143;
    int action;

@@ -1,0 +1,10 @@
+--- a/net/minecraft/src/ThreadDownloadResources.java
++++ b/net/minecraft/src/ThreadDownloadResources.java
+@@ -30,6 +30,7 @@
+ 	}
+ 
+ 	public void run() {
++		RewindClientBlockSounds.start(this.resourcesFolder.getParentFile());
+ 		try {
+ 			URL var1 = new URL("http://s3.amazonaws.com/MinecraftResources/");
+ 			DocumentBuilderFactory var2 = DocumentBuilderFactory.newInstance();

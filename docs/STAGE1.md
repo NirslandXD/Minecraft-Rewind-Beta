@@ -17,6 +17,8 @@
 
 The optional sprite importer uses the supplied pack's OldFoodTextures Rotten Flesh, KubeJS Cyan Rose and four Lapis tools, and ProgrammerArt storage blocks and Crying Obsidian. The bundled sprites are loaded by the existing atlas hook. Importing the older pack is optional. Previously saved Lapis Swords load as Iron Swords with proportionate wear.
 
+Stairs and slabs can be placed in either half of a block. Side clicks use the hit height, matching slabs combine into a double slab, and adjacent stairs form inner or outer corners. Modern sound variants for Rewind blocks and Orange and Light Blue Wool load in the background from the Minecraft asset service, with local sounds available offline.
+
 ### Photo Mode controls
 
 - Drag to pan, right-drag to rotate, and scroll to zoom. The arrow keys and rotation buttons turn the camera in 90° steps. Center Camera resets panning.

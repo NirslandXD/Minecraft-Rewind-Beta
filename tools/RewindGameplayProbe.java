@@ -9,6 +9,7 @@ public final class RewindGameplayProbe {
         world.difficultySetting = 2;
         checkSlimes(world);
         checkGameModes(world);
+        checkPrecisePlacement(world);
         RewindInventoryProbe.run(world, new ProbePlayer(world));
         checkRose(world);
         checkRottenFlesh(world);
@@ -18,6 +19,35 @@ public final class RewindGameplayProbe {
         checkSlimeBlock(world);
         RewindVanillaFixProbe.run(world);
         System.out.println("Rewind gameplay probe passed");
+    }
+
+    private static void checkPrecisePlacement(World world) {
+        int x = 24, y = 116, z = 24;
+        ProbePlayer player = new ProbePlayer(world);
+        player.setPosition(x - 3.5D, y, z + 0.5D);
+        world.setBlock(x, y, z, Block.stone.blockID);
+        world.setBlock(x + 1, y, z, 0);
+        ItemStack slabs = new ItemStack(Block.stairSingle, 2, 2);
+        require(RewindPlacement.place(slabs, player, world, x, y, z, 5, true), "place upper wooden slab from a side");
+        require(world.getBlockMetadata(x + 1, y, z) == (BlockStep.UPPER | 2)
+                && BlockStep.isWoodenSlab(world.getBlockMetadata(x + 1, y, z)), "upper slab retains its material");
+        AxisAlignedBB bounds = Block.stairSingle.getCollisionBoundingBoxFromPool(world, x + 1, y, z);
+        require(bounds.minY == y + 0.5D && bounds.maxY == y + 1.0D, "upper slab collides against its real half");
+        require(RewindPlacement.place(slabs, player, world, x + 1, y, z, 0, false)
+                && world.getBlockId(x + 1, y, z) == Block.stairDouble.blockID
+                && world.getBlockMetadata(x + 1, y, z) == 2 && slabs.stackSize == 0, "matching slabs merge and consume one item each");
+
+        world.setBlock(x, y, z + 1, 0);
+        ItemStack stairs = new ItemStack(Block.stairCompactCobblestone, 1);
+        require(RewindPlacement.place(stairs, player, world, x, y, z, 3, true), "place upside-down stairs");
+        int stairMeta = world.getBlockMetadata(x, y, z + 1);
+        require((stairMeta & RewindStairShape.UPPER) != 0 && stairs.stackSize == 0, "stair placement preserves its upper half");
+        world.setBlockAndMetadata(x, y, z + 1, Block.stairCompactCobblestone.blockID, 0);
+        world.setBlockAndMetadata(x + 1, y, z + 1, Block.stairCompactCobblestone.blockID, 2);
+        int[] corner = RewindStairShape.parts(world, x, y, z + 1, 0);
+        require(corner.length == 2 && corner[1] == 8, "perpendicular stairs form an outer corner");
+        require(RewindPlacement.decodeSide(RewindPlacement.encodeSide(5, true)) == 5
+                && RewindPlacement.hasUpperSideFlag(RewindPlacement.encodeSide(5, true)), "upper placement face round trip");
     }
 
     private static void checkContentRegistry() {

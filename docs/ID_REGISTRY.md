@@ -96,6 +96,7 @@ In Beta 1.7.3, packet IDs are unsigned bytes (`0..255`) registered via `Packet.a
 - Action `7` synchronizes the recipient's poison status from server to client. The first integer is `1` for active or `0` for cleared, and the second is reserved.
 - State flag `16` advertises inventory gestures. Negotiated window clicks reuse packet `102` and carry actions `2..20` in the mouse button byte.
 - The normal Beta login exchange advertises support using the client login seed field and the server login name field. Unmodified Beta peers continue using the standard Survival protocol.
+- State flag `64` negotiates precise stair and slab placement. The client can set bit `8` of the horizontal face in packet `15` to indicate an upper-half hit. The packet layout stays the same.
 - The server sets flag `32` in the state packet’s detail field to disable Photo Mode in the current dimension.
 - Player NBT stores `RewindGameMode` as `0` (Survival), `1` (Creative), or `3` (Spectator). Omitted and unknown values load as Survival.
 - Client world metadata stores the boolean `RewindAllowCheats` under `Data` in `level.dat`. An omitted value loads as Off.

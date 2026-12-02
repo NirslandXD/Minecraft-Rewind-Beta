@@ -1,0 +1,14 @@
+--- a/net/minecraft/src/EntityLiving.java
++++ b/net/minecraft/src/EntityLiving.java
+@@ -423,9 +423,8 @@
+ 		int var2 = (int)Math.ceil((double)(var1 - 3.0F));
+ 		if(var2 > 0) {
+ 			this.attackEntityFrom((Entity)null, var2);
+-			int var3 = this.worldObj.getBlockId(MathHelper.floor_double(this.posX), MathHelper.floor_double(this.posY - (double)0.2F - (double)this.yOffset), MathHelper.floor_double(this.posZ));
+-			if(var3 > 0) {
+-				StepSound var4 = Block.blocksList[var3].stepSound;
++			StepSound var4 = RewindBlockSound.at(this.worldObj, MathHelper.floor_double(this.posX), MathHelper.floor_double(this.posY - (double)0.2F - (double)this.yOffset), MathHelper.floor_double(this.posZ));
++			if(var4 != null) {
+ 				this.worldObj.playSoundAtEntity(this, var4.func_737_c(), var4.getVolume() * 0.5F, var4.getPitch() * (12.0F / 16.0F));
+ 			}
+ 		}
