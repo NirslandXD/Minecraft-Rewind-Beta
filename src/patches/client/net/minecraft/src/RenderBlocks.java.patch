@@ -262,7 +262,54 @@
  			var8.setColorOpaque_F(var17 * var27, var20 * var27, var23 * var27);
  			this.renderBottomFace(var1, (double)var2, (double)var3, (double)var4, var1.getBlockTexture(this.blockAccess, var2, var3, var4, 0));
  			var9 = true;
-@@ -2664,7 +2717,7 @@
+@@ -2513,36 +2566,17 @@
+ 	}
+ 
+ 	public boolean renderBlockStairs(Block var1, int var2, int var3, int var4) {
+-		boolean var5 = false;
+-		int var6 = this.blockAccess.getBlockMetadata(var2, var3, var4);
+-		if(var6 == 0) {
+-			var1.setBlockBounds(0.0F, 0.0F, 0.0F, 0.5F, 0.5F, 1.0F);
+-			this.renderStandardBlock(var1, var2, var3, var4);
+-			var1.setBlockBounds(0.5F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+-			this.renderStandardBlock(var1, var2, var3, var4);
+-			var5 = true;
+-		} else if(var6 == 1) {
+-			var1.setBlockBounds(0.0F, 0.0F, 0.0F, 0.5F, 1.0F, 1.0F);
+-			this.renderStandardBlock(var1, var2, var3, var4);
+-			var1.setBlockBounds(0.5F, 0.0F, 0.0F, 1.0F, 0.5F, 1.0F);
+-			this.renderStandardBlock(var1, var2, var3, var4);
+-			var5 = true;
+-		} else if(var6 == 2) {
+-			var1.setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 0.5F, 0.5F);
+-			this.renderStandardBlock(var1, var2, var3, var4);
+-			var1.setBlockBounds(0.0F, 0.0F, 0.5F, 1.0F, 1.0F, 1.0F);
+-			this.renderStandardBlock(var1, var2, var3, var4);
+-			var5 = true;
+-		} else if(var6 == 3) {
+-			var1.setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.5F);
+-			this.renderStandardBlock(var1, var2, var3, var4);
+-			var1.setBlockBounds(0.0F, 0.0F, 0.5F, 1.0F, 0.5F, 1.0F);
+-			this.renderStandardBlock(var1, var2, var3, var4);
+-			var5 = true;
++		int metadata = this.blockAccess.getBlockMetadata(var2, var3, var4);
++		boolean rendered = false;
++		try {
++			for(int part : RewindStairShape.parts(this.blockAccess, var2, var3, var4, metadata)) {
++				RewindStairShape.setBounds(var1, metadata, part);
++				rendered |= this.renderStandardBlock(var1, var2, var3, var4);
++			}
++			return rendered;
++		} finally {
++			var1.setBlockBoundsBasedOnState(this.blockAccess, var2, var3, var4);
+ 		}
+-
+-		var1.setBlockBounds(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+-		return var5;
+ 	}
+ 
+ 	public boolean renderBlockDoor(Block var1, int var2, int var3, int var4) {
+@@ -2664,7 +2698,7 @@
  		}
  
  		int var10 = (var8 & 15) << 4;
@@ -271,7 +318,7 @@
  		double var12 = ((double)var10 + var1.minX * 16.0D) / 256.0D;
  		double var14 = ((double)var10 + var1.maxX * 16.0D - 0.01D) / 256.0D;
  		double var16 = ((double)var11 + var1.minZ * 16.0D) / 256.0D;
-@@ -2746,7 +2799,7 @@
+@@ -2746,7 +2780,7 @@
  		}
  
  		int var10 = (var8 & 15) << 4;
@@ -280,7 +327,7 @@
  		double var12 = ((double)var10 + var1.minX * 16.0D) / 256.0D;
  		double var14 = ((double)var10 + var1.maxX * 16.0D - 0.01D) / 256.0D;
  		double var16 = ((double)var11 + var1.minZ * 16.0D) / 256.0D;
-@@ -2828,7 +2881,7 @@
+@@ -2828,7 +2862,7 @@
  		}
  
  		int var10 = (var8 & 15) << 4;
@@ -289,7 +336,7 @@
  		double var12 = ((double)var10 + var1.minX * 16.0D) / 256.0D;
  		double var14 = ((double)var10 + var1.maxX * 16.0D - 0.01D) / 256.0D;
  		double var16 = ((double)(var11 + 16) - var1.maxY * 16.0D) / 256.0D;
-@@ -2917,7 +2970,7 @@
+@@ -2917,7 +2951,7 @@
  		}
  
  		int var10 = (var8 & 15) << 4;
@@ -298,7 +345,7 @@
  		double var12 = ((double)var10 + var1.minX * 16.0D) / 256.0D;
  		double var14 = ((double)var10 + var1.maxX * 16.0D - 0.01D) / 256.0D;
  		double var16 = ((double)(var11 + 16) - var1.maxY * 16.0D) / 256.0D;
-@@ -3006,7 +3059,7 @@
+@@ -3006,7 +3040,7 @@
  		}
  
  		int var10 = (var8 & 15) << 4;
@@ -307,7 +354,7 @@
  		double var12 = ((double)var10 + var1.minZ * 16.0D) / 256.0D;
  		double var14 = ((double)var10 + var1.maxZ * 16.0D - 0.01D) / 256.0D;
  		double var16 = ((double)(var11 + 16) - var1.maxY * 16.0D) / 256.0D;
-@@ -3095,7 +3148,7 @@
+@@ -3095,7 +3129,7 @@
  		}
  
  		int var10 = (var8 & 15) << 4;
@@ -316,7 +363,7 @@
  		double var12 = ((double)var10 + var1.minZ * 16.0D) / 256.0D;
  		double var14 = ((double)var10 + var1.maxZ * 16.0D - 0.01D) / 256.0D;
  		double var16 = ((double)(var11 + 16) - var1.maxY * 16.0D) / 256.0D;
-@@ -3178,6 +3231,16 @@
+@@ -3178,6 +3212,16 @@
  	}
  
  	public void renderBlockOnInventory(Block var1, int var2, float var3) {
@@ -333,7 +380,7 @@
  		Tessellator var4 = Tessellator.instance;
  		int var5;
  		float var6;
-@@ -3340,15 +3403,24 @@
+@@ -3340,15 +3384,24 @@
  			}
  
  			var1.setBlockBoundsForItemRender();

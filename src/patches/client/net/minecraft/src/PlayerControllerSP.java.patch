@@ -65,12 +65,16 @@
  		if(this.blockHitWait > 0) {
  			--this.blockHitWait;
  		} else {
-@@ -69,7 +88,7 @@
+@@ -69,9 +88,10 @@
  				}
  
  				Block var6 = Block.blocksList[var5];
 -				this.curBlockDamage += var6.blockStrength(this.mc.thePlayer);
 +				this.curBlockDamage += var6.blockStrength(this.mc.thePlayer, this.mc.theWorld.getBlockMetadata(var1, var2, var3));
  				if(this.field_1069_h % 4.0F == 0.0F && var6 != null) {
- 					this.mc.sndManager.playSound(var6.stepSound.func_1145_d(), (float)var1 + 0.5F, (float)var2 + 0.5F, (float)var3 + 0.5F, (var6.stepSound.getVolume() + 1.0F) / 8.0F, var6.stepSound.getPitch() * 0.5F);
+-					this.mc.sndManager.playSound(var6.stepSound.func_1145_d(), (float)var1 + 0.5F, (float)var2 + 0.5F, (float)var3 + 0.5F, (var6.stepSound.getVolume() + 1.0F) / 8.0F, var6.stepSound.getPitch() * 0.5F);
++					StepSound hitSound = RewindBlockSound.forBlock(var6, this.mc.theWorld.getBlockMetadata(var1, var2, var3));
++					this.mc.sndManager.playSound(hitSound.func_1145_d(), (float)var1 + 0.5F, (float)var2 + 0.5F, (float)var3 + 0.5F, (hitSound.getVolume() + 1.0F) / 8.0F, hitSound.getPitch() * 0.5F);
  				}
+ 
+ 				++this.field_1069_h;

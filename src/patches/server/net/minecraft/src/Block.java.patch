@@ -5,9 +5,9 @@
  	public static final Block redstoneRepeaterActive = (new BlockRedstoneRepeater(94, true)).setHardness(0.0F).setLightValue(10.0F / 16.0F).setStepSound(soundWoodFootstep).setBlockName("diode").disableStats().setRequiresSelfNotify();
  	public static final Block lockedChest = (new BlockLockedChest(95)).setHardness(0.0F).setLightValue(1.0F).setStepSound(soundWoodFootstep).setBlockName("lockedchest").setTickOnLoad(true).setRequiresSelfNotify();
 +	public static final BlockFlower rewindCyanRose = RewindContent.registerBlock(112, RewindSprite.CYAN_ROSE,
-+			(id, tile) -> (BlockFlower)(new BlockFlower(id, tile)).setHardness(0.0F).setStepSound(soundGrassFootstep).setBlockName("rewindCyanRose"));
++			(id, tile) -> (BlockFlower)(new BlockFlower(id, tile)).setHardness(0.0F).setStepSound(RewindBlockSound.GRASS).setBlockName("rewindCyanRose"));
 +	public static final Block rewindCoalBlock = RewindContent.registerBlock(113, RewindSprite.COAL_BLOCK,
-+			(id, tile) -> (new Block(id, tile, Material.rock)).setHardness(5.0F).setResistance(6.0F).setStepSound(new StepSound("stone", 1.0F, 0.85F)).setBlockName("rewindCoalBlock"));
++			(id, tile) -> (new Block(id, tile, Material.rock)).setHardness(5.0F).setResistance(6.0F).setStepSound(RewindBlockSound.STONE).setBlockName("rewindCoalBlock"));
 +	public static final Block rewindRedstoneBlock = RewindContent.registerBlock(114, RewindSprite.REDSTONE_BLOCK,
 +			(id, tile) -> (new BlockRewindRedstone(id, tile)).setHardness(5.0F).setResistance(6.0F).setStepSound(RewindBlockSound.METAL).setBlockName("rewindRedstoneBlock"));
 +	public static final Block rewindCryingObsidian = RewindContent.registerBlock(115, RewindSprite.CRYING_OBSIDIAN,
@@ -46,3 +46,14 @@
  	}
  
  	public final void dropBlockAsItem(World var1, int var2, int var3, int var4, int var5) {
+@@ -333,6 +361,10 @@
+ 
+ 	public MovingObjectPosition collisionRayTrace(World var1, int var2, int var3, int var4, Vec3D var5, Vec3D var6) {
+ 		this.setBlockBoundsBasedOnState(var1, var2, var3, var4);
++		return this.rewindRayTraceBounds(var2, var3, var4, var5, var6);
++	}
++
++	protected final MovingObjectPosition rewindRayTraceBounds(int var2, int var3, int var4, Vec3D var5, Vec3D var6) {
+ 		var5 = var5.addVector((double)(-var2), (double)(-var3), (double)(-var4));
+ 		var6 = var6.addVector((double)(-var2), (double)(-var3), (double)(-var4));
+ 		Vec3D var7 = var5.getIntermediateWithXValue(var6, this.minX);

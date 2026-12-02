@@ -1,11 +1,32 @@
 --- a/net/minecraft/src/ItemBlock.java
 +++ b/net/minecraft/src/ItemBlock.java
-@@ -47,7 +47,7 @@
+@@ -10,6 +10,9 @@
+ 	}
+ 
+ 	public boolean onItemUse(ItemStack var1, EntityPlayer var2, World var3, int var4, int var5, int var6, int var7) {
++		if(RewindPlacement.isShapeItem(var1)) {
++			return RewindPlacement.place(var1, var2, var3, var4, var5, var6, var7, false);
++		}
+ 		if(var3.getBlockId(var4, var5, var6) == Block.snow.blockID) {
+ 			var7 = 0;
+ 		} else {
+@@ -47,7 +50,7 @@
  			if(var3.setBlockAndMetadataWithNotify(var4, var5, var6, this.blockID, this.getMetadata(var1.getItemDamage()))) {
  				Block.blocksList[this.blockID].onBlockPlaced(var3, var4, var5, var6, var7);
  				Block.blocksList[this.blockID].onBlockPlacedBy(var3, var4, var5, var6, var2);
 -				var3.playSoundEffect((double)((float)var4 + 0.5F), (double)((float)var5 + 0.5F), (double)((float)var6 + 0.5F), var8.stepSound.func_737_c(), (var8.stepSound.getVolume() + 1.0F) / 2.0F, var8.stepSound.getPitch() * 0.8F);
-+				var3.playSoundEffect((double)((float)var4 + 0.5F), (double)((float)var5 + 0.5F), (double)((float)var6 + 0.5F), RewindBlockSound.place(var8.stepSound, var8.stepSound.func_737_c()), (var8.stepSound.getVolume() + 1.0F) / 2.0F, var8.stepSound.getPitch() * 0.8F);
++				rewindPlacementSound(var3, var4, var5, var6, var8);
  				--var1.stackSize;
  			}
  
+@@ -59,5 +62,10 @@
+ 
+ 	public String getItemName() {
+ 		return Block.blocksList[this.blockID].getBlockName();
++	}
++	static void rewindPlacementSound(World world, int x, int y, int z, Block block) {
++		StepSound sound = RewindBlockSound.forBlock(block, world.getBlockMetadata(x, y, z));
++		world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, RewindBlockSound.place(sound, sound.func_737_c()),
++				(sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+ 	}
+ }

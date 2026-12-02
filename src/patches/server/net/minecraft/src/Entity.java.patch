@@ -18,6 +18,15 @@
  			var37 = this.posX - var7;
  			var23 = this.posZ - var9;
  			int var26;
+@@ -408,7 +411,7 @@
+ 
+ 				if(this.distanceWalkedModified > (float)this.nextStepDistance && var28 > 0) {
+ 					++this.nextStepDistance;
+-					StepSound var29 = Block.blocksList[var28].stepSound;
++					StepSound var29 = RewindBlockSound.forBlock(Block.blocksList[var28], this.worldObj.getBlockMetadata(var38, var26, var39));
+ 					if(this.worldObj.getBlockId(var38, var26 + 1, var39) == Block.snow.blockID) {
+ 						var29 = Block.snow.stepSound;
+ 						this.worldObj.playSoundAtEntity(this, var29.func_737_c(), var29.getVolume() * 0.15F, var29.getPitch());
 @@ -467,7 +470,9 @@
  	protected void updateFallState(double var1, boolean var3) {
  		if(var3) {

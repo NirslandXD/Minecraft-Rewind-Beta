@@ -1,9 +1,10 @@
 --- a/net/minecraft/src/BlockStep.java
 +++ b/net/minecraft/src/BlockStep.java
-@@ -4,8 +4,22 @@
+@@ -4,8 +4,27 @@
  
  public class BlockStep extends Block {
  	public static final String[] field_22037_a = new String[]{"stone", "sand", "wood", "cobble"};
++	static final int UPPER = 8;
 +	private static final int WOOD_VARIANT = 2;
  	private boolean blockType;
  
@@ -11,8 +12,12 @@
 +		return metadata >= 0 && metadata <= 3 ? metadata : 0;
 +	}
 +
++	static int slabVariant(int metadata) {
++		return validSlabVariant(metadata & 7);
++	}
++
 +	static boolean isWoodenSlab(int metadata) {
-+		return metadata == WOOD_VARIANT;
++		return slabVariant(metadata) == WOOD_VARIANT;
 +	}
 +
 +	@Override
@@ -23,12 +28,84 @@
  	public BlockStep(int var1, boolean var2) {
  		super(var1, 6, Material.rock);
  		this.blockType = var2;
-@@ -54,7 +68,7 @@
+@@ -17,6 +36,7 @@
+ 	}
+ 
+ 	public int getBlockTextureFromSideAndMetadata(int var1, int var2) {
++		var2 = slabVariant(var2);
+ 		return var2 == 0 ? (var1 <= 1 ? 6 : 5) : (var2 == 1 ? (var1 == 0 ? 208 : (var1 == 1 ? 176 : 192)) : (var2 == 2 ? 4 : (var2 == 3 ? 16 : 6)));
+ 	}
+ 
+@@ -28,21 +48,20 @@
+ 		return this.blockType;
+ 	}
+ 
+-	public void onBlockAdded(World var1, int var2, int var3, int var4) {
+-		if(this != Block.stairSingle) {
+-			super.onBlockAdded(var1, var2, var3, var4);
+-		}
+-
+-		int var5 = var1.getBlockId(var2, var3 - 1, var4);
+-		int var6 = var1.getBlockMetadata(var2, var3, var4);
+-		int var7 = var1.getBlockMetadata(var2, var3 - 1, var4);
+-		if(var6 == var7) {
+-			if(var5 == stairSingle.blockID) {
+-				var1.setBlockWithNotify(var2, var3, var4, 0);
+-				var1.setBlockAndMetadataWithNotify(var2, var3 - 1, var4, Block.stairDouble.blockID, var6);
+-			}
+-
+-		}
++	@Override
++	public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z) {
++		this.setSlabBounds((world.getBlockMetadata(x, y, z) & UPPER) != 0);
++	}
++
++	private void setSlabBounds(boolean upper) {
++		this.setBlockBounds(0.0F, !this.blockType && upper ? 0.5F : 0.0F, 0.0F,
++				1.0F, this.blockType || upper ? 1.0F : 0.5F, 1.0F);
++	}
++
++	@Override
++	public AxisAlignedBB getCollisionBoundingBoxFromPool(World world, int x, int y, int z) {
++		this.setBlockBoundsBasedOnState(world, x, y, z);
++		return super.getCollisionBoundingBoxFromPool(world, x, y, z);
+ 	}
+ 
+ 	public int idDropped(int var1, Random var2) {
+@@ -54,18 +73,30 @@
  	}
  
  	protected int damageDropped(int var1) {
 -		return var1;
-+		return validSlabVariant(var1);
++		return slabVariant(var1);
  	}
  
  	public boolean renderAsNormalBlock() {
+ 		return this.blockType;
+ 	}
+ 
+-	public boolean shouldSideBeRendered(IBlockAccess var1, int var2, int var3, int var4, int var5) {
+-		if(this != Block.stairSingle) {
+-			super.shouldSideBeRendered(var1, var2, var3, var4, var5);
++	@Override
++	public AxisAlignedBB getSelectedBoundingBoxFromPool(World world, int x, int y, int z) {
++		this.setBlockBoundsBasedOnState(world, x, y, z);
++		return super.getSelectedBoundingBoxFromPool(world, x, y, z);
++	}
++
++	@Override
++	public void setBlockBoundsForItemRender() {
++		this.setSlabBounds(false);
++	}
++
++	@Override
++	public boolean shouldSideBeRendered(IBlockAccess world, int x, int y, int z, int side) {
++		if(!this.blockType && side >= 2 && world.getBlockId(x, y, z) == this.blockID) {
++			boolean neighborUpper = (world.getBlockMetadata(x, y, z) & UPPER) != 0;
++			return neighborUpper != (this.minY > 0.0D);
+ 		}
+-
+-		return var5 == 1 ? true : (!super.shouldSideBeRendered(var1, var2, var3, var4, var5) ? false : (var5 == 0 ? true : var1.getBlockId(var2, var3, var4) != this.blockID));
++		return super.shouldSideBeRendered(world, x, y, z, side);
+ 	}
+ }
