@@ -1,6 +1,14 @@
 --- a/net/minecraft/src/GameSettings.java
 +++ b/net/minecraft/src/GameSettings.java
-@@ -35,7 +35,10 @@
+@@ -5,6 +5,7 @@
+ import java.io.FileReader;
+ import java.io.FileWriter;
+ import java.io.PrintWriter;
++import java.util.Properties;
+ import net.minecraft.client.Minecraft;
+ import org.lwjgl.input.Keyboard;
+ 
+@@ -35,7 +36,10 @@
  	public KeyBinding keyBindChat = new KeyBinding("key.chat", 20);
  	public KeyBinding keyBindToggleFog = new KeyBinding("key.fog", 33);
  	public KeyBinding keyBindSneak = new KeyBinding("key.sneak", 42);
@@ -12,7 +20,7 @@
  	protected Minecraft mc;
  	private File optionsFile;
  	public int difficulty = 2;
-@@ -49,6 +52,11 @@
+@@ -49,6 +53,12 @@
  	public float field_22272_F = 1.0F;
  	public float field_22271_G = 1.0F;
  	public int guiScale = 0;
@@ -21,10 +29,11 @@
 +	public boolean rewindWindowsMmcss = true;
 +	public boolean rewindTcpNoDelay = true;
 +	public int rewindAutosaveSeconds = 30;
++	final RewindPhotoSettings rewindPhoto = new RewindPhotoSettings();
  
  	public GameSettings(Minecraft var1, File var2) {
  		this.mc = var1;
-@@ -65,7 +73,39 @@
+@@ -65,7 +75,39 @@
  	}
  
  	public String getOptionDisplayString(int var1) {
@@ -65,7 +74,18 @@
  	}
  
  	public void setKeyBinding(int var1, int var2) {
-@@ -190,7 +230,10 @@
+@@ -181,16 +223,25 @@
+ 
+ 			BufferedReader var1 = new BufferedReader(new FileReader(this.optionsFile));
+ 			String var2 = "";
++			Properties photoOptions = new Properties();
+ 
+ 			while(true) {
+ 				var2 = var1.readLine();
+ 				if(var2 == null) {
+ 					var1.close();
++					this.rewindPhoto.load(photoOptions);
+ 					break;
  				}
  
  				try {
@@ -74,10 +94,14 @@
 +					if(var3.length != 2) {
 +						continue;
 +					}
++					if(var3[0].startsWith(RewindPhotoSettings.PREFIX)) {
++						photoOptions.setProperty(var3[0].substring(RewindPhotoSettings.PREFIX.length()), var3[1]);
++						continue;
++					}
  					if(var3[0].equals("music")) {
  						this.musicVolume = this.parseFloat(var3[1]);
  					}
-@@ -251,6 +294,26 @@
+@@ -251,6 +302,26 @@
  						this.lastServer = var3[1];
  					}
  
@@ -104,7 +128,7 @@
  					for(int var4 = 0; var4 < this.keyBindings.length; ++var4) {
  						if(var3[0].equals("key_" + this.keyBindings[var4].keyDescription)) {
  							this.keyBindings[var4].keyCode = Integer.parseInt(var3[1]);
-@@ -289,6 +352,11 @@
+@@ -289,6 +360,12 @@
  			var1.println("ao:" + this.ambientOcclusion);
  			var1.println("skin:" + this.skin);
  			var1.println("lastServer:" + this.lastServer);
@@ -113,6 +137,7 @@
 +			var1.println("rewind.windowsMmcss:" + this.rewindWindowsMmcss);
 +			var1.println("rewind.tcpNoDelay:" + this.rewindTcpNoDelay);
 +			var1.println("rewind.autosaveSeconds:" + this.rewindAutosaveSeconds);
++			this.rewindPhoto.save(var1);
  
  			for(int var2 = 0; var2 < this.keyBindings.length; ++var2) {
  				var1.println("key_" + this.keyBindings[var2].keyDescription + ":" + this.keyBindings[var2].keyCode);

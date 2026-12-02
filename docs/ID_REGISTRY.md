@@ -96,6 +96,7 @@ In Beta 1.7.3, packet IDs are unsigned bytes (`0..255`) registered via `Packet.a
 - Action `7` synchronizes the recipient's poison status from server to client. The first integer is `1` for active or `0` for cleared, and the second is reserved.
 - State flag `16` advertises inventory gestures. Negotiated window clicks reuse packet `102` and carry actions `2..20` in the mouse button byte.
 - The normal Beta login exchange advertises support using the client login seed field and the server login name field. Unmodified Beta peers continue using the standard Survival protocol.
+- The server sets flag `32` in the state packet’s detail field to disable Photo Mode in the current dimension.
 - Player NBT stores `RewindGameMode` as `0` (Survival), `1` (Creative), or `3` (Spectator). Omitted and unknown values load as Survival.
 - Client world metadata stores the boolean `RewindAllowCheats` under `Data` in `level.dat`. An omitted value loads as Off.
 
@@ -173,8 +174,17 @@ Beta 1.7.3 renders blocks from `terrain.png` (256x256, 16x16 grid, indices `0..2
 | `rewind.windowsMmcss` | `true` | Next Windows client startup |
 | `rewind.tcpNoDelay` | `true` | Next multiplayer connection |
 | `rewind.autosaveSeconds` | `30` | Local-world autosave scheduling |
+| `rewind.photo.pauseButton` | `true` | Show the Photo Mode shortcut in the pause menu |
+| `rewind.photo.rememberCamera` | `false` | Keep framing, environment adjustments, and filter settings across sessions |
+| `rewind.photo.format` | `PNG` | Screenshot image format |
+| `rewind.photo.scale` | `1.0` | Multiplier for both output dimensions, from 0.25 to 8 |
+| `rewind.photo.width`, `rewind.photo.height` | `0` | Base pixel dimensions. `0` uses the corresponding window dimension |
+| `rewind.photo.delay` | `2` | Number of frames to wait before capture |
+| `rewind.photo.jpegQuality` | `95` | JPEG compression quality, from 0 to 100 |
+| `rewind.photo.yaw`, `tilt`, `span`, `panX`, `panY`, `showPlayer`, `time`, `fog`, `filter`, `intensity` | Isometric view with world environment and no filter | Restored when **Remember camera** is on. Each key uses the `rewind.photo.` prefix |
 
 | Dedicated server key | Default | When applied |
 | --- | --- | --- |
 | `rewind-tcp-no-delay` | `true` | Gameplay connections after server startup |
 | `rewind-autosave-seconds` | `30` | World autosave scheduling after server startup |
+| `rewind-photo-disabled-dimensions` | Empty | Comma-separated dimension IDs in which Rewind clients disable Photo Mode, such as `0,-1` |

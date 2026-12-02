@@ -1,16 +1,63 @@
 --- a/net/minecraft/src/RenderGlobal.java
 +++ b/net/minecraft/src/RenderGlobal.java
-@@ -283,7 +283,8 @@
+@@ -258,6 +258,11 @@
+ 		} else {
+ 			TileEntityRenderer.instance.cacheActiveRenderInfo(this.worldObj, this.renderEngine, this.mc.fontRenderer, this.mc.renderViewEntity, var3);
+ 			RenderManager.instance.cacheActiveRenderInfo(this.worldObj, this.renderEngine, this.mc.fontRenderer, this.mc.renderViewEntity, this.mc.gameSettings, var3);
++			GuiRewindPhoto photo = this.mc.getPhotoMode();
++			if(photo != null) {
++				RenderManager.instance.playerViewY = photo.camera.yaw - 180.0F;
++				RenderManager.instance.playerViewX = photo.camera.tilt;
++			}
+ 			this.countEntitiesTotal = 0;
+ 			this.countEntitiesRendered = 0;
+ 			this.countEntitiesHidden = 0;
+@@ -283,7 +288,9 @@
  
  			for(var6 = 0; var6 < var5.size(); ++var6) {
  				var7 = (Entity)var5.get(var6);
 -				if(var7.isInRangeToRenderVec3D(var1) && (var7.ignoreFrustumCheck || var2.isBoundingBoxInFrustum(var7.boundingBox)) && (var7 != this.mc.renderViewEntity || this.mc.gameSettings.thirdPersonView || this.mc.renderViewEntity.isPlayerSleeping())) {
 +				if(!RewindGameMode.isSpectator(var7) && !this.mc.rewindModes.isCameraTarget(var7)
-+						&& var7.isInRangeToRenderVec3D(var1) && (var7.ignoreFrustumCheck || var2.isBoundingBoxInFrustum(var7.boundingBox)) && (var7 != this.mc.renderViewEntity || this.mc.gameSettings.thirdPersonView || this.mc.renderViewEntity.isPlayerSleeping())) {
++						&& var7.isInRangeToRenderVec3D(var1) && (var7.ignoreFrustumCheck || var2.isBoundingBoxInFrustum(var7.boundingBox)) && (photo != null ? photo.showsPlayer(var7)
++						: var7 != this.mc.renderViewEntity || this.mc.gameSettings.thirdPersonView || this.mc.renderViewEntity.isPlayerSleeping())) {
  					int var8 = MathHelper.floor_double(var7.posY);
  					if(var8 < 0) {
  						var8 = 0;
-@@ -1066,82 +1067,55 @@
+@@ -422,7 +429,7 @@
+ 		RenderHelper.disableStandardItemLighting();
+ 		byte var17 = 0;
+ 		int var34;
+-		if(this.occlusionEnabled && this.mc.gameSettings.advancedOpengl && !this.mc.gameSettings.anaglyph && var2 == 0) {
++		if(!this.mc.isScreenshotMode() && this.occlusionEnabled && this.mc.gameSettings.advancedOpengl && !this.mc.gameSettings.anaglyph && var2 == 0) {
+ 			byte var18 = 0;
+ 			int var19 = 16;
+ 			this.checkOcclusionQueryResult(var18, var19);
+@@ -529,6 +536,7 @@
+ 
+ 	private int renderSortedRenderers(int var1, int var2, int var3, double var4) {
+ 		this.glRenderLists.clear();
++		boolean useOcclusion = this.occlusionEnabled && !this.mc.isScreenshotMode();
+ 		int var6 = 0;
+ 
+ 		for(int var7 = var1; var7 < var2; ++var7) {
+@@ -538,14 +546,14 @@
+ 					++this.renderersSkippingRenderPass;
+ 				} else if(!this.sortedWorldRenderers[var7].isInFrustum) {
+ 					++this.renderersBeingClipped;
+-				} else if(this.occlusionEnabled && !this.sortedWorldRenderers[var7].isVisible) {
++				} else if(useOcclusion && !this.sortedWorldRenderers[var7].isVisible) {
+ 					++this.renderersBeingOccluded;
+ 				} else {
+ 					++this.renderersBeingRendered;
+ 				}
+ 			}
+ 
+-			if(!this.sortedWorldRenderers[var7].skipRenderPass[var3] && this.sortedWorldRenderers[var7].isInFrustum && (!this.occlusionEnabled || this.sortedWorldRenderers[var7].isVisible)) {
++			if(!this.sortedWorldRenderers[var7].skipRenderPass[var3] && this.sortedWorldRenderers[var7].isInFrustum && (!useOcclusion || this.sortedWorldRenderers[var7].isVisible)) {
+ 				int var8 = this.sortedWorldRenderers[var7].getGLCallListForPass(var3);
+ 				if(var8 >= 0) {
+ 					this.glRenderLists.add(this.sortedWorldRenderers[var7]);
+@@ -1066,82 +1074,55 @@
  		}
  	}
  
@@ -142,7 +189,7 @@
  	}
  
  	public void drawSelectionBox(EntityPlayer var1, MovingObjectPosition var2, int var3, ItemStack var4, float var5) {
-@@ -1409,7 +1383,7 @@
+@@ -1409,7 +1390,7 @@
  			var16 = var6 & 255;
  			if(var16 > 0) {
  				Block var17 = Block.blocksList[var16];
